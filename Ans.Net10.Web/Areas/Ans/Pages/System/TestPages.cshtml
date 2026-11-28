@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-27
+    rev 2026-11-28
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -9,7 +9,8 @@
     ==================================================================
 
 *@
-@model object?
+@page
+@model Ans.Net10.Web.AnsPageModel
 @using System.Collections.Frozen
 @using System.IO
 @using Ans.Net10.Web.Services
@@ -18,7 +19,8 @@
 @inject IWebHostEnvironment WebHostEnvironment
 
 @{
-    Current.Meta.RobotsOff();
+    Current.Page.CustomBrowserTitle = Ans.Net10.Web.Resources.SystemHelpers.TestPages_NodesTitle;
+    ViewData["Title"] = Current.Page.CustomBrowserTitle;
 
     var hasAccess1 = await AccessService.HasAccessAsync();
     if (!hasAccess1 && !AccessService.HasAccessList)
@@ -28,56 +30,58 @@
     }
 }
 
-<partial name="/Areas/Ans/Helpers/System/_AccessGate.cshtml" model="hasAccess1" />
+<site-container class="my-4">
+    <partial name="_AccessGate" model="hasAccess1" />
 
-@if (!hasAccess1)
-{
-    return;
-}
+    @if (!hasAccess1)
+    {
+        return;
+    }
 
-@{
-    var nodesDir1 = new DirectoryInfo(System.IO.Path.Combine(WebHostEnvironment.ContentRootPath, "Views", "Nodes"));
-    var site1 = nodesDir1.Exists
-        ? new SiteInfo(nodesDir1)
-        : null;
-}
+    @{
+        var nodesDir1 = new DirectoryInfo(System.IO.Path.Combine(WebHostEnvironment.ContentRootPath, "Views", "Nodes"));
+        var site1 = nodesDir1.Exists
+            ? new SiteInfo(nodesDir1)
+            : null;
+    }
 
-<div class="row">
-    <div class="col-md-7">
-        <h2>@Ans.Net10.Web.Resources.SystemHelpers.TestPages_NodesTitle</h2>
-        @if (site1 is not null)
-        {
-            <div id="site_pages" class="d-flex flex-wrap gap-3">
-                @foreach (var node1 in site1.Nodes)
-                {
-                    var url1 = $"{Current.Host.VirtualPath}{node1.Url}";
-                    <div class="my-4 node1" style="width:20rem;">
-                        <h4 class="m-0">
-                            <a target="_blank" href="@url1"><code>@node1.Name</code></a>
-                            @node1.Catalog.HasViewStart.ToHtml("<small class=\"text-secondary\" title=\"ViewStart\">+VS</small>")
-                            @node1.Catalog.HasLayout.ToHtml("<small class=\"text-secondary\" title=\"Layout\">+L</small>")
-                        </h4>
-                        @{
-                            OutCatalogInfo(node1.Catalog);
-                        }
-                    </div>
-                }
-            </div>
-        }
-        else
-        {
-            <p class="text-muted">@Html.Raw(Ans.Net10.Web.Resources.SystemHelpers.TestPages_NodesNotFoundHtml)</p>
-        }
+    <div class="row">
+        <div class="col-md-7">
+            <h2>@Ans.Net10.Web.Resources.SystemHelpers.TestPages_NodesTitle</h2>
+            @if (site1 is not null)
+            {
+                <div id="site_pages" class="d-flex flex-wrap gap-3">
+                    @foreach (var node1 in site1.Nodes)
+                    {
+                        var url1 = $"{Current.Host.VirtualPath}{node1.Url}";
+                        <div class="my-4 node1" style="width:20rem;">
+                            <h4 class="m-0">
+                                <a target="_blank" href="@url1"><code>@node1.Name</code></a>
+                                @node1.Catalog.HasViewStart.ToHtml("<small class=\"text-secondary\" title=\"ViewStart\">+VS</small>")
+                                @node1.Catalog.HasLayout.ToHtml("<small class=\"text-secondary\" title=\"Layout\">+L</small>")
+                            </h4>
+                            @{
+                                OutCatalogInfo(node1.Catalog);
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">@Html.Raw(Ans.Net10.Web.Resources.SystemHelpers.TestPages_NodesNotFoundHtml)</p>
+            }
+        </div>
+        <div class="col-md-5">
+            <h2>@Ans.Net10.Web.Resources.SystemHelpers.TestPages_SitemapTitle</h2>
+            @{
+                OutNodes(Current.Sitemap.NodesIndex);
+            }
+        </div>
     </div>
-    <div class="col-md-5">
-        <h2>@Ans.Net10.Web.Resources.SystemHelpers.TestPages_SitemapTitle</h2>
-        @{
-            OutNodes(Current.Sitemap.NodesIndex);
-        }
-    </div>
-</div>
+</site-container>
 
-<script src="~/_content/Ans.Net10.Web/Areas/Ans/Helpers/System/TestPages.cshtml.js" defer></script>
+<script src="~/_assets/Ans.Net10.Web/Areas/Ans/Pages/System/TestPages.cshtml.js" asp-append-version="true" defer></script>
 
 @functions {
 
@@ -94,7 +98,7 @@
         if (pages is { Count: > 0 })
             foreach (var page1 in pages)
             {
-                var url1 = page1.GetUrl(Context);
+                var url1 = page1.GetUrl(HttpContext);
                 string? pref1 = null;
                 string? title1 = null;
                 bool isExternal1 = false;

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿// rev 2026-11-28
+
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 namespace Ans.Net10.Web.Middlewares
@@ -7,12 +9,13 @@ namespace Ans.Net10.Web.Middlewares
     /// <summary>
     /// Инфраструктурный компонент конвейера (Middleware), обеспечивающий автоматический 
     /// перманентный редирект (HTTP 301) для приведения URL к каноническому виду:
-    /// исключает закрывающие слэши, суффиксы /start и скрывает технический префикс /_main.
+    /// схлапывает дублирующиеся слэши, исключает закрывающие слэши, суффиксы /start и скрывает технический префикс /_main.
     /// </summary>
     public sealed partial class AnsUrlCanonicalizationMiddleware
     {
 
         private readonly RequestDelegate _next;
+        private readonly LibWebOptions _options;
         private readonly ILogger<AnsUrlCanonicalizationMiddleware> _logger;
 
 
@@ -23,12 +26,15 @@ namespace Ans.Net10.Web.Middlewares
         /// Инициализирует новый экземпляр класса <see cref="AnsUrlCanonicalizationMiddleware"/>.
         /// </summary>
         /// <param name="next">Делегат, представляющий следующую функцию обработки в конвейере HTTP.</param>
+        /// <param name="options">Параметры конфигурации библиотеки <c>Ans.Net10.Web</c>.</param>
         /// <param name="logger">Служба ведения системных логов.</param>
         public AnsUrlCanonicalizationMiddleware(
             RequestDelegate next,
+            LibWebOptions options,
             ILogger<AnsUrlCanonicalizationMiddleware> logger)
         {
             _next = next ?? throw new ArgumentNullException(nameof(next));
+            _options = options ?? throw new ArgumentNullException(nameof(options));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -45,83 +51,198 @@ namespace Ans.Net10.Web.Middlewares
             HttpContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
-            string originalPath1 = context.Request.Path.Value ?? string.Empty;
 
-            // Мягко пропускаем статику и API, обрабатываем только ЧПУ-запросы
-            if (string.IsNullOrEmpty(originalPath1) || originalPath1.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) || Path.HasExtension(originalPath1))
+            var method1 = context.Request.Method;
+            if (!HttpMethods.IsGet(method1) && !HttpMethods.IsHead(method1))
             {
                 await _next(context);
                 return;
             }
 
-            var pathSpan1 = originalPath1.AsSpan();
-            var pathBaseSpan1 = context.Request.PathBase.Value.AsSpan();
-            bool isChanged1 = false;
-
-            // 1. Правило: Удаление закрывающего слэша.
-            // Запрещаем удаление, только если это истинный корень сайта (PathBase пустой И Path == "/")
-            bool isTrueRoot1 = pathBaseSpan1.IsEmpty && pathSpan1.Length == 1 && pathSpan1[0] == '/';
-
-            if (!isTrueRoot1 && pathSpan1.Length > 0 && pathSpan1[^1] == '/')
+            var originalPath1 = context.Request.Path.Value ?? string.Empty;
+            if (string.IsNullOrEmpty(originalPath1)
+                || _isExcludedPath(originalPath1)
+                || _hasFileExtensionInLastSegment(originalPath1))
             {
-                pathSpan1 = pathSpan1[..^1];
-                isChanged1 = true;
-            }
-
-            // 2. Правило: Удаление скрытого технического суффикса "/start"
-            if (pathSpan1.EndsWith("/start", StringComparison.OrdinalIgnoreCase))
-            {
-                pathSpan1 = pathSpan1[..^6];
-                isChanged1 = true;
-            }
-
-            // Если после удаления /start или /_main путь стал пустым, но это корень сайта, возвращаем "/"
-            if (pathSpan1.IsEmpty && pathBaseSpan1.IsEmpty)
-            {
-                pathSpan1 = "/".AsSpan();
-            }
-
-            // 3. Правило: Удаление скрытого технического префикса "/_main"
-            if (pathSpan1.StartsWith("/_main", StringComparison.OrdinalIgnoreCase))
-            {
-                if (pathSpan1.Length == 6)
-                {
-                    pathSpan1 = pathBaseSpan1.IsEmpty ? "/".AsSpan() : "".AsSpan();
-                    isChanged1 = true;
-                }
-                else if (pathSpan1[6] == '/')
-                {
-                    pathSpan1 = pathSpan1[6..];
-                    isChanged1 = true;
-                }
-            }
-
-            // Проверяем, есть ли закрывающий слэш в PathBase (например, "/app1/")
-            bool isPathBaseTrailingSlash1 = pathBaseSpan1.Length > 0 && pathBaseSpan1[^1] == '/';
-
-            if (isChanged1 || isPathBaseTrailingSlash1)
-            {
-                var cleanPathBase1 = isPathBaseTrailingSlash1 ? pathBaseSpan1[..^1] : pathBaseSpan1;
-                var query1 = context.Request.QueryString;
-
-                string targetUrl1 = query1.HasValue
-                    ? $"{cleanPathBase1}{pathSpan1}{query1.Value}"
-                    : $"{cleanPathBase1}{pathSpan1}";
-
-                // Защита: если редирект ведет на абсолютно тот же URL, что и текущий, прерываем канонизацию
-                string currentFullUrl1 = $"{context.Request.PathBase}{context.Request.Path}";
-                if (targetUrl1.Equals(currentFullUrl1, StringComparison.OrdinalIgnoreCase))
-                {
-                    await _next(context);
-                    return;
-                }
-
-                _log.RedirectToCanonicalUrl(_logger, originalPath1, targetUrl1);
-                context.Response.StatusCode = StatusCodes.Status301MovedPermanently;
-                context.Response.Headers.Location = targetUrl1;
+                await _next(context);
                 return;
             }
-            await _next(context);
+
+            var normalizedPath1 = _collapseSlashes(originalPath1);
+            var pathBase1 = _collapseSlashes(context.Request.PathBase.Value ?? string.Empty);
+            if (pathBase1.Length > 1 && pathBase1[^1] == '/')
+                pathBase1 = pathBase1[..^1];
+            else if (pathBase1 == "/")
+                pathBase1 = string.Empty;
+
+            var span1 = normalizedPath1.AsSpan();
+            bool changed1;
+
+            do
+            {
+                changed1 = false;
+
+                // 1. Удаление закрывающего слэша (кроме истинного корня сайта)
+                bool isTrueRoot1 = pathBase1.Length == 0 && span1.Length == 1 && span1[0] == '/';
+                if (!isTrueRoot1 && span1.Length > 0 && span1[^1] == '/')
+                {
+                    span1 = span1[..^1];
+                    changed1 = true;
+                }
+
+                // 2. Удаление технического суффикса "/start"
+                if (span1.EndsWith("/start", StringComparison.OrdinalIgnoreCase))
+                {
+                    span1 = span1[..^6];
+                    changed1 = true;
+                }
+
+                // 3. Удаление технического префикса "/_main"
+                if (span1.StartsWith("/_main", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (span1.Length == 6)
+                    {
+                        span1 = pathBase1.Length == 0 ? "/".AsSpan() : [];
+                        changed1 = true;
+                    }
+                    else if (span1[6] == '/')
+                    {
+                        span1 = span1[6..];
+                        changed1 = true;
+                    }
+                }
+
+                if (span1.IsEmpty && pathBase1.Length == 0)
+                {
+                    span1 = "/".AsSpan();
+                    changed1 = true;
+                }
+
+            } while (changed1);
+
+            var finalPath1 = span1.ToString();
+            if (pathBase1.Length > 0 && finalPath1.Length == 0)
+                finalPath1 = "/";
+
+            var query1 = context.Request.QueryString;
+            var currentFullUrl1 = $"{context.Request.PathBase.Value}{originalPath1}{query1.Value}";
+            var targetUrl1 = $"{pathBase1}{finalPath1}{query1.Value}";
+
+            if (targetUrl1.Equals(currentFullUrl1, StringComparison.OrdinalIgnoreCase)
+                || !_isSafeLocalRedirect(targetUrl1))
+            {
+                await _next(context);
+                return;
+            }
+
+            _log.RedirectToCanonicalUrl(_logger, currentFullUrl1, targetUrl1);
+            context.Response.StatusCode = StatusCodes.Status301MovedPermanently;
+            context.Response.Headers.Location = targetUrl1;
+        }
+
+
+        /* privates */
+
+
+        private bool _isExcludedPath(
+            string path)
+        {
+            if (_startsWithSegment(path, "/api"))
+                return true;
+
+            var sys1 = _options.SystemHelpers;
+            return _startsWithSegment(path, sys1.ConsoleApiUrl)
+                || _startsWithSegment(path, sys1.CompileApiUrl)
+                || _startsWithSegment(path, sys1.SystemAccessApiUrl);
+        }
+
+
+        private static bool _startsWithSegment(
+            string path,
+            string? prefix)
+        {
+            if (string.IsNullOrWhiteSpace(prefix))
+                return false;
+
+            var clean1 = prefix.TrimEnd('/');
+            if (clean1.Length == 0)
+                return false;
+
+            return path.StartsWith(clean1, StringComparison.OrdinalIgnoreCase)
+                && (path.Length == clean1.Length || path[clean1.Length] == '/' || path[clean1.Length] == '\\');
+        }
+
+
+        private static bool _hasFileExtensionInLastSegment(
+            string path)
+        {
+            var trimmed1 = path.TrimEnd('/', '\\');
+            if (trimmed1.Length == 0)
+                return false;
+
+            var lastSlash1 = trimmed1.LastIndexOfAny(['/', '\\']);
+            var lastSegment1 = lastSlash1 >= 0 ? trimmed1[(lastSlash1 + 1)..] : trimmed1;
+            return Path.HasExtension(lastSegment1);
+        }
+
+
+        private static string _collapseSlashes(
+            string input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return string.Empty;
+
+            bool needsNormalization1 = false;
+            for (int i = 0; i < input.Length; i++)
+            {
+                char c1 = input[i];
+                if (c1 == '\\' || (c1 == '/' && i + 1 < input.Length && (input[i + 1] == '/' || input[i + 1] == '\\')))
+                {
+                    needsNormalization1 = true;
+                    break;
+                }
+            }
+
+            if (!needsNormalization1)
+                return input;
+
+            return string.Create(input.Length, input, static (dest, src) =>
+            {
+                int writeIdx1 = 0;
+                bool prevSlash1 = false;
+                for (int i = 0; i < src.Length; i++)
+                {
+                    char c1 = src[i] == '\\' ? '/' : src[i];
+                    if (c1 == '/')
+                    {
+                        if (prevSlash1)
+                            continue;
+                        prevSlash1 = true;
+                    }
+                    else
+                    {
+                        prevSlash1 = false;
+                    }
+                    dest[writeIdx1++] = c1;
+                }
+                if (writeIdx1 < dest.Length)
+                    dest[writeIdx1..].Clear();
+            }).TrimEnd('\0');
+        }
+
+
+        private static bool _isSafeLocalRedirect(
+            string targetUrl)
+        {
+            if (string.IsNullOrEmpty(targetUrl) || targetUrl[0] != '/')
+                return false;
+
+            if (targetUrl.Length > 1 && (targetUrl[1] == '/' || targetUrl[1] == '\\'))
+                return false;
+
+            var queryIdx1 = targetUrl.IndexOf('?');
+            var pathPart1 = queryIdx1 >= 0 ? targetUrl.AsSpan(0, queryIdx1) : targetUrl.AsSpan();
+            return !pathPart1.ContainsAny(['\r', '\n', '\\']);
         }
 
 
@@ -132,8 +253,9 @@ namespace Ans.Net10.Web.Middlewares
         {
             [LoggerMessage(
                 Level = LogLevel.Information,
-                Message = "[Ans.Net10.Web] URL-запрос не является каноническим. Выполняется перманентный редирект (HTTP 301): {OldPath} -> {NewPath}")]
-            public static partial void RedirectToCanonicalUrl(ILogger logger, string oldPath, string newPath);
+                Message = "[AnsUrlCanonicalizationMiddleware] Redirecting non-canonical URL (HTTP 301): {OldPath} -> {NewPath}")]
+            public static partial void RedirectToCanonicalUrl(
+                ILogger logger, string oldPath, string newPath);
         }
 
     }

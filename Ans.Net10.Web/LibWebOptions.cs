@@ -1,4 +1,4 @@
-﻿// rev 2026-11-27
+﻿// rev 2026-11-28
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -28,12 +28,6 @@ namespace Ans.Net10.Web
         {
             if (string.IsNullOrEmpty(DefaultCulture))
                 throw GetExceptionParamRequired("DefaultCulture");
-
-            if (DynamicCompilation is not null)
-            {
-                if (string.IsNullOrEmpty(DynamicCompilation.AppCodePath))
-                    throw GetExceptionParamRequired("DynamicCompilation.AppCodePath");
-            }
 
             if (MailService is not null)
             {
@@ -310,11 +304,6 @@ namespace Ans.Net10.Web
         public string? Layout { get; set; } = null;
 
         /// <summary>
-        /// Получает или задает флаг вывода детальной технической информации об ошибке.
-        /// </summary>
-        public bool ShowInfo { get; set; } = false;
-
-        /// <summary>
         /// Получает или задает URL/путь к изображению для ошибки 400 Bad Request.
         /// </summary>
         public string? Picture400 { get; set; } = null;
@@ -377,7 +366,8 @@ namespace Ans.Net10.Web
         /// информационные логи которых исключаются из кольцевого буфера памяти 
         /// (например, эндпоинт живого обновления веб-консоли).
         /// </summary>
-        public string[] ExcludePaths { get; set; } = ["/_system/console", "/Ans/Console"];
+        public string[] ExcludePaths { get; set; } = ["/Ans/System/Console"];
+
     }
 
 
@@ -444,14 +434,11 @@ namespace Ans.Net10.Web
     /// </summary>
     public class MetaOptions
     {
-
-
         /// <summary>
         /// Получает или задает путь к изображению по умолчанию для протокола Open Graph (<c>og:image</c>).
         /// Поддерживает семантические префиксы ресурсов (например, <c>"site:images/og-default.jpg"</c>).
         /// </summary>
         public string? DefaultOgImage { get; set; }
-
 
         /// <summary>
         /// Получает или задает ширину изображения Open Graph по умолчанию в пикселях (<c>og:image:width</c>).
@@ -459,13 +446,11 @@ namespace Ans.Net10.Web
         /// </summary>
         public int? DefaultOgImageWidth { get; set; } = 1200;
 
-
         /// <summary>
         /// Получает или задает высоту изображения Open Graph по умолчанию в пикселях (<c>og:image:height</c>).
         /// Применяется только при использовании <see cref="DefaultOgImage"/>. Значение по умолчанию: <c>630</c>.
         /// </summary>
         public int? DefaultOgImageHeight { get; set; } = 630;
-
 
         /// <summary>
         /// Получает или задает путь к специализированному изображению по умолчанию для превью ВКонтакте (<c>vk:image</c>).
@@ -477,22 +462,26 @@ namespace Ans.Net10.Web
 
 
     /// <summary>
-    /// Параметры конфигурации собственного рантайм-компилятора Razor-представлений 
-    /// и компилятора исходного кода <c>App_Code</c> вместо стандартного <c>RazorRuntimeCompilation</c>.
+    /// Параметры конфигурации собственного рантайм-компилятора Razor-представлений.
     /// </summary>
     public class DynamicCompilationOptions
     {
         /// <summary>
-        /// Получает или задает относительный путь к каталогу исходных <c>.cs</c>-файлов 
-        /// общих моделей и бизнес-логики (например: <c>"Views/Models"</c>).
+        /// Получает или задает флаг активации рантайм-компилятора представлений (по умолчанию <see langword="true"/>).
         /// </summary>
-        public string AppCodePath { get; set; } = string.Empty;
+        public bool Enabled { get; set; } = true;
 
         /// <summary>
         /// Получает или задает список дополнительных пространств имен (C# namespaces),
         /// автоматически подключаемых ко всем динамически компилируемым Razor-представлениям.
         /// </summary>
         public string[]? AdditionalUsings { get; set; }
+
+        /// <summary>
+        /// Получает или задает порог количества точечных перекомпиляций представлений,
+        /// после достижения которого автоматически выполняется сброс кэша и выгрузка сборок (по умолчанию <c>50</c>; <c>0</c> — отключено).
+        /// </summary>
+        public int AutoResetThreshold { get; set; } = 50;
     }
 
 

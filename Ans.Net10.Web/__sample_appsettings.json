@@ -1,24 +1,34 @@
 ﻿{
 
     "Ans.Net10.Web": {
+
         "AppName": "MyPortal",
         "AppTitle": "Официальный портал организации",
+
         "CustomHomeUrl": null,
+
         "DefaultCulture": "ru", // --- ОБЯЗАТЕЛЬНЫЙ ---
         "DefaultLayout": "/Areas/Ans/Layouts/_Layout.cshtml",
         "DefaultContainerClasses": "container",
         "DefaultRegionPhoneCode": "7812",
+
         "SystemLayout": null,
         "SystemToken": "secret-system-token-here",
+
         "DynamicCompilation": {
-            "AppCodePath": "Views/Models"
+            "Enabled": true,
+            "AdditionalUsings": [ "Namespace1" ]
         },
+
         "UseDeveloperMode": false,
+
         "UseSession": false,
+
         "Mimetypes": [
             ".webp|image/webp",
             ".avif|image/avif"
         ],
+
         "Routes": null,
 
         "SystemHelpers": {

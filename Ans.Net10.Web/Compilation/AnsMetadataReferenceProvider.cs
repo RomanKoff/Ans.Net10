@@ -1,4 +1,4 @@
-﻿// rev 2026-11-22
+﻿// rev 2026-11-27
 
 using Microsoft.CodeAnalysis;
 using System.Collections.Immutable;
@@ -8,14 +8,12 @@ namespace Ans.Net10.Web.Compilation
 
     /// <summary>
     /// Потокобезопасный провайдер метаданных сборок (<see cref="MetadataReference"/>), 
-    /// обеспечивающий компилятор Roslyn ссылками на базовые библиотеки платформы и динамические сборки моделей.
+    /// обеспечивающий компилятор Roslyn ссылками на базовые библиотеки платформы и сборки приложения.
     /// </summary>
     public sealed class AnsMetadataReferenceProvider
     {
 
-        private readonly Lock _syncLock = new();
         private readonly Lazy<ImmutableArray<MetadataReference>> _baseReferences;
-        private ImmutableArray<MetadataReference> _dynamicReferences = [];
 
 
         /* ctor */
@@ -36,60 +34,12 @@ namespace Ans.Net10.Web.Compilation
 
 
         /// <summary>
-        /// Возвращает полный актуальный набор ссылок на метаданные сборок, 
-        /// объединяющий базовые сборки приложения и текущие динамические сборки моделей.
-        /// </summary>
-        /// <returns>Неизменяемый массив ссылок <see cref="MetadataReference"/> для компиляции.</returns>
-        public ImmutableArray<MetadataReference> GetAllReferences()
-        {
-            lock (_syncLock)
-            {
-                return _dynamicReferences.IsEmpty
-                    ? _baseReferences.Value
-                    : [.. _baseReferences.Value, .. _dynamicReferences];
-            }
-        }
-
-
-        /// <summary>
-        /// Возвращает только базовые ссылки на метаданные стандартных и подключенных при старте сборок.
+        /// Возвращает базовые ссылки на метаданные стандартных и подключенных при старте сборок.
         /// </summary>
         /// <returns>Неизменяемый массив базовых ссылок <see cref="MetadataReference"/>.</returns>
         public ImmutableArray<MetadataReference> GetBaseReferences()
         {
             return _baseReferences.Value;
-        }
-
-
-        /// <summary>
-        /// Атомарно обновляет набор метаданных для динамически загружаемых сборок моделей.
-        /// </summary>
-        /// <param name="references">Новая коллекция ссылок <see cref="MetadataReference"/> динамических сборок.</param>
-        public void SetDynamicReferences(
-            IEnumerable<MetadataReference> references)
-        {
-            ArgumentNullException.ThrowIfNull(references);
-
-            var snapshot1 = references.ToImmutableArray();
-            lock (_syncLock)
-            {
-                _dynamicReferences = snapshot1;
-            }
-        }
-
-
-        /* methods */
-
-
-        /// <summary>
-        /// Очищает ссылки на динамически загруженные сборки моделей.
-        /// </summary>
-        public void ClearDynamicReferences()
-        {
-            lock (_syncLock)
-            {
-                _dynamicReferences = [];
-            }
         }
 
 
@@ -122,5 +72,5 @@ namespace Ans.Net10.Web.Compilation
         }
 
     }
-    
+
 }

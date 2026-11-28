@@ -1,10 +1,8 @@
 ﻿(() => {
     const root = document.getElementById('ansCompileRoot');
-    const reloadBtn = document.getElementById('ansCompileReloadBtn');
-    const batchBtn = document.getElementById('ansCompileBatchBtn');
-    const appCodeBox = document.getElementById('ansCompileAppCodeBox');
+    const resetBtn = document.getElementById('ansCompileResetBtn');
     const batchBox = document.getElementById('ansCompileBatchBox');
-    if (!root || !reloadBtn || !batchBtn || !appCodeBox || !batchBox)
+    if (!root || !resetBtn || !batchBox)
         return;
 
     const i18n = JSON.parse(root.dataset.i18n || '{}');
@@ -37,49 +35,22 @@
         </div>`;
     }
 
-    async function postJson(action, btn) {
-        const origHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>${origHtml}`;
-        try {
-            const res = await fetch(`${apiBase}/${action}`, {
-                method: 'POST',
-                headers: { 'RequestVerificationToken': xsrfToken }
-            });
-            return res.ok
-                ? await res.json()
-                : null;
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-        }
+    async function postJson(action) {
+        const res = await fetch(`${apiBase}/${action}`, {
+            method: 'POST',
+            headers: { 'RequestVerificationToken': xsrfToken }
+        });
+        return res.ok
+            ? await res.json()
+            : null;
     }
 
-    reloadBtn.addEventListener('click', async () => {
-        const data = await postJson('reload', reloadBtn);
-        if (!data)
+    async function runBatchCheck() {
+        const data = await postJson('batch');
+        if (!data) {
+            batchBox.innerHTML = '';
             return;
-        const ok = data.success;
-        const dt = new Date(data.compiledAtUtc).toISOString().replace('T', ' ').substring(0, 19);
-        appCodeBox.innerHTML = `<div class="card mb-4 ${ok ? 'border-success' : 'border-danger'}">
-            <div class="card-header d-flex justify-content-between align-items-center ${ok ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'}">
-                <strong>${esc(ok ? i18n.asmActive : i18n.asmError)}</strong>
-                <span class="small">${esc(fmt(i18n.builtIn, data.elapsedMilliseconds, dt))}</span>
-            </div>
-            <div class="card-body">
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="badge text-bg-secondary">${esc(fmt(i18n.filesCs, data.sourceFilesCount))}</span>
-                    <span class="badge text-bg-info">${esc(fmt(i18n.exportedTypes, data.exportedTypesCount))}</span>
-                </div>
-                ${renderErrorsTable(data.errors)}
-            </div>
-        </div>`;
-    });
-
-    batchBtn.addEventListener('click', async () => {
-        const data = await postJson('batch', batchBtn);
-        if (!data)
-            return;
+        }
         const ok = data.failedCount === 0;
         batchBox.innerHTML = `<div class="card mb-4 ${ok ? 'border-success' : 'border-danger'}">
             <div class="card-header d-flex justify-content-between align-items-center ${ok ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'}">
@@ -95,6 +66,29 @@
                 ${renderErrorsTable(data.errors)}
             </div>
         </div>`;
+    }
+
+    resetBtn.addEventListener('click', async () => {
+        const origHtml = resetBtn.innerHTML;
+        resetBtn.disabled = true;
+        resetBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>${origHtml}`;
+        try {
+            const resetRes = await postJson('reset');
+            if (resetRes)
+                await runBatchCheck();
+        } finally {
+            resetBtn.disabled = false;
+            resetBtn.innerHTML = origHtml;
+        }
     });
+
+    (async () => {
+        resetBtn.disabled = true;
+        try {
+            await runBatchCheck();
+        } finally {
+            resetBtn.disabled = false;
+        }
+    })();
 
 })();

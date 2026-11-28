@@ -2,6 +2,8 @@
 
     <PropertyGroup>
         <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+
+        <StaticWebAssetBasePath>_assets/Ans.Net10.Web</StaticWebAssetBasePath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -51,9 +53,9 @@
             <DependentUpon>Errors.resx</DependentUpon>
         </Compile>
         <Compile Update="Resources\SystemHelpers.Designer.cs">
-          <DesignTime>True</DesignTime>
-          <AutoGen>True</AutoGen>
-          <DependentUpon>SystemHelpers.resx</DependentUpon>
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>SystemHelpers.resx</DependentUpon>
         </Compile>
     </ItemGroup>
 
@@ -67,8 +69,8 @@
             <LastGenOutput>Errors.Designer.cs</LastGenOutput>
         </EmbeddedResource>
         <EmbeddedResource Update="Resources\SystemHelpers.resx">
-          <Generator>PublicResXFileCodeGenerator</Generator>
-          <LastGenOutput>SystemHelpers.Designer.cs</LastGenOutput>
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>SystemHelpers.Designer.cs</LastGenOutput>
         </EmbeddedResource>
     </ItemGroup>
 

@@ -1,4 +1,4 @@
-﻿// rev 2026-11-27
+﻿// rev 2026-11-28
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -13,11 +13,14 @@ using Microsoft.AspNetCore.Mvc.Razor.Compilation;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.WebEncoders;
 using Serilog;
 using Serilog.Events;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 
 namespace Ans.Net10.Web
 {
@@ -33,14 +36,14 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Выполняет централизованную регистрацию сервисов библиотеки.
-		/// </summary>
-		/// <param name="builder">Архитектурный строитель веб-приложения <see cref="WebApplicationBuilder"/>.</param>
-		/// <returns>Строитель <see cref="WebApplicationBuilder"/> для последующей кастомизации конвейера MVC фреймворка.</returns>
-		/// <exception cref="ArgumentNullException">
-		/// Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
-		/// </exception>
-		public static WebApplicationBuilder Add_AnsNet10Web(
+        /// Выполняет централизованную регистрацию сервисов библиотеки.
+        /// </summary>
+        /// <param name="builder">Архитектурный строитель веб-приложения <see cref="WebApplicationBuilder"/>.</param>
+        /// <returns>Строитель <see cref="WebApplicationBuilder"/> для последующей кастомизации конвейера MVC фреймворка.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
+        /// </exception>
+        public static WebApplicationBuilder Add_AnsNet10Web(
             this WebApplicationBuilder builder)
         {
             ArgumentNullException.ThrowIfNull(builder);
@@ -60,6 +63,10 @@ namespace Ans.Net10.Web
                 o.SupportedCultures = [defaultCulture1];
                 o.SupportedUICultures = [defaultCulture1];
             });
+            builder.Services.Configure<WebEncoderOptions>(o =>
+                o.TextEncoderSettings = new TextEncoderSettings(
+                    UnicodeRanges.BasicLatin,
+                    UnicodeRanges.Cyrillic));
 
             //--- lib Serilog
             if (options1.Serilog is not null && options1.Serilog.Enabled)
@@ -253,11 +260,10 @@ namespace Ans.Net10.Web
             });
 
             //--- dynamic compilation
-            if (options1.DynamicCompilation is not null)
+            if (options1.DynamicCompilation is { Enabled: true })
             {
                 builder.Services.AddSingleton<AnsMetadataReferenceProvider>();
                 builder.Services.AddSingleton<AnsRazorViewCompiler>();
-                builder.Services.AddSingleton<AnsAppCodeCompiler>();
                 builder.Services.Replace(
                     ServiceDescriptor.Singleton<IViewCompilerProvider, AnsRazorViewCompilerProvider>());
             }
@@ -332,7 +338,8 @@ namespace Ans.Net10.Web
             else
                 app.UseCors(options1.Cors.Profile);
 
-            //--- static files
+            //--- routing & static files
+            app.UseRouting();
             app.MapStaticAssets();
             if (options1.Mimetypes is not null && options1.Mimetypes.Length > 0)
             {
@@ -359,25 +366,28 @@ namespace Ans.Net10.Web
             app.UseMiddleware<AnsSitemapProfilerMiddleware>();
 
             //--- mvc
-            app.UseRouting();
-            if (options1.Routes != null)
+            if (options1.Routes is not null)
                 app.AddRoutes(options1.Routes);
             app.MapControllers();
             app.MapRazorPages();
+
+            //--- system apis
+            if (options1.Serilog.Enabled && options1.Serilog.MemoryBufferCapacity > 0
+                && string.IsNullOrWhiteSpace(options1.SystemHelpers.ConsoleApiUrl))
+                app.AnsApi_Console();
+
+            if (options1.DynamicCompilation is { Enabled: true }
+                && string.IsNullOrWhiteSpace(options1.SystemHelpers.CompileApiUrl))
+                app.AnsApi_Compile();
+
+            if (options1.SystemHelpers.AccessList is { Count: > 0 }
+                && string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
+                app.AnsApi_SystemAccess();
 
             //--- system access api
             if (options1.SystemHelpers.AccessList is { Count: > 0 }
                 && string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
                 app.AnsApi_SystemAccess();
-
-            //--- dynamic compilation initialization
-            if (options1.DynamicCompilation is not null)
-            {
-                var appCodeCompiler1 = app.Services.GetRequiredService<AnsAppCodeCompiler>();
-                await appCodeCompiler1
-                    .CompileAsync(force: true, app.Lifetime.ApplicationStarted)
-                    .ConfigureAwait(false);
-            }
 
             //--- sitemap initialization
             var sitemapBuilder1 = app.Services.GetRequiredService<SitemapBuilder>();

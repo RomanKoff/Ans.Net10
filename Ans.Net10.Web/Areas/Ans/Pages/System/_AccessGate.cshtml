@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-27
+    rev 2026-11-28
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -20,6 +20,8 @@
         Options.SystemHelpers.SystemAccessApiUrl, "/api/ans/access");
     var xsrfToken1 = Antiforgery.GetAndStoreTokens(Context).RequestToken;
     var keyUser1 = AccessService.AuthenticatedKeyUser;
+    var clientIp1 = AccessService.ClientIp;
+    var clientSubnets1 = AccessService.ClientSubnets;
 
     var i18n1 = new
     {
@@ -31,18 +33,34 @@
 
 @if (Model)
 {
+    <div id="ansSysAccessBar"
+         class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small text-body-secondary"
+         data-api-base="@apiBaseUrl1"
+         data-xsrf="@xsrfToken1">
+        <div class="font-monospace">
+            <span>IP: <strong class="text-body">@clientIp1</strong></span>
+            @if (!string.IsNullOrEmpty(clientSubnets1))
+            {
+                <span class="badge text-bg-info ms-1">@clientSubnets1</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary ms-1">@Ans.Net10.Web.Resources.SystemHelpers.Access_SubnetUnknown</span>
+            }
+        </div>
+        @if (keyUser1 is not null)
+        {
+            <div class="d-flex align-items-center gap-2">
+                <span>@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Access_SignedInAsFormat, keyUser1)</span>
+                <button type="button" id="ansSysLogoutBtn" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                    @Ans.Net10.Web.Resources.SystemHelpers.Access_LogoutBtn
+                </button>
+            </div>
+        }
+    </div>
     if (keyUser1 is not null)
     {
-        <div id="ansSysAccessBar"
-             class="d-flex justify-content-end align-items-center gap-2 mb-3 small text-body-secondary"
-             data-api-base="@apiBaseUrl1"
-             data-xsrf="@xsrfToken1">
-            <span>@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Access_SignedInAsFormat, keyUser1)</span>
-            <button type="button" id="ansSysLogoutBtn" class="btn btn-sm btn-outline-secondary py-0 px-2">
-                @Ans.Net10.Web.Resources.SystemHelpers.Access_LogoutBtn
-            </button>
-        </div>
-        <script src="~/_content/Ans.Net10.Web/Areas/Ans/Helpers/System/_AccessGate.cshtml.js" defer></script>
+        <script src="~/_assets/Ans.Net10.Web/Areas/Ans/Pages/System/_AccessGate.cshtml.js" asp-append-version="true" defer></script>
     }
 }
 else if (AccessService.HasAccessList)
@@ -53,8 +71,19 @@ else if (AccessService.HasAccessList)
          data-api-base="@apiBaseUrl1"
          data-xsrf="@xsrfToken1"
          data-i18n='@Json.Serialize(i18n1)'>
-        <div class="card-header fw-semibold">
-            @Ans.Net10.Web.Resources.SystemHelpers.Access_Title
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">@Ans.Net10.Web.Resources.SystemHelpers.Access_Title</span>
+            <span class="font-monospace small">
+                @clientIp1
+                @if (!string.IsNullOrEmpty(clientSubnets1))
+                {
+                    <span class="badge text-bg-info ms-1">@clientSubnets1</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary ms-1">@Ans.Net10.Web.Resources.SystemHelpers.Access_SubnetUnknown</span>
+                }
+            </span>
         </div>
         <form id="ansSysLoginForm" class="card-body d-flex flex-column gap-3">
             <div>
@@ -84,5 +113,5 @@ else if (AccessService.HasAccessList)
         </form>
     </div>
 
-    <script src="~/_content/Ans.Net10.Web/Areas/Ans/Helpers/System/_AccessGate.cshtml.js" defer></script>
+    <script src="~/_assets/Ans.Net10.Web/Areas/Ans/Pages/System/_AccessGate.cshtml.js" asp-append-version="true" defer></script>
 }

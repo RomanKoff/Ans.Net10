@@ -223,6 +223,15 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Подсеть.
+        /// </summary>
+        public static string Text_Subnet {
+            get {
+                return ResourceManager.GetString("Text_Subnet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Текст сообщения об ошибке.
         /// </summary>
         public static string Text_TheTextOfTheErrorMessage {

@@ -1,0 +1,246 @@
+﻿@*
+    rev 2026-11-28
+    
+    Компонент библиотеки Ans.Net10.Web.
+    Код не предназначен для редактирования и компиляции во время выполнения!
+    
+    ====================
+    Информация о системе
+    ====================
+
+*@
+@page
+@model Ans.Net10.Web.AnsPageModel
+@using System.Diagnostics
+@using System.Reflection
+@using System.Runtime.InteropServices
+@using Ans.Net10.Web.Compilation
+@using Ans.Net10.Web.Services
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.DependencyInjection
+@inject AnsSystemAccessService AccessService
+@inject IWebHostEnvironment WebHostEnvironment
+
+@{
+    Current.Page.CustomBrowserTitle = Ans.Net10.Web.Resources.SystemHelpers.Info_RuntimeSectionTitle;
+    ViewData["Title"] = Current.Page.CustomBrowserTitle;
+
+    var hasAccess1 = await AccessService.HasAccessAsync();
+    if (!hasAccess1 && !AccessService.HasAccessList)
+    {
+        Current.ThrowNotFound();
+        return;
+    }
+}
+
+<site-container class="my-4">
+    <partial name="_AccessGate" model="hasAccess1" />
+
+    @if (!hasAccess1)
+    {
+        return;
+    }
+
+    @{
+        var viewCompiler1 = HttpContext.RequestServices.GetService<AnsRazorViewCompiler>();
+        var info1 = new SystemDiagnosticInfo(WebHostEnvironment, viewCompiler1);
+    }
+
+    <div class="d-flex flex-column gap-4">
+
+        @* Сводка среды выполнения *@
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">@Ans.Net10.Web.Resources.SystemHelpers.Info_RuntimeSectionTitle</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.82rem;">
+                    <tbody>
+                        <tr>
+                            <th class="ps-3 w-25 text-body-secondary">@Ans.Net10.Web.Resources.SystemHelpers.Info_Application</th>
+                            <td>@WebHostEnvironment.ApplicationName</td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">@Ans.Net10.Web.Resources.SystemHelpers.Info_Environment</th>
+                            <td><span class="badge text-bg-primary">@WebHostEnvironment.EnvironmentName</span></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">.NET Runtime</th>
+                            <td>@RuntimeInformation.FrameworkDescription (@RuntimeInformation.ProcessArchitecture)</td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">@Ans.Net10.Web.Resources.SystemHelpers.Info_OsHost</th>
+                            <td>@RuntimeInformation.OSDescription — @Environment.MachineName</td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">ContentRootPath</th>
+                            <td>@WebHostEnvironment.ContentRootPath</td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">WebRootPath</th>
+                            <td>@WebHostEnvironment.WebRootPath</td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-body-secondary">@Ans.Net10.Web.Resources.SystemHelpers.Info_ProcessUptime</th>
+                            <td>@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_ProcessStatsFormat, Environment.ProcessId, info1.ProcessStartTime.ToString("yyyy-MM-dd HH:mm:ss"), info1.WorkingSetMb)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* Переменные окружения *@
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">@Ans.Net10.Web.Resources.SystemHelpers.Info_EnvVarsSectionTitle</div>
+            <div class="card-body p-0 overflow-x-auto">
+                <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
+                    <tbody>
+                        @foreach (var env1 in info1.EnvVars)
+                        {
+                            <tr>
+                                <th class="ps-3 w-25 text-body-secondary">@env1.Key</th>
+                                <td class="text-break">@env1.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* Загруженные сборки *@
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="fw-semibold me-auto">@Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesSectionTitle</span>
+                @if (info1.UnloadingAssembliesCount > 0)
+                {
+                    <span class="badge text-bg-light border text-body-secondary">Unloading: @info1.UnloadingAssembliesCount</span>
+                }
+                <span class="badge text-bg-secondary">@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_TotalFormat, info1.Assemblies.Count)</span>
+            </div>
+            <div class="card-body p-0 overflow-x-auto">
+                <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">@Ans.Net10.Web.Resources.SystemHelpers.Col_Assembly</th>
+                            <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Version</th>
+                            <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Configuration</th>
+                            <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_BuildTimeUtc</th>
+                            <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var asm1 in info1.Assemblies)
+                        {
+                            var rowClass1 = asm1.IsAns ? "fw-semibold" : null;
+                            <tr class="@rowClass1">
+                                <td class="ps-3">@asm1.Name</td>
+                                <td>@asm1.Version</td>
+                                <td>
+                                    @if (asm1.IsUnloading)
+                                    {
+                                        <span class="badge text-bg-secondary">Unloading</span>
+                                    }
+                                    else if (asm1.IsDebug is true)
+                                    {
+                                        <span class="badge text-bg-warning">Debug</span>
+                                    }
+                                    else if (asm1.IsDebug is false)
+                                    {
+                                        <span class="badge text-bg-success">Release</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-body-secondary">—</span>
+                                    }
+                                </td>
+                                <td class="text-body-secondary">@(asm1.BuildTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "—")</td>
+                                <td class="text-body-secondary text-truncate" style="max-width: 28rem;" title="@asm1.Location">@asm1.Location</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</site-container>
+
+@functions {
+
+    sealed class SystemDiagnosticInfo
+    {
+        public SystemDiagnosticInfo(
+            IWebHostEnvironment env,
+            AnsRazorViewCompiler? viewCompiler)
+        {
+            using var proc1 = Process.GetCurrentProcess();
+            ProcessStartTime = proc1.StartTime;
+            WorkingSetMb = Math.Round(proc1.WorkingSet64 / 1024d / 1024d, 1);
+
+            Assemblies = AppDomain.CurrentDomain.GetAssemblies()
+                .Where(a => !a.IsDynamic)
+                .Select(a => new AssemblyItemInfo(a, viewCompiler))
+                .OrderBy(a => a.IsUnloading)
+                .ThenByDescending(a => a.IsAns)
+                .ThenBy(a => a.Name)
+                .ToArray();
+
+            UnloadingAssembliesCount = Assemblies.Count(a => a.IsUnloading);
+
+            EnvVars = Environment.GetEnvironmentVariables()
+                .Cast<System.Collections.DictionaryEntry>()
+                .Select(e => new KeyValuePair<string, string>(e.Key?.ToString() ?? string.Empty, e.Value?.ToString() ?? string.Empty))
+                .Where(kv => kv.Key.StartsWith("ASPNETCORE_", StringComparison.OrdinalIgnoreCase)
+                    || kv.Key.StartsWith("DOTNET_", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(kv => kv.Key)
+                .ToArray();
+        }
+
+        public DateTime ProcessStartTime { get; }
+        public double WorkingSetMb { get; }
+        public IReadOnlyList<AssemblyItemInfo> Assemblies { get; }
+        public IReadOnlyList<KeyValuePair<string, string>> EnvVars { get; }
+        public int UnloadingAssembliesCount { get; }
+    }
+
+
+    sealed class AssemblyItemInfo
+    {
+        public AssemblyItemInfo(
+           Assembly asm,
+           AnsRazorViewCompiler? viewCompiler)
+        {
+            var asmName1 = asm.GetName();
+            Name = asmName1.Name ?? string.Empty;
+            Version = asmName1.Version?.ToString() ?? "—";
+            IsAns = Name.StartsWith("Ans.", StringComparison.OrdinalIgnoreCase);
+            IsDynamicView = Name.StartsWith("AnsView_", StringComparison.Ordinal)
+                || Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal);
+            IsUnloading = IsDynamicView && viewCompiler is not null && !viewCompiler.IsActiveAssembly(asm);
+          
+            var dbgAttr1 = asm.GetCustomAttribute<DebuggableAttribute>();
+            IsDebug = dbgAttr1 is not null
+                ? dbgAttr1.IsJITOptimizerDisabled
+                : null;
+
+            try
+            {
+                Location = asm.Location;
+                if (!string.IsNullOrEmpty(Location) && System.IO.File.Exists(Location))
+                    BuildTimeUtc = System.IO.File.GetLastWriteTimeUtc(Location);
+            }
+            catch
+            {
+                Location = string.Empty;
+            }
+        }
+
+        public string Name { get; }
+        public string Version { get; }
+        public bool IsDynamicView { get; }
+        public bool IsUnloading { get; }
+        public bool IsAns { get; }
+        public bool? IsDebug { get; }
+        public DateTime? BuildTimeUtc { get; }
+        public string Location { get; } = string.Empty;
+    }
+
+}

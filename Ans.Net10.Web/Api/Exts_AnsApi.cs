@@ -1,4 +1,4 @@
-﻿// rev 2026-11-27
+﻿// rev 2026-11-28
 
 using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Services;
@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog.Events;
 using System.Diagnostics;
@@ -48,6 +49,9 @@ namespace Ans.Net10.Web.Api
     /// </summary>
     public static partial class Exts_AnsApi
     {
+
+        /* methods */
+
 
         /// <summary>
         /// Регистрирует конечные точки получения новых записей журнала (<c>/updates</c>) и очистки буфера (<c>/clear</c>),
@@ -95,8 +99,7 @@ namespace Ans.Net10.Web.Api
 
 
         /// <summary>
-        /// Регистрирует конечные точки управления динамической компиляцией <c>App_Code</c>
-        /// и диагностики Razor-представлений (<c>/reload</c>, <c>/batch</c>),
+        /// Регистрирует конечные точки диагностики и пакетной компиляции Razor-представлений (<c>/batch</c>, <c>/reset</c>),
         /// защищенные фильтром <see cref="AnsSystemAccessEndpointFilter"/>.
         /// </summary>
         /// <param name="endpoints">Построитель маршрутов приложения.</param>
@@ -108,22 +111,24 @@ namespace Ans.Net10.Web.Api
         {
             var normalized1 = _normalizePattern(pattern, "/api/ans/compile");
             var options1 = endpoints.ServiceProvider.GetService<LibWebOptions>();
-            if (options1 is not null)
-                options1.SystemHelpers.CompileApiUrl = normalized1;
+            options1?.SystemHelpers.CompileApiUrl = normalized1;
 
             var group1 = endpoints.MapGroup(normalized1)
                 .WithOrder(-100)
                 .AddEndpointFilter<AnsSystemAccessEndpointFilter>();
 
-            group1.MapPost("/reload", async (
-                AnsAppCodeCompiler? appCodeCompiler,
-                CancellationToken ct) =>
+            group1.MapPost("/reset", (
+                AnsRazorViewCompiler? viewCompiler,
+                IMemoryCache? memoryCache) =>
             {
-                if (appCodeCompiler is null)
+                if (viewCompiler is null)
                     return Results.BadRequest(new { message = Resources.SystemHelpers.Error_DynamicCompilationDisabled });
 
-                var res1 = await appCodeCompiler.CompileAsync(force: true, ct).ConfigureAwait(false);
-                return Results.Ok(res1);
+                if (memoryCache is MemoryCache mc1)
+                    mc1.Clear();
+
+                viewCompiler.ResetCache();
+                return Results.Ok(new { ok = true });
             });
 
             group1.MapPost("/batch", async (
@@ -136,28 +141,9 @@ namespace Ans.Net10.Web.Api
 
                 var sw1 = Stopwatch.StartNew();
                 var paths1 = _collectAllViewPaths(env.ContentRootPath);
-                var errors1 = new List<AnsCompilationError>();
-                int succeeded1 = 0, failed1 = 0;
-
-                foreach (var path1 in paths1)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    try
-                    {
-                        await viewCompiler.CompileAsync(path1).ConfigureAwait(false);
-                        succeeded1++;
-                    }
-                    catch (AnsRazorCompilationException ex)
-                    {
-                        failed1++;
-                        errors1.AddRange(ex.Errors);
-                    }
-                    catch (Exception ex)
-                    {
-                        failed1++;
-                        errors1.Add(new AnsCompilationError(path1, 0, 0, "ERR", ex.Message));
-                    }
-                }
+                var (succeeded1, failed1, errors1) = await viewCompiler
+                    .CompileBatchAsync(paths1, ct)
+                    .ConfigureAwait(false);
 
                 sw1.Stop();
                 return Results.Ok(new AnsBatchViewsCompileResult(
@@ -181,8 +167,7 @@ namespace Ans.Net10.Web.Api
         {
             var normalized1 = _normalizePattern(pattern, "/api/ans/access");
             var options1 = endpoints.ServiceProvider.GetService<LibWebOptions>();
-            if (options1 is not null)
-                options1.SystemHelpers.SystemAccessApiUrl = normalized1;
+            options1?.SystemHelpers.SystemAccessApiUrl = normalized1;
 
             var group1 = endpoints.MapGroup(normalized1).WithOrder(-100);
 

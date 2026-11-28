@@ -73,6 +73,21 @@ namespace Ans.Net10.Web.Services
             => _getAuthenticatedCookieUser(_current.HttpContext);
 
 
+        /// <summary>
+        /// Возвращает строковое представление IP-адреса текущего клиента.
+        /// </summary>
+        public string ClientIp
+            => _current.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+
+        /// <summary>
+        /// Возвращает перечень групп подсетей из <see cref="SubnetsOptions"/>, которым принадлежит IP-адрес клиента,
+        /// либо <see langword="null"/>, если совпадений нет.
+        /// </summary>
+        public string? ClientSubnets
+            => _getMatchedSubnets();
+
+
         /* functions */
 
 
@@ -265,6 +280,47 @@ namespace Ans.Net10.Web.Services
             int currentFails)
         {
             _cache.Set(cacheKey, currentFails + 1, BLOCK_DURATION);
+        }
+
+
+        private string? _getMatchedSubnets()
+        {
+            var ip1 = _current.HttpContext.Connection.RemoteIpAddress;
+            var subnets1 = _current.Options.Subnets;
+            if (ip1 is null || subnets1 is null)
+                return null;
+
+            List<string>? matched1 = null;
+
+            if (_current.Network.IsAdmin)
+                (matched1 ??= []).Add("Admin");
+            if (_current.Network.IsSafe)
+                (matched1 ??= []).Add("Safe");
+            if (_isInSubnetsList(ip1, subnets1.UnsafeSubnets))
+                (matched1 ??= []).Add("Unsafe");
+            if (_current.Network.IsAllow)
+                (matched1 ??= []).Add("Allow");
+            if (_isInSubnetsList(ip1, subnets1.DenySubnets))
+                (matched1 ??= []).Add("Deny");
+
+            return matched1 is { Count: > 0 }
+                ? string.Join(", ", matched1)
+                : null;
+        }
+
+
+        private static bool _isInSubnetsList(
+            System.Net.IPAddress ip,
+            IPSubnetsList? list)
+        {
+            if (list is null || list.Count == 0)
+                return false;
+
+            foreach (var subnet1 in list)
+                if (subnet1.MaskLength == 0 || ip.AddressFamily == subnet1.Address.AddressFamily)
+                    if (ip.IsInSubnet(subnet1))
+                        return true;
+            return false;
         }
 
 

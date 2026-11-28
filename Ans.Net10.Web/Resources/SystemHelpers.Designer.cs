@@ -133,6 +133,15 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Внешняя сеть.
+        /// </summary>
+        public static string Access_SubnetUnknown {
+            get {
+                return ResourceManager.GetString("Access_SubnetUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Системный доступ.
         /// </summary>
         public static string Access_Title {
@@ -336,6 +345,15 @@ namespace Ans.Net10.Web.Resources {
         public static string Compile_ReloadModelsBtn {
             get {
                 return ResourceManager.GetString("Compile_ReloadModelsBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сбросить кэш представлений.
+        /// </summary>
+        public static string Compile_ResetCacheBtn {
+            get {
+                return ResourceManager.GetString("Compile_ResetCacheBtn", resourceCulture);
             }
         }
         

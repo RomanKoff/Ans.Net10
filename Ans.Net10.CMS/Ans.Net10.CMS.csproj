@@ -18,12 +18,9 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
 
-        <None Update="__update_*.cmd">
+        <None Update="__*.cmd">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-
-        <Content Remove="appsettings.Development.json" />
-        <None Include="appsettings.Development.json" />
     </ItemGroup>
 
 </Project>

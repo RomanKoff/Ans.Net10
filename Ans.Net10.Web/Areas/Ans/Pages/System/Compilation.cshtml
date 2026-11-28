@@ -1,0 +1,91 @@
+﻿@*
+    rev 2026-11-28
+    
+    Компонент библиотеки Ans.Net10.Web.
+    Код не предназначен для редактирования и компиляции во время выполнения!
+    
+    =============================
+    Агрегатор Dynamic Compilation
+    =============================
+
+*@
+@page
+@model Ans.Net10.Web.AnsPageModel
+@using Ans.Net10.Web.Compilation
+@using Ans.Net10.Web.Services
+@using Microsoft.Extensions.DependencyInjection
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject LibWebOptions Options
+@inject AnsSystemAccessService AccessService
+
+@{
+    Current.Page.CustomBrowserTitle = "Dynamic Compilation";
+    ViewData["Title"] = Current.Page.CustomBrowserTitle;
+
+    var hasAccess1 = await AccessService.HasAccessAsync();
+    if (!hasAccess1 && !AccessService.HasAccessList)
+    {
+        Current.ThrowNotFound();
+        return;
+    }
+}
+
+<site-container class="my-4">
+    <partial name="_AccessGate" model="hasAccess1" />
+
+    @if (!hasAccess1)
+    {
+        return;
+    }
+
+    @{
+        var viewCompiler1 = HttpContext.RequestServices.GetService<AnsRazorViewCompiler>();
+        var apiBaseUrl1 = Current.GetAnsApiBaseUrl(
+            Options.SystemHelpers.CompileApiUrl, "/api/ans/compile");
+
+        var isEnabled1 = viewCompiler1 is not null;
+        var xsrfToken1 = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+
+        var i18n1 = new
+        {
+            code = Ans.Net10.Web.Resources.SystemHelpers.Col_Code,
+            file = Ans.Net10.Web.Resources.SystemHelpers.Col_File,
+            lineCol = Ans.Net10.Web.Resources.SystemHelpers.Col_LineColumn,
+            desc = Ans.Net10.Web.Resources.SystemHelpers.Col_Description,
+            batchSuccess = Ans.Net10.Web.Resources.SystemHelpers.Compile_BatchSuccess,
+            batchError = Ans.Net10.Web.Resources.SystemHelpers.Compile_BatchErrorFormat,
+            buildTime = Ans.Net10.Web.Resources.SystemHelpers.Compile_BuildTimeFormat,
+            total = Ans.Net10.Web.Resources.SystemHelpers.Compile_TotalFormat,
+            succeeded = Ans.Net10.Web.Resources.SystemHelpers.Compile_SucceededFormat,
+            failed = Ans.Net10.Web.Resources.SystemHelpers.Compile_FailedFormat
+        };
+    }
+
+    <div id="ansCompileRoot"
+         data-api-base="@apiBaseUrl1"
+         data-xsrf="@xsrfToken1"
+         data-i18n='@Json.Serialize(i18n1)'>
+        @if (!isEnabled1)
+        {
+            <div class="alert alert-warning mb-0">
+                @Html.Raw(Ans.Net10.Web.Resources.SystemHelpers.Compile_SubsystemDisabledHtml)
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-end mb-4">
+                <button type="button" id="ansCompileResetBtn" class="btn btn-primary">
+                    @Ans.Net10.Web.Resources.SystemHelpers.Compile_ResetCacheBtn
+                </button>
+            </div>
+
+            <div id="ansCompileBatchBox">
+                <div class="d-flex justify-content-center py-4">
+                    <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+                </div>
+            </div>
+        }
+    </div>
+</site-container>
+
+<script src="~/_assets/Ans.Net10.Web/Areas/Ans/Pages/System/Compilation.cshtml.js" asp-append-version="true" defer></script>

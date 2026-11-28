@@ -67,7 +67,7 @@
                 if (item.level < min)
                     div.classList.add('d-none');
                 const d = new Date(item.timestamp);
-                const ts = d.toTimeString().split(' ') + '.' + String(d.getMilliseconds()).padStart(3, '0');
+                const ts = d.toTimeString().split(' ')[0] + '.' + String(d.getMilliseconds()).padStart(3, '0');
                 div.innerHTML = `<span class="text-body-secondary">${ts}</span> `
                     + `<span class="fw-bold ${cls}">[${code}]</span> `
                     + (item.sourceContext ? `<span class="text-info-emphasis">[${esc(item.sourceContext)}]</span> ` : '')
