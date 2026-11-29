@@ -384,8 +384,7 @@ namespace Ans.Net10.Web
                 && string.IsNullOrWhiteSpace(options1.SystemHelpers.CompileApiUrl))
                 app.AnsApi_Compile();
 
-            if (options1.SystemHelpers.AccessList is { Count: > 0 }
-                && string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
+            if (string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
                 app.AnsApi_SystemAccess();
 
             //--- sitemap initialization

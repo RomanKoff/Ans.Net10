@@ -309,4 +309,13 @@
   <data name="Access_SubnetUnknown" xml:space="preserve">
     <value>Внешняя сеть</value>
   </data>
+  <data name="Info_RestartBtn" xml:space="preserve">
+    <value>Перезапустить приложение</value>
+  </data>
+  <data name="Info_RestartConfirm" xml:space="preserve">
+    <value>Перезапустить веб-приложение? Текущий процесс будет остановлен и перезапущен при следующем запросе.</value>
+  </data>
+  <data name="Info_RestartingLabel" xml:space="preserve">
+    <value>Перезапуск...</value>
+  </data>
 </root>

@@ -3580,6 +3580,21 @@
               Looks up a localized string similar to Процесс / Аптайм.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_RestartBtn">
+            <summary>
+              Looks up a localized string similar to Перезапустить приложение.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_RestartConfirm">
+            <summary>
+              Looks up a localized string similar to Перезапустить веб-приложение? Текущий процесс будет остановлен и перезапущен при следующем запросе..
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_RestartingLabel">
+            <summary>
+              Looks up a localized string similar to Перезапуск....
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_RuntimeSectionTitle">
             <summary>
               Looks up a localized string similar to Среда выполнения и приложение.

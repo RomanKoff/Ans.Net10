@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     const root = document.getElementById('ansCompileRoot');
     const resetBtn = document.getElementById('ansCompileResetBtn');
     const batchBox = document.getElementById('ansCompileBatchBox');

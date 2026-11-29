@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     const loginBox = document.getElementById('ansSysLoginBox');
     const loginForm = document.getElementById('ansSysLoginForm');
     const logoutBtn = document.getElementById('ansSysLogoutBtn');

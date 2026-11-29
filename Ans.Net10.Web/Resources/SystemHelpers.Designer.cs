@@ -520,6 +520,33 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Перезапустить приложение.
+        /// </summary>
+        public static string Info_RestartBtn {
+            get {
+                return ResourceManager.GetString("Info_RestartBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Перезапустить веб-приложение? Текущий процесс будет остановлен и перезапущен при следующем запросе..
+        /// </summary>
+        public static string Info_RestartConfirm {
+            get {
+                return ResourceManager.GetString("Info_RestartConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Перезапуск....
+        /// </summary>
+        public static string Info_RestartingLabel {
+            get {
+                return ResourceManager.GetString("Info_RestartingLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Среда выполнения и приложение.
         /// </summary>
         public static string Info_RuntimeSectionTitle {

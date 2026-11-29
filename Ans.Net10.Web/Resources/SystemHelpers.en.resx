@@ -309,4 +309,13 @@
   <data name="Access_SubnetUnknown" xml:space="preserve">
     <value>External network</value>
   </data>
+  <data name="Info_RestartBtn" xml:space="preserve">
+    <value>Restart application</value>
+  </data>
+  <data name="Info_RestartConfirm" xml:space="preserve">
+    <value>Restart the web application? The current process will be stopped and restarted on the next request.</value>
+  </data>
+  <data name="Info_RestartingLabel" xml:space="preserve">
+    <value>Restarting...</value>
+  </data>
 </root>

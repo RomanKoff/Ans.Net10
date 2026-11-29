@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Serilog.Events;
 using System.Diagnostics;
 
@@ -216,6 +217,30 @@ namespace Ans.Net10.Web.Api
                 accessService.Logout();
                 return Results.Ok(new { ok = true });
             });
+
+            group1.MapPost("/restart", async (
+                HttpContext ctx,
+                IAntiforgery antiforgery,
+                IHostApplicationLifetime lifetime) =>
+            {
+                try
+                {
+                    await antiforgery.ValidateRequestAsync(ctx).ConfigureAwait(false);
+                }
+                catch (AntiforgeryValidationException)
+                {
+                    return Results.BadRequest(new { message = Resources.SystemHelpers.Access_ErrorInvalidToken });
+                }
+
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(300).ConfigureAwait(false);
+                    lifetime.StopApplication();
+                });
+
+                return Results.Ok(new { ok = true });
+            })
+                .AddEndpointFilter<AnsSystemAccessEndpointFilter>();
 
             return group1;
         }

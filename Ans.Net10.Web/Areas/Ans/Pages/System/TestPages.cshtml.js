@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     async function checkUrl(url) {
         try {
             const res1 = await fetch(url, { method: 'GET', cache: 'no-store' });

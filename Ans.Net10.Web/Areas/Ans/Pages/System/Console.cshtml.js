@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     const terminal = document.getElementById('ansConsoleTerminal');
     const levelFilter = document.getElementById('ansConsoleLevelFilter');
     const liveCheck = document.getElementById('ansConsoleLiveCheck');

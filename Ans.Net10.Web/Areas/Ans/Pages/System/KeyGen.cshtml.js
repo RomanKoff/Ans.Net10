@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     document.querySelectorAll('.js-ans-copy').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const targetId = btn.dataset.target;
