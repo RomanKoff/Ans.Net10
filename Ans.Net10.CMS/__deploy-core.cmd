@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 if "%host%"=="" (
     echo [ERROR] Variable 'host' is not defined!
     exit /b 1
@@ -36,7 +36,7 @@ echo.
 pause
 
 echo Copying a new site core.
-if exist "Areas" xcopy "Areas" "%host%\Areas" /s /e /i
+rem if exist "Areas" xcopy "Areas" "%host%\Areas" /s /e /i
 if exist "en" xcopy "en" "%host%\en" /s /e /i
 if exist "refs" xcopy "refs" "%host%\refs" /s /e /i
 if exist "runtimes" xcopy "runtimes" "%host%\runtimes" /s /e /i

@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-28
+    rev 2026-11-29
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -152,7 +152,14 @@
                                     }
                                 </td>
                                 <td class="text-body-secondary">@(asm1.BuildTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "—")</td>
-                                <td class="text-body-secondary text-truncate" style="max-width: 28rem;" title="@asm1.Location">@asm1.Location</td>
+                                @if (!string.IsNullOrEmpty(asm1.ViewIdentifier))
+                                {
+                                    <td class="text-info-emphasis text-truncate" style="max-width: 28rem;" title="@asm1.ViewTitle">@asm1.ViewIdentifier</td>
+                                }
+                                else
+                                {
+                                    <td class="text-body-secondary text-truncate" style="max-width: 28rem;" title="@asm1.Location">@asm1.Location</td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -215,7 +222,19 @@
             IsDynamicView = Name.StartsWith("AnsView_", StringComparison.Ordinal)
                 || Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal);
             IsUnloading = IsDynamicView && viewCompiler is not null && !viewCompiler.IsActiveAssembly(asm);
-          
+
+            if (Name.StartsWith("AnsView_", StringComparison.Ordinal))
+            {
+                var compiledAttr1 = asm
+                    .GetCustomAttributes<Microsoft.AspNetCore.Razor.Hosting.RazorCompiledItemAttribute>()
+                    .FirstOrDefault();
+                if (compiledAttr1 is not null)
+                {
+                    ViewIdentifier = compiledAttr1.Identifier;
+                    ViewTitle = $"{compiledAttr1.Identifier} ({compiledAttr1.Type.FullName})";
+                }
+            }
+
             var dbgAttr1 = asm.GetCustomAttribute<DebuggableAttribute>();
             IsDebug = dbgAttr1 is not null
                 ? dbgAttr1.IsJITOptimizerDisabled
@@ -241,6 +260,8 @@
         public bool? IsDebug { get; }
         public DateTime? BuildTimeUtc { get; }
         public string Location { get; } = string.Empty;
+        public string? ViewIdentifier { get; }
+        public string? ViewTitle { get; }
     }
 
 }

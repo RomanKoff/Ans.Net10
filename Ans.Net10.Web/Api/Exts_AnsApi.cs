@@ -4,7 +4,6 @@ using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
@@ -133,14 +132,13 @@ namespace Ans.Net10.Web.Api
 
             group1.MapPost("/batch", async (
                 AnsRazorViewCompiler? viewCompiler,
-                IWebHostEnvironment env,
                 CancellationToken ct) =>
             {
                 if (viewCompiler is null)
                     return Results.BadRequest(new { message = Resources.SystemHelpers.Error_DynamicCompilationDisabled });
 
                 var sw1 = Stopwatch.StartNew();
-                var paths1 = _collectAllViewPaths(env.ContentRootPath);
+                var paths1 = viewCompiler.CollectApplicationViewPaths();
                 var (succeeded1, failed1, errors1) = await viewCompiler
                     .CompileBatchAsync(paths1, ct)
                     .ConfigureAwait(false);
@@ -233,38 +231,6 @@ namespace Ans.Net10.Web.Api
             return string.IsNullOrWhiteSpace(pattern)
                 ? defaultPattern
                 : $"/{pattern.Trim().Trim('/')}";
-        }
-
-
-        private static List<string> _collectAllViewPaths(
-            string contentRootPath)
-        {
-            var result1 = new List<string>();
-            _scanViewsDirectory(contentRootPath, "Views", result1);
-            _scanViewsDirectory(contentRootPath, "Pages", result1);
-            result1.Sort(StringComparer.OrdinalIgnoreCase);
-            return result1;
-        }
-
-
-        private static void _scanViewsDirectory(
-            string contentRootPath,
-            string folderName,
-            List<string> targetList)
-        {
-            var fullDir1 = Path.Combine(contentRootPath, folderName);
-            if (!Directory.Exists(fullDir1))
-                return;
-
-            foreach (var file1 in Directory.EnumerateFiles(fullDir1, "*.cshtml", SearchOption.AllDirectories))
-            {
-                var name1 = Path.GetFileName(file1);
-                if (name1.StartsWith('_') || name1.Contains('~'))
-                    continue;
-
-                var relPath1 = Path.GetRelativePath(contentRootPath, file1).Replace('\\', '/');
-                targetList.Add($"/{relPath1}");
-            }
         }
 
     }

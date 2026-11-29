@@ -15,11 +15,6 @@
         "SystemLayout": null,
         "SystemToken": "secret-system-token-here",
 
-        "DynamicCompilation": {
-            "Enabled": true,
-            "AdditionalUsings": [ "Namespace1" ]
-        },
-
         "UseDeveloperMode": false,
 
         "UseSession": false,
@@ -44,7 +39,6 @@
         "Errors": {
             "RazorPageErrorsPath": "/Ans/Errors",
             "Layout": null,
-            "ShowInfo": false,
             "Picture400": "site:images/errors/400.svg",
             "Picture403": "site:images/errors/403.svg",
             "Picture404": "site:images/errors/404.svg",
@@ -54,7 +48,9 @@
         "Serilog": {
             "Enabled": true,
             "Path": "../logs",
-            "MinimumLevel": "Warning"
+            "MinimumLevel": "Warning",
+            "MemoryBufferCapacity": 1000,
+            "ExcludePaths": [ "/Ans/System/Console" ]
         },
 
         "DataProtection": {
@@ -73,6 +69,14 @@
             "DefaultOgImageWidth": 1200,
             "DefaultOgImageHeight": 630,
             "DefaultVkImage": "site:images/vk-default.jpg"
+        },
+
+        "DynamicCompilation": {
+            "Enabled": true,
+            "AdditionalUsings": [ "Namespace1" ],
+            "AutoResetThreshold": 100,
+            "WarmupOnStartup": true,
+            "IdleDefragmentMinutes": 5
         },
 
         "Cors": {

@@ -1,4 +1,4 @@
-﻿// rev 2026-11-24
+﻿// rev 2026-11-29
 
 namespace Ans.Net10.Web
 {
@@ -18,11 +18,12 @@ namespace Ans.Net10.Web
     }
 
 
+    /*
 
     /// <summary>
     /// Встроенный поставщик системных узлов и сервисных страниц библиотеки <c>Ans.Net10.Web</c> (<c>/Areas/Ans/Pages</c>).
     /// </summary>
-    internal sealed class AnsSitemapContributor
+    public sealed class AnsSitemapContributorSample
         : ISitemapContributor
     {
         /// <inheritdoc />
@@ -44,5 +45,7 @@ namespace Ans.Net10.Web
             //);
         }
     }
+
+    */
 
 }

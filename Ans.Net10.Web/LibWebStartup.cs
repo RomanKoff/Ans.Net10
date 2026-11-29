@@ -3,6 +3,7 @@
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
 using Ans.Net10.Web.Api;
+using Ans.Net10.Web.Areas.Ans;
 using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Middlewares;
 using Ans.Net10.Web.Services;
@@ -205,7 +206,7 @@ namespace Ans.Net10.Web
             builder.Services.AddCors(o => SuppCors.RegisterPolicies(o, options1));
 
             //--- nodes & sitemap
-            //builder.Services.AddSitemapContributor<AnsSitemapContributor>();
+            builder.Services.AddSitemapContributor<Ans_SitemapContributor>();
             builder.Services.AddSingleton<SitemapBuilder>();
             builder.Services.AddSingleton<NodesMapper>();
             builder.Services.AddHostedService<ViewsWatcherService>();
@@ -266,6 +267,9 @@ namespace Ans.Net10.Web
                 builder.Services.AddSingleton<AnsRazorViewCompiler>();
                 builder.Services.Replace(
                     ServiceDescriptor.Singleton<IViewCompilerProvider, AnsRazorViewCompilerProvider>());
+                if (options1.DynamicCompilation.WarmupOnStartup
+                    || options1.DynamicCompilation.IdleDefragmentMinutes > 0)
+                    builder.Services.AddHostedService<AnsRazorWarmupService>();
             }
 
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\nAdd_AnsNet10WebApp() — OK");
@@ -380,11 +384,6 @@ namespace Ans.Net10.Web
                 && string.IsNullOrWhiteSpace(options1.SystemHelpers.CompileApiUrl))
                 app.AnsApi_Compile();
 
-            if (options1.SystemHelpers.AccessList is { Count: > 0 }
-                && string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
-                app.AnsApi_SystemAccess();
-
-            //--- system access api
             if (options1.SystemHelpers.AccessList is { Count: > 0 }
                 && string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
                 app.AnsApi_SystemAccess();

@@ -100,6 +100,9 @@
             <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <c>"/api/ans/access"</c>).</param>
             <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
         </member>
+        <member name="M:Ans.Net10.Web.Areas.Ans.Ans_SitemapContributor.ConfigureSitemap(Ans.Net10.Web.SitemapBuilder)">
+            <inheritdoc />
+        </member>
         <member name="T:Ans.Net10.Web.Attributes.ActionAccessAttribute">
             <summary>
             Декларативный атрибут для ограничения доступа к действиям контроллера 
@@ -322,6 +325,24 @@
             <param name="cancellationToken">Токен отмены операции.</param>
             <returns>Сводный результат пакетной компиляции (количество успешных, ошибочных и список ошибок).</returns>
         </member>
+        <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CollectApplicationViewPaths">
+            <summary>
+            Собирает отсортированный список виртуальных путей ко всем компилируемым Razor-представлениям
+            в каталогах <c>Views</c> и <c>Pages</c> приложения.
+            </summary>
+            <returns>Список виртуальных путей вида <c>"/Views/Home/Index.cshtml"</c>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.DefragmentAsync(System.TimeSpan,System.Threading.CancellationToken)">
+            <summary>
+            Проверяет наличие фрагментированных точечных сборок и, если с момента последней компиляции
+            прошло не менее заданного интервала тишины, пересобирает все представления приложения в единую пакетную сборку.
+            </summary>
+            <param name="idleThreshold">Минимальный период отсутствия новых компиляций.</param>
+            <param name="cancellationToken">Токен отмены операции.</param>
+            <returns>
+            Кортеж с признаком выполнения дефрагментации и сводкой пакетной пересборки.
+            </returns>
+        </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.IsActiveAssembly(System.Reflection.Assembly)">
             <summary>
             Определяет, принадлежит ли указанная сборка текущему активному контексту скомпилированных представлений.
@@ -346,6 +367,21 @@
             Возвращает активный экземпляр компилятора Razor-представлений.
             </summary>
             <returns>Экземпляр <see cref="T:Microsoft.AspNetCore.Mvc.Razor.Compilation.IViewCompiler"/>.</returns>
+        </member>
+        <member name="T:Ans.Net10.Web.Compilation.AnsRazorWarmupService">
+            <summary>
+            Фоновая служба автоматического прогрева при старте приложения и умной дефрагментации
+            скомпилированных Razor-представлений в периоды простоя.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Compilation.AnsRazorWarmupService.#ctor(Ans.Net10.Web.Compilation.AnsRazorViewCompiler,Ans.Net10.Web.LibWebOptions,Microsoft.Extensions.Logging.ILogger{Ans.Net10.Web.Compilation.AnsRazorWarmupService})">
+            <summary>
+            Фоновая служба автоматического прогрева при старте приложения и умной дефрагментации
+            скомпилированных Razor-представлений в периоды простоя.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Compilation.AnsRazorWarmupService.ExecuteAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Web.Controllers._NodesController_Base">
             <summary>
@@ -2831,7 +2867,20 @@
         <member name="P:Ans.Net10.Web.DynamicCompilationOptions.AutoResetThreshold">
             <summary>
             Получает или задает порог количества точечных перекомпиляций представлений,
-            после достижения которого автоматически выполняется сброс кэша и выгрузка сборок (по умолчанию <c>50</c>; <c>0</c> — отключено).
+            после достижения которого автоматически выполняется сброс кэша и выгрузка сборок (по умолчанию <c>100</c>; <c>0</c> — отключено).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.DynamicCompilationOptions.WarmupOnStartup">
+            <summary>
+            Получает или задает флаг автоматического фонового прогрева и пакетной компиляции
+            всех Razor-представлений при запуске приложения (по умолчанию <see langword="true"/>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.DynamicCompilationOptions.IdleDefragmentMinutes">
+            <summary>
+            Получает или задает интервал тишины (в минутах) после последней точечной компиляции представления,
+            по истечении которого фрагментированные сборки переупаковываются в единую пакетную сборку
+            (по умолчанию <c>5</c>; <c>0</c> — фоновая дефрагментация отключена).
             </summary>
         </member>
         <member name="T:Ans.Net10.Web.CorsOptions">
@@ -6854,14 +6903,6 @@
             Выполняет программное добавление или модификацию узлов и страниц в переданном строителе карты сайта.
             </summary>
             <param name="sitemap">Активный экземпляр строителя карты сайта <see cref="T:Ans.Net10.Web.SitemapBuilder"/>.</param>
-        </member>
-        <member name="T:Ans.Net10.Web.AnsSitemapContributor">
-            <summary>
-            Встроенный поставщик системных узлов и сервисных страниц библиотеки <c>Ans.Net10.Web</c> (<c>/Areas/Ans/Pages</c>).
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Web.AnsSitemapContributor.ConfigureSitemap(Ans.Net10.Web.SitemapBuilder)">
-            <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Web.NodemapDef">
             <summary>

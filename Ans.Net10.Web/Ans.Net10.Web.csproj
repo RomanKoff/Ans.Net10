@@ -27,18 +27,21 @@
     </ItemGroup>
 
     <ItemGroup>
+
+        <Content Update="Areas\Ans\**\*.cshtml" CopyToPublishDirectory="Never" />
+        
         <Content Include="_Docs\MapNodes.xsd">
             <SubType>Designer</SubType>
         </Content>
+        
         <Content Include="_Docs\MapPages.xsd">
             <SubType>Designer</SubType>
         </Content>
-    </ItemGroup>
-
-    <ItemGroup>
+        
         <None Update="__sample_*.*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        
     </ItemGroup>
 
     <ItemGroup>

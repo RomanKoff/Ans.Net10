@@ -48,6 +48,7 @@ namespace Ans.Net10.Web.Compilation
         private AssemblyLoadContext? _viewsLoadContext;
         private CancellationTokenSource _resetTokenSource = new();
         private int _deltaCompiledCount;
+        private long _lastCompileTicks;
         private bool _disposed;
 
 
@@ -114,15 +115,23 @@ namespace Ans.Net10.Web.Compilation
             await pathLock1.WaitAsync().ConfigureAwait(false);
             try
             {
-                if (_cache.TryGetValue(normalizedPath1, out cached1) && _isCacheValid(cached1))
+                bool hadPreviousEntry1 = _cache.TryGetValue(normalizedPath1, out cached1);
+                if (hadPreviousEntry1 && cached1 is not null && _isCacheValid(cached1))
                     return cached1.Descriptor;
 
                 var entry1 = await _compileInternalAsync(normalizedPath1).ConfigureAwait(false);
                 _cache[normalizedPath1] = entry1;
 
-                var threshold1 = _options.DynamicCompilation?.AutoResetThreshold ?? 250;
-                if (threshold1 > 0 && Interlocked.Increment(ref _deltaCompiledCount) >= threshold1)
-                    ResetCache();
+                if (!entry1.IsPrecompiled)
+                {
+                    Volatile.Write(ref _lastCompileTicks, Environment.TickCount64);
+                    if (hadPreviousEntry1)
+                    {
+                        var threshold1 = _options.DynamicCompilation?.AutoResetThreshold ?? 100;
+                        if (threshold1 > 0 && Interlocked.Increment(ref _deltaCompiledCount) >= threshold1)
+                            ResetCache();
+                    }
+                }
 
                 return entry1.Descriptor;
             }
@@ -204,7 +213,9 @@ namespace Ans.Net10.Web.Compilation
         /// <param name="relativePaths">Коллекция виртуальных путей к <c>.cshtml</c>-файлам.</param>
         /// <param name="cancellationToken">Токен отмены операции.</param>
         /// <returns>Сводный результат пакетной компиляции (количество успешных, ошибочных и список ошибок).</returns>
-        public async Task<(int SucceededCount, int FailedCount, IReadOnlyList<AnsCompilationError> Errors)> CompileBatchAsync(
+        public async
+            Task<(int SucceededCount, int FailedCount, IReadOnlyList<AnsCompilationError> Errors)>
+            CompileBatchAsync(
             IEnumerable<string> relativePaths,
             CancellationToken cancellationToken = default)
         {
@@ -413,6 +424,58 @@ namespace Ans.Net10.Web.Compilation
             }, cancellationToken).ConfigureAwait(false);
 
             return (succeeded1, failed1, errors1);
+        }
+
+
+        /// <summary>
+        /// Собирает отсортированный список виртуальных путей ко всем компилируемым Razor-представлениям
+        /// в каталогах <c>Views</c> и <c>Pages</c> приложения.
+        /// </summary>
+        /// <returns>Список виртуальных путей вида <c>"/Views/Home/Index.cshtml"</c>.</returns>
+        public IReadOnlyList<string> CollectApplicationViewPaths()
+        {
+            var result1 = new List<string>();
+            _scanViewsDirectory(_env.ContentRootPath, "Views", result1);
+            _scanViewsDirectory(_env.ContentRootPath, "Pages", result1);
+            result1.Sort(StringComparer.OrdinalIgnoreCase);
+            return result1;
+        }
+
+
+        /// <summary>
+        /// Проверяет наличие фрагментированных точечных сборок и, если с момента последней компиляции
+        /// прошло не менее заданного интервала тишины, пересобирает все представления приложения в единую пакетную сборку.
+        /// </summary>
+        /// <param name="idleThreshold">Минимальный период отсутствия новых компиляций.</param>
+        /// <param name="cancellationToken">Токен отмены операции.</param>
+        /// <returns>
+        /// Кортеж с признаком выполнения дефрагментации и сводкой пакетной пересборки.
+        /// </returns>
+        public async
+            Task<(bool Executed, int SucceededCount, int FailedCount, IReadOnlyList<AnsCompilationError> Errors)>
+            DefragmentAsync(
+            TimeSpan idleThreshold,
+            CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            if (Volatile.Read(ref _deltaCompiledCount) <= 0)
+                return (false, 0, 0, []);
+
+            var elapsedMs1 = Environment.TickCount64 - Volatile.Read(ref _lastCompileTicks);
+            if (elapsedMs1 < (long)idleThreshold.TotalMilliseconds)
+                return (false, 0, 0, []);
+
+            ResetCache();
+
+            var paths1 = CollectApplicationViewPaths();
+            if (paths1.Count == 0)
+                return (true, 0, 0, []);
+
+            var (succeeded1, failed1, errors1) = await CompileBatchAsync(paths1, cancellationToken)
+                .ConfigureAwait(false);
+
+            return (true, succeeded1, failed1, errors1);
         }
 
 
@@ -860,6 +923,27 @@ namespace Ans.Net10.Web.Compilation
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                 if (cacheField2?.GetValue(metadataProvider1) is System.Collections.IDictionary dict2)
                     dict2.Clear();
+            }
+        }
+
+
+        private static void _scanViewsDirectory(
+            string contentRootPath,
+            string folderName,
+            List<string> targetList)
+        {
+            var fullDir1 = Path.Combine(contentRootPath, folderName);
+            if (!Directory.Exists(fullDir1))
+                return;
+
+            foreach (var file1 in Directory.EnumerateFiles(fullDir1, "*.cshtml", SearchOption.AllDirectories))
+            {
+                var name1 = Path.GetFileName(file1);
+                if (name1.StartsWith('_') || name1.Contains('~'))
+                    continue;
+
+                var relPath1 = Path.GetRelativePath(contentRootPath, file1).Replace('\\', '/');
+                targetList.Add($"/{relPath1}");
             }
         }
 

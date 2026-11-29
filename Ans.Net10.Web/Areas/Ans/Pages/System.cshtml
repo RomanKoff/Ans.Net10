@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-28
+    rev 2026-11-29
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -14,11 +14,4 @@
 @{
     Layout = Current.SystemLayout;
 }
-
-<ul>
-    <li><a href="~/ans/system/info">Info</a></li>
-    <li><a href="~/ans/system/testpages">TestPages</a></li>
-    <li><a href="~/ans/system/console">Console</a></li>
-    <li><a href="~/ans/system/compilation">Compilation</a></li>    
-    <li><a href="~/ans/system/keygen">KeyGen</a></li>
-</ul>
+<partial name="/Areas/Ans/Helpers/SubPages.cshtml" />
