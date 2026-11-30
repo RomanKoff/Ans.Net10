@@ -2790,10 +2790,16 @@
         </member>
         <member name="P:Ans.Net10.Web.ProxyOptions.KnownProxies">
             <summary>
-            Получает или задает список доверенных IP-адресов прокси-серверов (например, "127.0.0.1;192.168.1.10").
+            Получает или задает список доверенных IP-адресов и CIDR-подсетей прокси-серверов (например, "127.0.0.1;10.0.0.0/24").
             Если пустой — по умолчанию доверяется локальной петле (Loopback).
             </summary>
-            <returns>Строка с перечислением IP-адресов доверенных прокси-серверов через точку с запятой либо <see langword="null"/>.</returns>
+            <returns>Строка с перечислением IP-адресов или подсетей доверенных прокси-серверов через точку с запятой либо <see langword="null"/>.</returns>
+        </member>
+        <member name="P:Ans.Net10.Web.ProxyOptions.ForwardLimit">
+            <summary>
+            Получает или задает максимальное количество промежуточных прокси-серверов в цепочке заголовков X-Forwarded-* (по умолчанию 1).
+            Увеличьте до 2, если запрос проходит последовательно через два балансировщика (например, IIS/Nginx -> YARP -> приложение).
+            </summary>
         </member>
         <member name="T:Ans.Net10.Web.MetaOptions">
             <summary>
@@ -9909,7 +9915,7 @@
         </member>
         <member name="T:Ans.Net10.Web.SuppForwardedHeaders">
             <summary>
-            Вспомогательный класс для настройки интеграции веб-приложения с обратными прокси-серверами (Nginx, Apache, IIS).
+            Вспомогательный класс для настройки интеграции веб-приложения с обратными прокси-серверами (YARP, Nginx, Apache, IIS).
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.SuppForwardedHeaders.Configure(Microsoft.AspNetCore.Builder.ForwardedHeadersOptions,Ans.Net10.Web.LibWebOptions)">
@@ -9922,6 +9928,15 @@
             <exception cref="T:System.ArgumentNullException">
             Вызывается, если параметры <paramref name="forwardedHeadersOptions"/> или <paramref name="libWebAppOptions"/> равны <see langword="null"/>.
             </exception>
+        </member>
+        <member name="M:Ans.Net10.Web.SuppForwardedHeaders.UseAnsForwardedHeaders(Microsoft.AspNetCore.Builder.WebApplication,Ans.Net10.Web.LibWebOptions)">
+            <summary>
+            Подключает обработку стандартных заголовков <c>X-Forwarded-*</c> и доверенного заголовка <c>X-Forwarded-Prefix</c>
+            для корректной работы виртуальных подпутей (например, <c>/en</c>, <c>/c</c>) за обратным прокси.
+            </summary>
+            <param name="app">Экземпляр веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>.</param>
+            <param name="options">Параметры конфигурации библиотеки <see cref="T:Ans.Net10.Web.LibWebOptions"/>.</param>
+            <returns>Экземпляр <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/> для цепочки вызовов.</returns>
         </member>
         <member name="T:Ans.Net10.Web.SuppRender">
             <summary>

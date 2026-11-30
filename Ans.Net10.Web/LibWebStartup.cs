@@ -8,12 +8,14 @@ using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Middlewares;
 using Ans.Net10.Web.Services;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor.Compilation;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.WebEncoders;
 using Serilog;
 using Serilog.Events;
@@ -48,6 +50,12 @@ namespace Ans.Net10.Web
             this WebApplicationBuilder builder)
         {
             ArgumentNullException.ThrowIfNull(builder);
+
+            //--- host lifetime (Windows Service / Linux systemd)
+            if (OperatingSystem.IsWindows())
+                builder.Services.AddWindowsService();
+            else if (OperatingSystem.IsLinux())
+                builder.Services.AddSystemd();
 
             var options1 = AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
             builder.Services.AddSingleton(options1);
@@ -298,12 +306,7 @@ namespace Ans.Net10.Web
             var options1 = app.Services.GetRequiredService<LibWebOptions>();
 
             //--- proxy
-            if (options1.Proxy is not null && options1.Proxy.UseForwardedHeaders)
-            {
-                var forwardedOptions1 = new ForwardedHeadersOptions();
-                SuppForwardedHeaders.Configure(forwardedOptions1, options1);
-                app.UseForwardedHeaders(forwardedOptions1);
-            }
+            app.UseAnsForwardedHeaders(options1);
 
             //--- localization
             app.UseRequestLocalization();
@@ -326,23 +329,8 @@ namespace Ans.Net10.Web
                 app.UseHsts();
             app.UseHttpsRedirection();
 
-            //--- fix url
-            app.UseMiddleware<AnsUrlCanonicalizationMiddleware>();
-
-            //--- routing & cors
-            app.UseRouting();
-            if (!string.IsNullOrWhiteSpace(options1.Cors?.Profile))
-                app.UseCors(options1.Cors.Profile);
-
-            //--- caching
-            app.UseResponseCaching();
-
-            //--- sessions
-            if (options1.UseSession)
-                app.UseSession();
-           
             //--- static files
-            app.MapStaticAssets();
+            var staticFileOptions1 = new StaticFileOptions();
             if (options1.Mimetypes is not null && options1.Mimetypes.Length > 0)
             {
                 var mimeProvider1 = new FileExtensionContentTypeProvider();
@@ -350,19 +338,53 @@ namespace Ans.Net10.Web
                 {
                     if (string.IsNullOrEmpty(mime1))
                         continue;
-                    var parts1 = mime1.Split("|");
+                    var parts1 = mime1.Split('|');
                     if (parts1.Length == 2
                         && !string.IsNullOrWhiteSpace(parts1[0])
                         && !string.IsNullOrWhiteSpace(parts1[1]))
                         mimeProvider1.Mappings[parts1[0]] = parts1[1];
                 }
-                app.UseStaticFiles(new StaticFileOptions
-                {
-                    ContentTypeProvider = mimeProvider1
-                });
+                staticFileOptions1.ContentTypeProvider = mimeProvider1;
             }
-            else
-                app.UseStaticFiles();
+
+            var corsProfile1 = options1.Cors?.Profile;
+            if (!string.IsNullOrWhiteSpace(corsProfile1))
+            {
+                var corsService1 = app.Services.GetRequiredService<ICorsService>();
+                var corsPolicyProvider1 = app.Services.GetRequiredService<ICorsPolicyProvider>();
+                staticFileOptions1.OnPrepareResponse = ctx =>
+                {
+                    var policy1 = corsPolicyProvider1
+                        .GetPolicyAsync(ctx.Context, corsProfile1)
+                        .GetAwaiter()
+                        .GetResult();
+                    if (policy1 is not null)
+                    {
+                        var corsResult1 = corsService1.EvaluatePolicy(ctx.Context, policy1);
+                        corsService1.ApplyResult(corsResult1, ctx.Context.Response);
+                    }
+                };
+            }
+
+            app.UseStaticFiles(staticFileOptions1);
+
+            //--- fix url
+            app.UseMiddleware<AnsUrlCanonicalizationMiddleware>();
+
+            //--- routing & cors
+            app.UseRouting();
+            if (!string.IsNullOrWhiteSpace(corsProfile1))
+                app.UseCors(corsProfile1);
+
+            //--- caching
+            app.UseResponseCaching();
+
+            //--- sessions
+            if (options1.UseSession)
+                app.UseSession();
+
+            //--- static assets
+            app.MapStaticAssets();
 
             //--- sitemap profiler
             app.UseMiddleware<AnsSitemapProfilerMiddleware>();
