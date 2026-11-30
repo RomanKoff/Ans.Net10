@@ -1,4 +1,4 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-11-30
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -297,6 +297,14 @@ namespace Ans.Net10.Web
 
             var options1 = app.Services.GetRequiredService<LibWebOptions>();
 
+            //--- proxy
+            if (options1.Proxy is not null && options1.Proxy.UseForwardedHeaders)
+            {
+                var forwardedOptions1 = new ForwardedHeadersOptions();
+                SuppForwardedHeaders.Configure(forwardedOptions1, options1);
+                app.UseForwardedHeaders(forwardedOptions1);
+            }
+
             //--- localization
             app.UseRequestLocalization();
 
@@ -318,16 +326,13 @@ namespace Ans.Net10.Web
                 app.UseHsts();
             app.UseHttpsRedirection();
 
-            //--- proxy
-            if (options1.Proxy is not null && options1.Proxy.UseForwardedHeaders)
-            {
-                var forwardedOptions1 = new ForwardedHeadersOptions();
-                SuppForwardedHeaders.Configure(forwardedOptions1, options1);
-                app.UseForwardedHeaders(forwardedOptions1);
-            }
-
             //--- fix url
             app.UseMiddleware<AnsUrlCanonicalizationMiddleware>();
+
+            //--- routing & cors
+            app.UseRouting();
+            if (!string.IsNullOrWhiteSpace(options1.Cors?.Profile))
+                app.UseCors(options1.Cors.Profile);
 
             //--- caching
             app.UseResponseCaching();
@@ -335,15 +340,8 @@ namespace Ans.Net10.Web
             //--- sessions
             if (options1.UseSession)
                 app.UseSession();
-
-            //--- cors
-            if (string.IsNullOrWhiteSpace(options1.Cors?.Profile))
-                app.UseCors(SuppCors.CORS_ALLOW_ALL);
-            else
-                app.UseCors(options1.Cors.Profile);
-
-            //--- routing & static files
-            app.UseRouting();
+           
+            //--- static files
             app.MapStaticAssets();
             if (options1.Mimetypes is not null && options1.Mimetypes.Length > 0)
             {

@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-29
+    rev 2026-11-30
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -238,7 +238,8 @@
             Version = asmName1.Version?.ToString() ?? "—";
             IsAns = Name.StartsWith("Ans.", StringComparison.OrdinalIgnoreCase);
             IsDynamicView = Name.StartsWith("AnsView_", StringComparison.Ordinal)
-                || Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal);
+                || Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal)
+                || Name.StartsWith("AnsViewCode_", StringComparison.Ordinal);
             IsUnloading = IsDynamicView && viewCompiler is not null && !viewCompiler.IsActiveAssembly(asm);
 
             if (Name.StartsWith("AnsView_", StringComparison.Ordinal))
@@ -251,6 +252,12 @@
                     ViewIdentifier = compiledAttr1.Identifier;
                     ViewTitle = $"{compiledAttr1.Identifier} ({compiledAttr1.Type.FullName})";
                 }
+            }
+            else if (Name.StartsWith("AnsViewCode_", StringComparison.Ordinal))
+            {
+                var typesCount1 = asm.GetExportedTypes().Length;
+                ViewIdentifier = $"/Views/_Code ({typesCount1} public types)";
+                ViewTitle = string.Join(", ", asm.GetExportedTypes().Select(t => t.FullName));
             }
 
             var dbgAttr1 = asm.GetCustomAttribute<DebuggableAttribute>();

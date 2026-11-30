@@ -284,71 +284,47 @@
         <member name="T:Ans.Net10.Web.Compilation.AnsRazorViewCompiler">
             <summary>
             Высокопроизводительный рантайм-компилятор Razor-представлений (<c>.cshtml</c>) 
-            на базе <see cref="T:Microsoft.AspNetCore.Razor.Language.RazorProjectEngine"/> и Roslyn (<see cref="T:Microsoft.CodeAnalysis.CSharp.CSharpCompilation"/>),
-            полностью заменяющий устаревший механизм <c>Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation</c>.
+            и общих моделей (<c>Views/_Code/*.cs</c>) на базе <see cref="T:Microsoft.AspNetCore.Razor.Language.RazorProjectEngine"/> и Roslyn (<see cref="T:Microsoft.CodeAnalysis.CSharp.CSharpCompilation"/>).
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.#ctor(Microsoft.AspNetCore.Hosting.IWebHostEnvironment,Ans.Net10.Web.LibWebOptions,Ans.Net10.Web.Compilation.AnsMetadataReferenceProvider,Microsoft.AspNetCore.Mvc.ApplicationParts.ApplicationPartManager,System.IServiceProvider,Microsoft.Extensions.Logging.ILogger{Ans.Net10.Web.Compilation.AnsRazorViewCompiler})">
             <summary>
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.Compilation.AnsRazorViewCompiler"/>.
             </summary>
-            <param name="env">Среда выполнения веб-приложения для определения физического корня контента.</param>
-            <param name="options">Параметры конфигурации библиотеки <c>Ans.Net10.Web</c>.</param>
-            <param name="referenceProvider">Провайдер ссылок на метаданные сборок.</param>
-            <param name="partManager">Менеджер прикладных частей приложения для обнаружения встроенных скомпилированных представлений.</param>
-            <param name="logger">Экземпляр логгера компилятора.</param>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CompileAsync(System.String)">
             <summary>
             Асинхронно компилирует или извлекает из кэша дескриптор Razor-представления по его виртуальному пути.
             </summary>
-            <param name="relativePath">Относительный виртуальный путь к <c>.cshtml</c>-файлу (например, <c>"/Views/Home/Index.cshtml"</c>).</param>
-            <returns>Задача, результатом которой является готовый дескриптор <see cref="T:Microsoft.AspNetCore.Mvc.Razor.Compilation.CompiledViewDescriptor"/>.</returns>
-            <exception cref="T:Ans.Net10.Web.Compilation.AnsRazorCompilationException">Вызывается при обнаружении ошибок синтаксиса Razor или C# в представлении.</exception>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.ResetCache">
             <summary>
-            Принудительно очищает кэш скомпилированных представлений и выгружает динамический контекст сборок.
+            Принудительно очищает кэш скомпилированных представлений, моделей и выгружает динамический контекст сборок.
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.Dispose">
-            <summary>
-            Освобождает ресурсы компилятора и выгружает динамический контекст сборок представлений.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CompileBatchAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
             <summary>
-            Выполняет пакетную компиляцию набора Razor-представлений в единую общую сборку
-            для минимизации потребления памяти и ускорения прогрева кэша.
+            Выполняет пакетную компиляцию набора Razor-представлений в единую общую сборку.
             </summary>
-            <param name="relativePaths">Коллекция виртуальных путей к <c>.cshtml</c>-файлам.</param>
-            <param name="cancellationToken">Токен отмены операции.</param>
-            <returns>Сводный результат пакетной компиляции (количество успешных, ошибочных и список ошибок).</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CollectApplicationViewPaths">
             <summary>
             Собирает отсортированный список виртуальных путей ко всем компилируемым Razor-представлениям
             в каталогах <c>Views</c> и <c>Pages</c> приложения.
             </summary>
-            <returns>Список виртуальных путей вида <c>"/Views/Home/Index.cshtml"</c>.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.DefragmentAsync(System.TimeSpan,System.Threading.CancellationToken)">
             <summary>
-            Проверяет наличие фрагментированных точечных сборок и, если с момента последней компиляции
-            прошло не менее заданного интервала тишины, пересобирает все представления приложения в единую пакетную сборку.
+            Проверяет наличие фрагментированных точечных сборок и пересобирает все представления приложения в единую пакетную сборку в простое.
             </summary>
-            <param name="idleThreshold">Минимальный период отсутствия новых компиляций.</param>
-            <param name="cancellationToken">Токен отмены операции.</param>
-            <returns>
-            Кортеж с признаком выполнения дефрагментации и сводкой пакетной пересборки.
-            </returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.IsActiveAssembly(System.Reflection.Assembly)">
             <summary>
             Определяет, принадлежит ли указанная сборка текущему активному контексту скомпилированных представлений.
             </summary>
-            <param name="assembly">Проверяемая сборка.</param>
-            <returns><see langword="true"/>, если сборка активна; <see langword="false"/>, если контекст сборки уже помечен на выгрузку.</returns>
         </member>
         <member name="T:Ans.Net10.Web.Compilation.AnsRazorViewCompilerProvider">
             <summary>
@@ -2898,7 +2874,8 @@
             </value>
             <remarks>
             Допустимые стандартные константы профилей определены в классе <see cref="T:Ans.Net10.Web.SuppCors"/>. 
-            Если профиль не указан или равен <see langword="null"/>, фреймворк автоматически активирует профиль защиты по умолчанию.
+            Если профиль не указан или равен <see langword="null"/>, глобальная CORS-политика не активируется
+            и действует стандартная браузерная защита Same-Origin Policy (запрет междоменных запросов).
             </remarks>
         </member>
         <member name="P:Ans.Net10.Web.CorsOptions.LocalOrigins">
@@ -9929,46 +9906,6 @@
             Вспомогательный класс для централизованного конфигурирования, каталогизации 
             и регистрации профилей безопасности CORS (Cross-Origin Resource Sharing).
             </summary>
-        </member>
-        <member name="F:Ans.Net10.Web.SuppCors.CORS_ALLOW_ALL">
-            <summary>
-            Системное имя CORS-профиля, разрешающего любые входящие междоменные запросы.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Web.SuppCors.CORS_ALLOW_TRUSTED">
-            <summary>
-            Системное имя CORS-профиля, разрешающего доступ исключительно списку доверенных внутренних 
-            или корпоративных доменов (Origins), указанных в конфигурации приложения.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Web.SuppCors.CORS_ALLOW_LOCAL">
-            <summary>
-            Системное имя CORS-профиля, разрешающего запросы с локальных адресов разработчиков 
-            (например, localhost или 127.0.0.1) для обеспечения отладки фронтенд-приложений.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Web.SuppCors.CORS_ALLOW_CREDENTIALS">
-            <summary>
-            Системное имя CORS-профиля, активирующего поддержку передачи авторизационных данных 
-            (Cookies, заголовки Authorization клиента) между различными доверенными доменами.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Web.SuppCors.CORS_ALLOW_READ_ONLY">
-            <summary>
-            Системное имя CORS-профиля, разрешающего междоменные запросы исключительно 
-            для безопасных HTTP-методов чтения данных (GET, HEAD, OPTIONS).
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Web.SuppCors.RegisterPolicies(Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions,Ans.Net10.Web.LibWebOptions)">
-            <summary>
-            Выполняет пакетную инкапсулированную регистрацию всех пяти канонических политик CORS 
-            в инфраструктуре ASP.NET Core на основе переданных параметров конфигурации библиотеки.
-            </summary>
-            <param name="corsOptions">Системные параметры конфигурации <see cref="T:Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions"/>.</param>
-            <param name="options">Строго типизированные настройки глобальной конфигурации веб-библиотеки.</param>
-            <exception cref="T:System.ArgumentNullException">
-            Вызывается, если параметр <paramref name="corsOptions"/> или <paramref name="options"/> равен <see langword="null"/>.
-            </exception>
         </member>
         <member name="T:Ans.Net10.Web.SuppForwardedHeaders">
             <summary>

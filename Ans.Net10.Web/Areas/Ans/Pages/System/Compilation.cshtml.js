@@ -22,19 +22,38 @@
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function renderErrorsTable(errors) {
+    function renderErrorsList(errors) {
         if (!errors || !errors.length)
             return '';
-        const rows = errors.map(e => `<tr>
-            <td class="font-monospace text-danger">${esc(e.errorCode)}</td>
-            <td class="font-monospace small">${esc(e.filePath)}</td>
-            <td class="font-monospace text-nowrap">${e.line}:${e.column}</td>
-            <td>${esc(e.message)}</td>
-        </tr>`).join('');
-        return `<div class="table-responsive mt-3"><table class="table table-sm table-bordered mb-0">
-            <thead class="table-light"><tr><th>${esc(i18n.code)}</th><th>${esc(i18n.file)}</th><th>${esc(i18n.lineCol)}</th><th>${esc(i18n.desc)}</th></tr></thead>
-            <tbody>${rows}</tbody></table>
-        </div>`;
+
+        const groups = new Map();
+        for (const e of errors) {
+            const key = e.filePath || 'Unknown';
+            if (!groups.has(key))
+                groups.set(key, []);
+            groups.get(key).push(e);
+        }
+
+        const blocks = [];
+        for (const [filePath, fileErrors] of groups) {
+            const rows = fileErrors.map(e => `<div class="list-group-item py-2 px-3">
+                <div class="d-flex align-items-center gap-2 font-monospace small mb-1">
+                    <span class="badge text-bg-danger">${esc(e.errorCode)}</span>
+                    <span class="badge text-bg-light border text-body-secondary">${e.line}:${e.column}</span>
+                </div>
+                <div class="small text-body" style="white-space: pre-wrap;">${esc(e.message)}</div>
+            </div>`).join('');
+
+            blocks.push(`<div class="card border-danger-subtle mt-3">
+                <div class="card-header bg-body-tertiary py-1 px-3 d-flex justify-content-between align-items-center gap-2 font-monospace small">
+                    <span class="fw-semibold text-body-emphasis text-break">${esc(filePath)}</span>
+                    <span class="badge text-bg-danger rounded-pill">${fileErrors.length}</span>
+                </div>
+                <div class="list-group list-group-flush">${rows}</div>
+            </div>`);
+        }
+
+        return blocks.join('');
     }
 
     async function postJson(action) {
@@ -65,7 +84,7 @@
                     <span class="badge text-bg-success">${esc(fmt(i18n.succeeded, data.succeededCount))}</span>
                     <span class="badge text-bg-danger">${esc(fmt(i18n.failed, data.failedCount))}</span>
                 </div>
-                ${renderErrorsTable(data.errors)}
+                ${renderErrorsList(data.errors)}
             </div>
         </div>`;
     }

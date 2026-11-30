@@ -1,4 +1,4 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-11-30
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
@@ -24,13 +24,23 @@ namespace Ans.Net10.Web.Compilation
 
     /// <summary>
     /// Высокопроизводительный рантайм-компилятор Razor-представлений (<c>.cshtml</c>) 
-    /// на базе <see cref="RazorProjectEngine"/> и Roslyn (<see cref="CSharpCompilation"/>),
-    /// полностью заменяющий устаревший механизм <c>Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation</c>.
+    /// и общих моделей (<c>Views/_Code/*.cs</c>) на базе <see cref="RazorProjectEngine"/> и Roslyn (<see cref="CSharpCompilation"/>).
     /// </summary>
     public sealed partial class AnsRazorViewCompiler
         : IViewCompiler,
         IDisposable
     {
+
+        private static readonly CSharpCompilationOptions _compilationOptions = new(
+            OutputKind.DynamicallyLinkedLibrary,
+            optimizationLevel: OptimizationLevel.Debug,
+            nullableContextOptions: NullableContextOptions.Enable);
+
+        private static readonly EmitOptions _emitOptions = new(
+            debugInformationFormat: DebugInformationFormat.Embedded);
+
+        private static readonly CSharpParseOptions _parseOptions = CSharpParseOptions.Default
+            .WithLanguageVersion(LanguageVersion.CSharp14);
 
         private readonly IWebHostEnvironment _env;
         private readonly LibWebOptions _options;
@@ -42,11 +52,12 @@ namespace Ans.Net10.Web.Compilation
         private readonly ConcurrentDictionary<string, _CachedViewEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<string, SemaphoreSlim> _compileLocks = new(StringComparer.OrdinalIgnoreCase);
         private readonly Lock _engineLock = new();
-        private readonly FrozenDictionary<string, CompiledViewDescriptor> _precompiledViews = FrozenDictionary<string, CompiledViewDescriptor>.Empty;
+        private readonly FrozenDictionary<string, CompiledViewDescriptor> _precompiledViews;
 
         private RazorProjectEngine? _projectEngine;
         private AssemblyLoadContext? _viewsLoadContext;
         private CancellationTokenSource _resetTokenSource = new();
+        private _CompiledCodeState? _codeState;
         private int _deltaCompiledCount;
         private long _lastCompileTicks;
         private bool _disposed;
@@ -58,11 +69,6 @@ namespace Ans.Net10.Web.Compilation
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="AnsRazorViewCompiler"/>.
         /// </summary>
-        /// <param name="env">Среда выполнения веб-приложения для определения физического корня контента.</param>
-        /// <param name="options">Параметры конфигурации библиотеки <c>Ans.Net10.Web</c>.</param>
-        /// <param name="referenceProvider">Провайдер ссылок на метаданные сборок.</param>
-        /// <param name="partManager">Менеджер прикладных частей приложения для обнаружения встроенных скомпилированных представлений.</param>
-        /// <param name="logger">Экземпляр логгера компилятора.</param>
         public AnsRazorViewCompiler(
             IWebHostEnvironment env,
             LibWebOptions options,
@@ -97,9 +103,6 @@ namespace Ans.Net10.Web.Compilation
         /// <summary>
         /// Асинхронно компилирует или извлекает из кэша дескриптор Razor-представления по его виртуальному пути.
         /// </summary>
-        /// <param name="relativePath">Относительный виртуальный путь к <c>.cshtml</c>-файлу (например, <c>"/Views/Home/Index.cshtml"</c>).</param>
-        /// <returns>Задача, результатом которой является готовый дескриптор <see cref="CompiledViewDescriptor"/>.</returns>
-        /// <exception cref="AnsRazorCompilationException">Вызывается при обнаружении ошибок синтаксиса Razor или C# в представлении.</exception>
         public async Task<CompiledViewDescriptor> CompileAsync(
             string relativePath)
         {
@@ -107,6 +110,7 @@ namespace Ans.Net10.Web.Compilation
             ObjectDisposedException.ThrowIf(_disposed, this);
 
             var normalizedPath1 = _normalizePath(relativePath);
+            _ensureCodeUpToDate();
 
             if (_cache.TryGetValue(normalizedPath1, out var cached1) && _isCacheValid(cached1))
                 return cached1.Descriptor;
@@ -143,7 +147,7 @@ namespace Ans.Net10.Web.Compilation
 
 
         /// <summary>
-        /// Принудительно очищает кэш скомпилированных представлений и выгружает динамический контекст сборок.
+        /// Принудительно очищает кэш скомпилированных представлений, моделей и выгружает динамический контекст сборок.
         /// </summary>
         public void ResetCache()
         {
@@ -155,6 +159,7 @@ namespace Ans.Net10.Web.Compilation
             lock (_engineLock)
             {
                 _cache.Clear();
+                _codeState = null;
                 _deltaCompiledCount = 0;
                 _loadPrecompiledViews();
 
@@ -185,9 +190,7 @@ namespace Ans.Net10.Web.Compilation
         }
 
 
-        /// <summary>
-        /// Освобождает ресурсы компилятора и выгружает динамический контекст сборок представлений.
-        /// </summary>
+        /// <inheritdoc />
         public void Dispose()
         {
             if (_disposed)
@@ -207,23 +210,24 @@ namespace Ans.Net10.Web.Compilation
 
 
         /// <summary>
-        /// Выполняет пакетную компиляцию набора Razor-представлений в единую общую сборку
-        /// для минимизации потребления памяти и ускорения прогрева кэша.
+        /// Выполняет пакетную компиляцию набора Razor-представлений в единую общую сборку.
         /// </summary>
-        /// <param name="relativePaths">Коллекция виртуальных путей к <c>.cshtml</c>-файлам.</param>
-        /// <param name="cancellationToken">Токен отмены операции.</param>
-        /// <returns>Сводный результат пакетной компиляции (количество успешных, ошибочных и список ошибок).</returns>
         public async
             Task<(int SucceededCount, int FailedCount, IReadOnlyList<AnsCompilationError> Errors)>
             CompileBatchAsync(
-            IEnumerable<string> relativePaths,
-            CancellationToken cancellationToken = default)
+                IEnumerable<string> relativePaths,
+                CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(relativePaths);
             ObjectDisposedException.ThrowIf(_disposed, this);
 
+            _ensureCodeUpToDate();
+            var codeState1 = _getOrCompileViewCode();
+            if (codeState1 is { Errors.Count: > 0 })
+                return (0, codeState1.Errors.Count, codeState1.Errors);
+
             var engine1 = _getOrCreateProjectEngine();
-            var toCompile1 = new List<(string NormalizedPath, RazorProjectItem Item, ImmutableArray<_TrackedFileStamp> Stamps, byte[] SourceBytes)>();
+            var toCompile1 = new List<_BatchSourceItem>();
             var errors1 = new List<AnsCompilationError>();
             int succeeded1 = 0;
             int failed1 = 0;
@@ -242,15 +246,8 @@ namespace Ans.Net10.Web.Compilation
                 var projectItem1 = engine1.FileSystem.GetItem(normalizedPath1, fileKind: null);
                 if (!projectItem1.Exists)
                 {
-                    if (_precompiledViews.TryGetValue(normalizedPath1, out var rclDescriptor1))
-                    {
-                        _attachExpirationTokens(rclDescriptor1, normalizedPath1);
-                        var rclStamp1 = projectItem1.PhysicalPath is not null
-                            ? [new _TrackedFileStamp(projectItem1.PhysicalPath, DateTime.MinValue)]
-                            : ImmutableArray<_TrackedFileStamp>.Empty;
-                        _cache[normalizedPath1] = new _CachedViewEntry(rclDescriptor1, rclStamp1, isPrecompiled: true);
+                    if (_tryCachePrecompiled(normalizedPath1, projectItem1.PhysicalPath, out _))
                         succeeded1++;
-                    }
                     else
                     {
                         failed1++;
@@ -260,12 +257,8 @@ namespace Ans.Net10.Web.Compilation
                 }
 
                 var stamps1 = _collectTrackedFiles(engine1, projectItem1);
-                using var stream1 = projectItem1.Read();
-                using var ms1 = new MemoryStream();
-                await stream1.CopyToAsync(ms1, cancellationToken).ConfigureAwait(false);
-                var bytes1 = ms1.ToArray();
-
-                toCompile1.Add((normalizedPath1, projectItem1, stamps1, bytes1));
+                var bytes1 = await _readProjectItemBytesAsync(projectItem1, cancellationToken).ConfigureAwait(false);
+                toCompile1.Add(new _BatchSourceItem(normalizedPath1, projectItem1, stamps1, bytes1));
             }
 
             if (toCompile1.Count == 0)
@@ -274,24 +267,14 @@ namespace Ans.Net10.Web.Compilation
             await Task.Run(() =>
             {
                 var syntaxTrees1 = new List<SyntaxTree>(toCompile1.Count);
-                var treeToItem1 = new Dictionary<SyntaxTree, (string NormalizedPath, RazorProjectItem Item, ImmutableArray<_TrackedFileStamp> Stamps, byte[] SourceBytes)>();
+                var treeToItem1 = new Dictionary<SyntaxTree, _BatchSourceItem>(toCompile1.Count);
                 var embeddedTexts1 = new List<EmbeddedText>(toCompile1.Count);
 
                 foreach (var entry1 in toCompile1)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    var codeDoc1 = engine1.Process(entry1.Item);
-                    var csharpDoc1 = codeDoc1.GetCSharpDocument();
-
-                    var razorErrors1 = csharpDoc1.Diagnostics
-                        .Where(static x => x.Severity == RazorDiagnosticSeverity.Error)
-                        .Select(x => new AnsCompilationError(
-                            x.Span.FilePath ?? entry1.NormalizedPath,
-                            x.Span.LineIndex + 1,
-                            x.Span.CharacterIndex + 1,
-                            x.Id,
-                            x.GetMessage()))
-                        .ToArray();
+                    var csharpDoc1 = engine1.Process(entry1.Item).GetCSharpDocument();
+                    var razorErrors1 = _extractRazorErrors(csharpDoc1, entry1.NormalizedPath);
 
                     if (razorErrors1.Length > 0)
                     {
@@ -303,7 +286,7 @@ namespace Ans.Net10.Web.Compilation
                     var targetPath1 = entry1.Item.PhysicalPath ?? entry1.NormalizedPath;
                     var tree1 = CSharpSyntaxTree.ParseText(
                         csharpDoc1.GeneratedCode,
-                        CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest),
+                        _parseOptions,
                         path: $"{targetPath1}.g.cs",
                         encoding: Encoding.UTF8);
 
@@ -320,16 +303,11 @@ namespace Ans.Net10.Web.Compilation
                 if (syntaxTrees1.Count == 0)
                     return;
 
-                var compilationOptions1 = new CSharpCompilationOptions(
-                    OutputKind.DynamicallyLinkedLibrary,
-                    optimizationLevel: OptimizationLevel.Debug,
-                    nullableContextOptions: NullableContextOptions.Enable);
-
                 var compilation1 = CSharpCompilation.Create(
                     $"AnsViewsBatch_{Guid.NewGuid():N}",
                     syntaxTrees1,
-                    _referenceProvider.GetBaseReferences(),
-                    compilationOptions1);
+                    _getAllReferences(codeState1),
+                    _compilationOptions);
 
                 var brokenTrees1 = new HashSet<SyntaxTree>();
                 foreach (var diag1 in compilation1.GetDiagnostics(cancellationToken))
@@ -340,18 +318,10 @@ namespace Ans.Net10.Web.Compilation
                     if (diag1.Location.SourceTree is { } badTree1 && treeToItem1.TryGetValue(badTree1, out var badEntry1))
                     {
                         brokenTrees1.Add(badTree1);
-                        var lineSpan1 = diag1.Location.GetMappedLineSpan();
-                        errors1.Add(new AnsCompilationError(
-                            string.IsNullOrEmpty(lineSpan1.Path) ? badEntry1.NormalizedPath : lineSpan1.Path,
-                            lineSpan1.StartLinePosition.Line + 1,
-                            lineSpan1.StartLinePosition.Character + 1,
-                            diag1.Id,
-                            diag1.GetMessage()));
+                        errors1.Add(_toCompilationError(diag1, badEntry1.NormalizedPath));
                     }
                     else
-                    {
-                        errors1.Add(new AnsCompilationError(string.Empty, 0, 0, diag1.Id, diag1.GetMessage()));
-                    }
+                        errors1.Add(_toCompilationError(diag1, string.Empty));
                 }
 
                 if (brokenTrees1.Count > 0)
@@ -368,38 +338,17 @@ namespace Ans.Net10.Web.Compilation
                     .ToArray();
 
                 using var peStream1 = new MemoryStream();
-                var emitResult1 = compilation1.Emit(
-                    peStream1,
-                    options: new EmitOptions(debugInformationFormat: DebugInformationFormat.Embedded),
-                    embeddedTexts: validEmbedded1);
+                var emitResult1 = compilation1.Emit(peStream1, options: _emitOptions, embeddedTexts: validEmbedded1);
 
                 if (!emitResult1.Success)
                 {
-                    foreach (var diag1 in emitResult1.Diagnostics.Where(static x => x.IsWarningAsError || x.Severity == DiagnosticSeverity.Error))
-                    {
-                        var lineSpan1 = diag1.Location.GetMappedLineSpan();
-                        errors1.Add(new AnsCompilationError(
-                            lineSpan1.Path ?? string.Empty,
-                            lineSpan1.StartLinePosition.Line + 1,
-                            lineSpan1.StartLinePosition.Character + 1,
-                            diag1.Id,
-                            diag1.GetMessage()));
-                    }
+                    errors1.AddRange(_extractCSharpErrors(emitResult1.Diagnostics, string.Empty));
                     failed1 += compilation1.SyntaxTrees.Length;
                     return;
                 }
 
-                peStream1.Position = 0;
-                AssemblyLoadContext loadContext1;
-                lock (_engineLock)
-                {
-                    loadContext1 = _viewsLoadContext
-                        ?? throw new ObjectDisposedException(nameof(AnsRazorViewCompiler));
-                }
-
-                var batchAssembly1 = loadContext1.LoadFromStream(peStream1);
-                var loader1 = new RazorCompiledItemLoader();
-                var itemsByPath1 = loader1.LoadItems(batchAssembly1)
+                var batchAssembly1 = _loadAssemblyFromStream(peStream1);
+                var itemsByPath1 = new RazorCompiledItemLoader().LoadItems(batchAssembly1)
                     .ToDictionary(x => _normalizePath(x.Identifier), StringComparer.OrdinalIgnoreCase);
 
                 foreach (var (tree1, entry1) in treeToItem1)
@@ -431,7 +380,6 @@ namespace Ans.Net10.Web.Compilation
         /// Собирает отсортированный список виртуальных путей ко всем компилируемым Razor-представлениям
         /// в каталогах <c>Views</c> и <c>Pages</c> приложения.
         /// </summary>
-        /// <returns>Список виртуальных путей вида <c>"/Views/Home/Index.cshtml"</c>.</returns>
         public IReadOnlyList<string> CollectApplicationViewPaths()
         {
             var result1 = new List<string>();
@@ -443,19 +391,13 @@ namespace Ans.Net10.Web.Compilation
 
 
         /// <summary>
-        /// Проверяет наличие фрагментированных точечных сборок и, если с момента последней компиляции
-        /// прошло не менее заданного интервала тишины, пересобирает все представления приложения в единую пакетную сборку.
+        /// Проверяет наличие фрагментированных точечных сборок и пересобирает все представления приложения в единую пакетную сборку в простое.
         /// </summary>
-        /// <param name="idleThreshold">Минимальный период отсутствия новых компиляций.</param>
-        /// <param name="cancellationToken">Токен отмены операции.</param>
-        /// <returns>
-        /// Кортеж с признаком выполнения дефрагментации и сводкой пакетной пересборки.
-        /// </returns>
         public async
             Task<(bool Executed, int SucceededCount, int FailedCount, IReadOnlyList<AnsCompilationError> Errors)>
             DefragmentAsync(
-            TimeSpan idleThreshold,
-            CancellationToken cancellationToken = default)
+                TimeSpan idleThreshold,
+                CancellationToken cancellationToken = default)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -485,8 +427,6 @@ namespace Ans.Net10.Web.Compilation
         /// <summary>
         /// Определяет, принадлежит ли указанная сборка текущему активному контексту скомпилированных представлений.
         /// </summary>
-        /// <param name="assembly">Проверяемая сборка.</param>
-        /// <returns><see langword="true"/>, если сборка активна; <see langword="false"/>, если контекст сборки уже помечен на выгрузку.</returns>
         public bool IsActiveAssembly(
             System.Reflection.Assembly assembly)
         {
@@ -501,20 +441,190 @@ namespace Ans.Net10.Web.Compilation
         /* privates */
 
 
+        private async Task<_CachedViewEntry> _compileInternalAsync(
+            string normalizedPath)
+        {
+            var engine1 = _getOrCreateProjectEngine();
+            var projectItem1 = engine1.FileSystem.GetItem(normalizedPath, fileKind: null);
+
+            if (!projectItem1.Exists)
+            {
+                if (_tryCreatePrecompiledEntry(normalizedPath, projectItem1.PhysicalPath, out var precompiledEntry1))
+                    return precompiledEntry1;
+
+                var missingDescriptor1 = new CompiledViewDescriptor { RelativePath = normalizedPath };
+                _attachExpirationTokens(missingDescriptor1, normalizedPath);
+                return new _CachedViewEntry(missingDescriptor1, _makeMissingStamp(projectItem1.PhysicalPath), isPrecompiled: false);
+            }
+
+            var codeState1 = _getOrCompileViewCode();
+            var trackedFiles1 = _collectTrackedFiles(engine1, projectItem1);
+            var sourceBytes1 = await _readProjectItemBytesAsync(projectItem1, CancellationToken.None).ConfigureAwait(false);
+            var sourceCode1 = Encoding.UTF8.GetString(sourceBytes1);
+
+            if (codeState1 is { Errors.Count: > 0 })
+            {
+                var codeEx1 = new AnsRazorCompilationException(normalizedPath, codeState1.Errors, string.Empty, sourceCode1);
+                _log.CompilationFailed(_logger, codeEx1.Message);
+                throw codeEx1;
+            }
+
+            var (emitResult1, generatedCode1, peStream1) = await Task.Run<(EmitResult, string, MemoryStream)>(() =>
+            {
+                var csharpDocument1 = engine1.Process(projectItem1).GetCSharpDocument();
+                var razorErrors1 = _extractRazorErrors(csharpDocument1, normalizedPath);
+                if (razorErrors1.Length > 0)
+                {
+                    var razorEx1 = new AnsRazorCompilationException(
+                        normalizedPath,
+                        razorErrors1,
+                        csharpDocument1.GeneratedCode,
+                        sourceCode1);
+                    _log.CompilationFailed(_logger, razorEx1.Message);
+                    throw razorEx1;
+                }
+
+                var targetPath1 = projectItem1.PhysicalPath ?? normalizedPath;
+                var syntaxTree1 = CSharpSyntaxTree.ParseText(
+                    csharpDocument1.GeneratedCode,
+                    _parseOptions,
+                    path: $"{targetPath1}.g.cs",
+                    encoding: Encoding.UTF8);
+
+                var compilation1 = CSharpCompilation.Create(
+                    $"AnsView_{Guid.NewGuid():N}",
+                    [syntaxTree1],
+                    _getAllReferences(codeState1),
+                    _compilationOptions);
+
+                var embeddedTexts1 = projectItem1.PhysicalPath is not null
+                    ? new[] { EmbeddedText.FromBytes(projectItem1.PhysicalPath, new ArraySegment<byte>(sourceBytes1), SourceHashAlgorithm.Sha256) }
+                    : null;
+
+                var stream1 = new MemoryStream();
+                var result1 = compilation1.Emit(stream1, options: _emitOptions, embeddedTexts: embeddedTexts1);
+                return (result1, csharpDocument1.GeneratedCode, stream1);
+
+            }).ConfigureAwait(false);
+
+            using (peStream1)
+            {
+                if (!emitResult1.Success)
+                {
+                    var csharpErrors1 = _extractCSharpErrors(emitResult1.Diagnostics, normalizedPath);
+                    var csharpEx1 = new AnsRazorCompilationException(normalizedPath, csharpErrors1, generatedCode1, sourceCode1);
+                    _log.CompilationFailed(_logger, csharpEx1.Message);
+                    throw csharpEx1;
+                }
+
+                var compiledAssembly1 = _loadAssemblyFromStream(peStream1);
+                var compiledItem1 = new RazorCompiledItemLoader().LoadItems(compiledAssembly1) is [var firstItem1, ..]
+                    ? firstItem1
+                    : throw new InvalidOperationException(
+                        $"Compiled Razor item was not found for view '{normalizedPath}'.");
+
+                var descriptor1 = new CompiledViewDescriptor(compiledItem1);
+                _log.ViewCompiled(_logger, normalizedPath);
+                _attachExpirationTokens(descriptor1, normalizedPath);
+
+                return new _CachedViewEntry(descriptor1, trackedFiles1, isPrecompiled: false);
+            }
+        }
+
+
+        private void _ensureCodeUpToDate()
+        {
+            _CompiledCodeState? current1;
+            lock (_engineLock)
+            {
+                current1 = _codeState;
+            }
+
+            if (current1 is not null && !_isCodeStateValid(current1))
+                ResetCache();
+        }
+
+
+        private _CompiledCodeState _getOrCompileViewCode()
+        {
+            lock (_engineLock)
+            {
+                if (_codeState is not null && _isCodeStateValid(_codeState))
+                    return _codeState;
+            }
+
+            var codeDir1 = Path.Combine(_env.ContentRootPath, "Views", "_Code");
+            if (!Directory.Exists(codeDir1))
+            {
+                var empty1 = new _CompiledCodeState(null, [], [], codeDirExists: false);
+                lock (_engineLock) { _codeState = empty1; }
+                return empty1;
+            }
+
+            var csFiles1 = _enumerateCodeFiles(codeDir1);
+            if (csFiles1.Length == 0)
+            {
+                var empty1 = new _CompiledCodeState(null, [], [], codeDirExists: true);
+                lock (_engineLock) { _codeState = empty1; }
+                return empty1;
+            }
+
+            var stamps1 = new List<_TrackedFileStamp>(csFiles1.Length);
+            var trees1 = new List<SyntaxTree>(csFiles1.Length);
+            var embedded1 = new List<EmbeddedText>(csFiles1.Length);
+
+            foreach (var file1 in csFiles1)
+            {
+                var bytes1 = File.ReadAllBytes(file1);
+                stamps1.Add(new _TrackedFileStamp(file1, File.GetLastWriteTimeUtc(file1)));
+                trees1.Add(CSharpSyntaxTree.ParseText(
+                    Encoding.UTF8.GetString(bytes1),
+                    _parseOptions,
+                    path: file1,
+                    encoding: Encoding.UTF8));
+                embedded1.Add(EmbeddedText.FromBytes(file1, new ArraySegment<byte>(bytes1), SourceHashAlgorithm.Sha256));
+            }
+
+            var compilation1 = CSharpCompilation.Create(
+                $"AnsViewCode_{Guid.NewGuid():N}",
+                trees1,
+                _referenceProvider.GetBaseReferences(),
+                _compilationOptions);
+
+            using var peStream1 = new MemoryStream();
+            var emitResult1 = compilation1.Emit(peStream1, options: _emitOptions, embeddedTexts: embedded1);
+
+            if (!emitResult1.Success)
+            {
+                var errors1 = _extractCSharpErrors(emitResult1.Diagnostics, "/Views/_Code");
+                var failedState1 = new _CompiledCodeState(null, [.. stamps1], errors1, codeDirExists: true);
+                lock (_engineLock) { _codeState = failedState1; }
+                return failedState1;
+            }
+
+            var peBytes1 = peStream1.ToArray();
+            _loadAssemblyFromStream(peStream1);
+
+            var okState1 = new _CompiledCodeState(
+                MetadataReference.CreateFromImage(peBytes1),
+                [.. stamps1],
+                [],
+                codeDirExists: true);
+
+            lock (_engineLock) { _codeState = okState1; }
+            return okState1;
+        }
+
+
         private static FrozenDictionary<string, CompiledViewDescriptor> _buildPrecompiledIndex(
             ApplicationPartManager partManager)
         {
             var feature1 = new ViewsFeature();
             partManager.PopulateFeature(feature1);
 
-            var dict1 = new Dictionary<string, CompiledViewDescriptor>(StringComparer.OrdinalIgnoreCase);
-            foreach (var descriptor1 in feature1.ViewDescriptors)
-            {
-                var normalizedPath1 = _normalizePath(descriptor1.RelativePath);
-                dict1[normalizedPath1] = descriptor1;
-            }
-
-            return dict1.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+            return feature1.ViewDescriptors
+                .ToDictionary(x => _normalizePath(x.RelativePath), x => x, StringComparer.OrdinalIgnoreCase)
+                .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
         }
 
 
@@ -538,169 +648,116 @@ namespace Ans.Net10.Web.Compilation
         }
 
 
-        private async Task<_CachedViewEntry> _compileInternalAsync(
-            string normalizedPath)
+        private bool _tryCreatePrecompiledEntry(
+            string normalizedPath,
+            string? physicalPath,
+            out _CachedViewEntry entry)
         {
-            var engine1 = _getOrCreateProjectEngine();
-            var projectItem1 = engine1.FileSystem.GetItem(normalizedPath, fileKind: null);
-
-            if (!projectItem1.Exists)
+            if (_precompiledViews.TryGetValue(normalizedPath, out var rclDescriptor1))
             {
-                if (_precompiledViews.TryGetValue(normalizedPath, out var rclDescriptor1))
-                {
-                    _attachExpirationTokens(rclDescriptor1, normalizedPath);
-                    var rclStamp1 = projectItem1.PhysicalPath is not null
-                        ? [new _TrackedFileStamp(projectItem1.PhysicalPath, DateTime.MinValue)]
-                        : ImmutableArray<_TrackedFileStamp>.Empty;
-
-                    return new _CachedViewEntry(rclDescriptor1, rclStamp1, isPrecompiled: true);
-                }
-
-                var missingDescriptor1 = new CompiledViewDescriptor
-                {
-                    RelativePath = normalizedPath
-                };
-                _attachExpirationTokens(missingDescriptor1, normalizedPath);
-                var missingStamp1 = projectItem1.PhysicalPath is not null
-                    ? [new _TrackedFileStamp(projectItem1.PhysicalPath, DateTime.MinValue)]
-                    : ImmutableArray<_TrackedFileStamp>.Empty;
-
-                return new _CachedViewEntry(missingDescriptor1, missingStamp1, isPrecompiled: false);
+                _attachExpirationTokens(rclDescriptor1, normalizedPath);
+                entry = new _CachedViewEntry(rclDescriptor1, _makeMissingStamp(physicalPath), isPrecompiled: true);
+                return true;
             }
+            entry = null!;
+            return false;
+        }
 
-            var trackedFiles1 = _collectTrackedFiles(engine1, projectItem1);
 
-            byte[] sourceBytes1;
-            string sourceCode1;
-            using (var stream1 = projectItem1.Read())
-            using (var memoryStream1 = new MemoryStream())
+        private bool _tryCachePrecompiled(
+            string normalizedPath,
+            string? physicalPath,
+            out _CachedViewEntry entry)
+        {
+            if (_tryCreatePrecompiledEntry(normalizedPath, physicalPath, out entry))
             {
-                await stream1.CopyToAsync(memoryStream1).ConfigureAwait(false);
-                sourceBytes1 = memoryStream1.ToArray();
-                sourceCode1 = Encoding.UTF8.GetString(sourceBytes1);
+                _cache[normalizedPath] = entry;
+                return true;
             }
+            return false;
+        }
 
-            var (emitResult1, generatedCode1, peStream1) = await Task.Run<(EmitResult, string, MemoryStream)>(() =>
+
+        private System.Reflection.Assembly _loadAssemblyFromStream(
+            MemoryStream peStream)
+        {
+            peStream.Position = 0;
+            AssemblyLoadContext loadContext1;
+            lock (_engineLock)
             {
-                var codeDocument1 = engine1.Process(projectItem1);
-                var csharpDocument1 = codeDocument1.GetCSharpDocument();
-
-                if (csharpDocument1.Diagnostics.Count > 0)
-                {
-                    var razorErrors1 = csharpDocument1.Diagnostics
-                        .Where(static x => x.Severity == RazorDiagnosticSeverity.Error)
-                        .Select(x => new AnsCompilationError(
-                            x.Span.FilePath ?? normalizedPath,
-                            x.Span.LineIndex + 1,
-                            x.Span.CharacterIndex + 1,
-                            x.Id,
-                            x.GetMessage()))
-                        .ToArray();
-
-                    if (razorErrors1.Length > 0)
-                    {
-                        var razorEx1 = new AnsRazorCompilationException(
-                            normalizedPath,
-                            razorErrors1,
-                            csharpDocument1.GeneratedCode,
-                            sourceCode1);
-                        _log.CompilationFailed(_logger, razorEx1.Message);
-                        throw razorEx1;
-                    }
-                }
-
-                var assemblyName1 = $"AnsView_{Guid.NewGuid():N}";
-                var targetPath1 = projectItem1.PhysicalPath ?? normalizedPath;
-                var syntaxTree1 = CSharpSyntaxTree.ParseText(
-                    csharpDocument1.GeneratedCode,
-                    CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest),
-                    path: $"{targetPath1}.g.cs",
-                    encoding: Encoding.UTF8);
-
-                var compilationOptions1 = new CSharpCompilationOptions(
-                    OutputKind.DynamicallyLinkedLibrary,
-                    optimizationLevel: OptimizationLevel.Debug,
-                    nullableContextOptions: NullableContextOptions.Enable);
-
-                var compilation1 = CSharpCompilation.Create(
-                    assemblyName1,
-                    [syntaxTree1],
-                    _referenceProvider.GetBaseReferences(),
-                    compilationOptions1);
-
-                var emitOptions1 = new EmitOptions(
-                    debugInformationFormat: DebugInformationFormat.Embedded);
-
-                var embeddedTexts1 = projectItem1.PhysicalPath is not null
-                    ? new[]
-                    {
-                        EmbeddedText.FromBytes(
-                            projectItem1.PhysicalPath,
-                            new ArraySegment<byte>(sourceBytes1),
-                            SourceHashAlgorithm.Sha256)
-                    }
-                    : null;
-
-                var stream1 = new MemoryStream();
-                var result1 = compilation1.Emit(
-                    stream1,
-                    options: emitOptions1,
-                    embeddedTexts: embeddedTexts1);
-                return (result1, csharpDocument1.GeneratedCode, stream1);
-
-            }).ConfigureAwait(false);
-
-            using (peStream1)
-            {
-                if (!emitResult1.Success)
-                {
-                    var csharpErrors1 = emitResult1.Diagnostics
-                        .Where(static x => x.IsWarningAsError || x.Severity == DiagnosticSeverity.Error)
-                        .Select(x =>
-                        {
-                            var lineSpan1 = x.Location.GetMappedLineSpan();
-                            return new AnsCompilationError(
-                                string.IsNullOrEmpty(lineSpan1.Path)
-                                    ? normalizedPath
-                                    : lineSpan1.Path,
-                                lineSpan1.StartLinePosition.Line + 1,
-                                lineSpan1.StartLinePosition.Character + 1,
-                                x.Id,
-                                x.GetMessage());
-                        })
-                        .ToArray();
-
-                    var csharpEx1 = new AnsRazorCompilationException(
-                        normalizedPath,
-                        csharpErrors1,
-                        generatedCode1,
-                        sourceCode1);
-                    _log.CompilationFailed(_logger, csharpEx1.Message);
-                    throw csharpEx1;
-                }
-
-                peStream1.Position = 0;
-                AssemblyLoadContext loadContext1;
-                lock (_engineLock)
-                {
-                    loadContext1 = _viewsLoadContext
-                        ?? throw new ObjectDisposedException(nameof(AnsRazorViewCompiler));
-                }
-
-                var compiledAssembly1 = loadContext1.LoadFromStream(peStream1);
-                var loader1 = new RazorCompiledItemLoader();
-                var compiledItem1 = loader1.LoadItems(compiledAssembly1) is [var firstItem1, ..]
-                    ? firstItem1
-                    : throw new InvalidOperationException(
-                        $"Не удалось извлечь RazorCompiledItem для представления '{normalizedPath}'.");
-
-                var descriptor1 = new CompiledViewDescriptor(compiledItem1);
-                _log.ViewCompiled(_logger, normalizedPath);
-
-                _attachExpirationTokens(descriptor1, normalizedPath);
-
-                return new _CachedViewEntry(descriptor1, trackedFiles1, isPrecompiled: false);
+                loadContext1 = _viewsLoadContext
+                    ?? throw new ObjectDisposedException(nameof(AnsRazorViewCompiler));
             }
+            return loadContext1.LoadFromStream(peStream);
+        }
+
+
+        private ImmutableArray<MetadataReference> _getAllReferences(
+            _CompiledCodeState? codeState)
+        {
+            var baseRefs1 = _referenceProvider.GetBaseReferences();
+            return codeState?.Reference is { } codeRef1
+                ? [.. baseRefs1, codeRef1]
+                : baseRefs1;
+        }
+
+
+        private AnsCompilationError[] _extractRazorErrors(
+            RazorCSharpDocument csharpDoc,
+            string fallbackPath)
+        {
+            return [.. csharpDoc.Diagnostics
+                .Where(static x => x.Severity == RazorDiagnosticSeverity.Error)
+                .Select(x => new AnsCompilationError(
+                    _toRelativeErrorPath(x.Span.FilePath, fallbackPath),
+                    x.Span.LineIndex + 1,
+                    x.Span.CharacterIndex + 1,
+                    x.Id,
+                    x.GetMessage()))];
+        }
+
+
+        private AnsCompilationError[] _extractCSharpErrors(
+            IEnumerable<Diagnostic> diagnostics,
+            string fallbackPath)
+        {
+            return [.. diagnostics
+                .Where(static x => x.IsWarningAsError || x.Severity == DiagnosticSeverity.Error)
+                .Select(x => _toCompilationError(x, fallbackPath))];
+        }
+
+
+        private AnsCompilationError _toCompilationError(
+            Diagnostic diag,
+            string fallbackPath)
+        {
+            var lineSpan1 = diag.Location.GetMappedLineSpan();
+            return new AnsCompilationError(
+                _toRelativeErrorPath(lineSpan1.Path, fallbackPath),
+                lineSpan1.StartLinePosition.Line + 1,
+                lineSpan1.StartLinePosition.Character + 1,
+                diag.Id,
+                diag.GetMessage());
+        }
+
+
+        private static async Task<byte[]> _readProjectItemBytesAsync(
+            RazorProjectItem item,
+            CancellationToken cancellationToken)
+        {
+            using var stream1 = item.Read();
+            using var ms1 = new MemoryStream();
+            await stream1.CopyToAsync(ms1, cancellationToken).ConfigureAwait(false);
+            return ms1.ToArray();
+        }
+
+
+        private static ImmutableArray<_TrackedFileStamp> _makeMissingStamp(
+            string? physicalPath)
+        {
+            return physicalPath is not null
+                ? [new _TrackedFileStamp(physicalPath, DateTime.MinValue)]
+                : [];
         }
 
 
@@ -712,19 +769,14 @@ namespace Ans.Net10.Web.Compilation
             tokens1.Clear();
             tokens1.Add(new CancellationChangeToken(_resetTokenSource.Token));
             tokens1.Add(_env.ContentRootFileProvider.Watch(normalizedPath));
+            tokens1.Add(_env.ContentRootFileProvider.Watch("/Views/_Code/**/*.cs"));
 
             var dir1 = Path.GetDirectoryName(normalizedPath)?.Replace('\\', '/');
             while (!string.IsNullOrEmpty(dir1))
             {
-                var importPath1 = dir1 == "/"
-                    ? "/_ViewImports.cshtml"
-                    : $"{dir1}/_ViewImports.cshtml";
-                var startPath1 = dir1 == "/"
-                    ? "/_ViewStart.cshtml"
-                    : $"{dir1}/_ViewStart.cshtml";
-
-                tokens1.Add(_env.ContentRootFileProvider.Watch(importPath1));
-                tokens1.Add(_env.ContentRootFileProvider.Watch(startPath1));
+                var prefix1 = dir1 == "/" ? string.Empty : dir1;
+                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewImports.cshtml"));
+                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewStart.cshtml"));
 
                 if (dir1 == "/")
                     break;
@@ -736,32 +788,24 @@ namespace Ans.Net10.Web.Compilation
 
         private RazorProjectEngine _getOrCreateProjectEngine()
         {
-            var engine1 = _projectEngine;
-            if (engine1 is not null)
-                return engine1;
+            if (_projectEngine is { } existing1)
+                return existing1;
 
             lock (_engineLock)
             {
-                engine1 = _projectEngine;
-                if (engine1 is not null)
-                    return engine1;
+                if (_projectEngine is { } existing2)
+                    return existing2;
 
                 var fileSystem1 = RazorProjectFileSystem.Create(_env.ContentRootPath);
-                var configuration1 = RazorConfiguration.Create(
-                    RazorLanguageVersion.Latest,
-                    "MVC-3.0",
-                    extensions: []);
-
+                var configuration1 = RazorConfiguration.Create(RazorLanguageVersion.Latest, "MVC-3.0", extensions: []);
                 var references1 = _referenceProvider.GetBaseReferences();
                 var additionalUsings1 = _buildAdditionalUsings();
                 var tagHelperImports1 = _buildTagHelperImports();
 
-                engine1 = RazorProjectEngine.Create(configuration1, fileSystem1, builder =>
+                _projectEngine = RazorProjectEngine.Create(configuration1, fileSystem1, builder =>
                 {
                     RazorExtensions.Register(builder);
-
-                    builder.SetCSharpLanguageVersion(LanguageVersion.Latest);
-
+                    builder.SetCSharpLanguageVersion(LanguageVersion.CSharp14);
                     builder.Features.Add(new _MetadataReferenceFeature(references1));
                     builder.Features.Add(new CompilationTagHelperFeature());
                     builder.Features.Add(new DefaultTagHelperDescriptorProvider());
@@ -790,11 +834,9 @@ namespace Ans.Net10.Web.Compilation
                     """);
                 });
 
-                _projectEngine = engine1;
-                return engine1;
+                return _projectEngine;
             }
         }
-
 
         private string _buildAdditionalUsings()
         {
@@ -869,25 +911,51 @@ namespace Ans.Net10.Web.Compilation
         }
 
 
+        private bool _isCodeStateValid(
+            _CompiledCodeState state)
+        {
+            var codeDir1 = Path.Combine(_env.ContentRootPath, "Views", "_Code");
+            if (!Directory.Exists(codeDir1))
+                return !state.CodeDirExists;
+
+            var currentFiles1 = _enumerateCodeFiles(codeDir1);
+            if (currentFiles1.Length != state.Files.Length)
+                return false;
+
+            for (int i1 = 0; i1 < currentFiles1.Length; i1++)
+            {
+                var tracked1 = state.Files[i1];
+                if (!string.Equals(currentFiles1[i1], tracked1.PhysicalPath, StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (File.GetLastWriteTimeUtc(currentFiles1[i1]) != tracked1.LastWriteUtc)
+                    return false;
+            }
+
+            return true;
+        }
+
+
+        private static string[] _enumerateCodeFiles(
+            string codeDir)
+        {
+            return [.. Directory.EnumerateFiles(codeDir, "*.cs", SearchOption.AllDirectories)
+                .Where(f => !Path.GetRelativePath(codeDir, f).Contains('~'))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
+        }
+
+
         private static ImmutableArray<_TrackedFileStamp> _collectTrackedFiles(
             RazorProjectEngine engine,
             RazorProjectItem mainItem)
         {
             var stamps1 = new List<_TrackedFileStamp>();
 
-            if (mainItem.PhysicalPath is not null
-                && File.Exists(mainItem.PhysicalPath))
-                stamps1.Add(new _TrackedFileStamp(
-                    mainItem.PhysicalPath,
-                    File.GetLastWriteTimeUtc(mainItem.PhysicalPath)));
+            if (mainItem.PhysicalPath is not null && File.Exists(mainItem.PhysicalPath))
+                stamps1.Add(new _TrackedFileStamp(mainItem.PhysicalPath, File.GetLastWriteTimeUtc(mainItem.PhysicalPath)));
 
             foreach (var importItem1 in engine.FileSystem.FindHierarchicalItems(mainItem.FilePath, "_ViewImports.cshtml"))
-                if (importItem1.Exists
-                    && importItem1.PhysicalPath is not null
-                    && File.Exists(importItem1.PhysicalPath))
-                    stamps1.Add(new _TrackedFileStamp(
-                        importItem1.PhysicalPath,
-                        File.GetLastWriteTimeUtc(importItem1.PhysicalPath)));
+                if (importItem1.Exists && importItem1.PhysicalPath is not null && File.Exists(importItem1.PhysicalPath))
+                    stamps1.Add(new _TrackedFileStamp(importItem1.PhysicalPath, File.GetLastWriteTimeUtc(importItem1.PhysicalPath)));
 
             return [.. stamps1];
         }
@@ -897,9 +965,7 @@ namespace Ans.Net10.Web.Compilation
             string path)
         {
             var clean1 = path.Replace('\\', '/');
-            return clean1.StartsWith('/')
-                ? clean1
-                : $"/{clean1}";
+            return clean1.StartsWith('/') ? clean1 : $"/{clean1}";
         }
 
 
@@ -939,12 +1005,31 @@ namespace Ans.Net10.Web.Compilation
             foreach (var file1 in Directory.EnumerateFiles(fullDir1, "*.cshtml", SearchOption.AllDirectories))
             {
                 var name1 = Path.GetFileName(file1);
-                if (name1.StartsWith('_') || name1.Contains('~'))
+                if (name1.Contains('~') || name1.Equals("_ViewImports.cshtml", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 var relPath1 = Path.GetRelativePath(contentRootPath, file1).Replace('\\', '/');
                 targetList.Add($"/{relPath1}");
             }
+        }
+
+
+        private string _toRelativeErrorPath(
+            string? path,
+            string fallbackPath)
+        {
+            if (string.IsNullOrEmpty(path))
+                return fallbackPath;
+
+            var normalized1 = path.Replace('\\', '/');
+            if (normalized1.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase))
+                normalized1 = normalized1[..^5];
+
+            var root1 = _env.ContentRootPath.Replace('\\', '/').TrimEnd('/');
+            if (normalized1.StartsWith(root1, StringComparison.OrdinalIgnoreCase))
+                normalized1 = normalized1[root1.Length..];
+
+            return _normalizePath(normalized1);
         }
 
 
@@ -956,6 +1041,13 @@ namespace Ans.Net10.Web.Compilation
             DateTime LastWriteUtc);
 
 
+        private sealed record _BatchSourceItem(
+            string NormalizedPath,
+            RazorProjectItem Item,
+            ImmutableArray<_TrackedFileStamp> Stamps,
+            byte[] SourceBytes);
+
+
         private sealed class _CachedViewEntry(
             CompiledViewDescriptor descriptor,
             ImmutableArray<_TrackedFileStamp> trackedFiles,
@@ -964,6 +1056,19 @@ namespace Ans.Net10.Web.Compilation
             public CompiledViewDescriptor Descriptor { get; } = descriptor;
             public ImmutableArray<_TrackedFileStamp> TrackedFiles { get; } = trackedFiles;
             public bool IsPrecompiled { get; } = isPrecompiled;
+        }
+
+
+        private sealed class _CompiledCodeState(
+            MetadataReference? reference,
+            ImmutableArray<_TrackedFileStamp> files,
+            IReadOnlyList<AnsCompilationError> errors,
+            bool codeDirExists)
+        {
+            public MetadataReference? Reference { get; } = reference;
+            public ImmutableArray<_TrackedFileStamp> Files { get; } = files;
+            public IReadOnlyList<AnsCompilationError> Errors { get; } = errors;
+            public bool CodeDirExists { get; } = codeDirExists;
         }
 
 
