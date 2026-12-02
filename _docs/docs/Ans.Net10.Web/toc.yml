@@ -1,2 +1,8 @@
-- name: DynamicCompilation
+﻿- name: Динамическая компиляция кода и представлений
   href: DynamicCompilation.md
+
+- name: Настройка CORS
+  href: Cors.md
+
+- name: Сетевой доступ, IP-подсети и настройка обратного прокси
+  href: NetAccess.md

@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-30
+    rev 2026-12-02
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -129,7 +129,8 @@
                 {
                     <span class="badge text-bg-light border text-body-secondary">Unloading: @info1.UnloadingAssembliesCount</span>
                 }
-                <span class="badge text-bg-secondary">@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_TotalFormat, info1.Assemblies.Count)</span>
+                <span class="badge text-bg-primary">@info1.AppAssemblies.Count</span>
+                <span class="badge text-bg-secondary">@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_TotalFormat, info1.TotalAssembliesCount)</span>
             </div>
             <div class="card-body p-0 overflow-x-auto">
                 <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
@@ -143,7 +144,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var asm1 in info1.Assemblies)
+                        @foreach (var asm1 in info1.AppAssemblies)
                         {
                             var rowClass1 = asm1.IsAns ? "fw-semibold" : null;
                             <tr class="@rowClass1">
@@ -180,6 +181,53 @@
                         }
                     </tbody>
                 </table>
+
+                @if (info1.ExternalAssemblies.Count > 0)
+                {
+                    <details class="border-top">
+                        <summary class="px-3 py-2 bg-body-tertiary text-body-secondary small user-select-none" style="cursor: pointer;">
+                            Microsoft / Third-Party (@info1.ExternalAssemblies.Count)
+                        </summary>
+                        <div class="overflow-x-auto border-top">
+                            <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">@Ans.Net10.Web.Resources.SystemHelpers.Col_Assembly</th>
+                                        <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Version</th>
+                                        <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Configuration</th>
+                                        <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_BuildTimeUtc</th>
+                                        <th>@Ans.Net10.Web.Resources.SystemHelpers.Col_Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var asm1 in info1.ExternalAssemblies)
+                                    {
+                                        <tr>
+                                            <td class="ps-3">@asm1.Name</td>
+                                            <td>@asm1.Version</td>
+                                            <td>
+                                                @if (asm1.IsDebug is true)
+                                                {
+                                                    <span class="badge text-bg-warning">Debug</span>
+                                                }
+                                                else if (asm1.IsDebug is false)
+                                                {
+                                                    <span class="badge text-bg-success">Release</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-body-secondary">—</span>
+                                                }
+                                            </td>
+                                            <td class="text-body-secondary">@(asm1.BuildTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "—")</td>
+                                            <td class="text-body-secondary text-truncate" style="max-width: 28rem;" title="@asm1.Location">@asm1.Location</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                }
             </div>
         </div>
 
@@ -200,15 +248,25 @@
             ProcessStartTime = proc1.StartTime;
             WorkingSetMb = Math.Round(proc1.WorkingSet64 / 1024d / 1024d, 1);
 
-            Assemblies = AppDomain.CurrentDomain.GetAssemblies()
+            var allAssemblies1 = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !a.IsDynamic)
-                .Select(a => new AssemblyItemInfo(a, viewCompiler))
+                .Select(a => new AssemblyItemInfo(a, env.ApplicationName, viewCompiler))
+                .ToArray();
+
+            TotalAssembliesCount = allAssemblies1.Length;
+            UnloadingAssembliesCount = allAssemblies1.Count(a => a.IsUnloading);
+
+            AppAssemblies = allAssemblies1
+                .Where(a => a.IsAppGroup)
                 .OrderBy(a => a.IsUnloading)
                 .ThenByDescending(a => a.IsAns)
                 .ThenBy(a => a.Name)
                 .ToArray();
 
-            UnloadingAssembliesCount = Assemblies.Count(a => a.IsUnloading);
+            ExternalAssemblies = allAssemblies1
+                .Where(a => !a.IsAppGroup)
+                .OrderBy(a => a.Name)
+                .ToArray();
 
             EnvVars = Environment.GetEnvironmentVariables()
                 .Cast<System.Collections.DictionaryEntry>()
@@ -221,7 +279,9 @@
 
         public DateTime ProcessStartTime { get; }
         public double WorkingSetMb { get; }
-        public IReadOnlyList<AssemblyItemInfo> Assemblies { get; }
+        public int TotalAssembliesCount { get; }
+        public IReadOnlyList<AssemblyItemInfo> AppAssemblies { get; }
+        public IReadOnlyList<AssemblyItemInfo> ExternalAssemblies { get; }
         public IReadOnlyList<KeyValuePair<string, string>> EnvVars { get; }
         public int UnloadingAssembliesCount { get; }
     }
@@ -231,6 +291,7 @@
     {
         public AssemblyItemInfo(
            Assembly asm,
+           string applicationName,
            AnsRazorViewCompiler? viewCompiler)
         {
             var asmName1 = asm.GetName();
@@ -240,6 +301,10 @@
             IsDynamicView = Name.StartsWith("AnsView_", StringComparison.Ordinal)
                 || Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal)
                 || Name.StartsWith("AnsViewCode_", StringComparison.Ordinal);
+            IsAppGroup = IsAns
+                || IsDynamicView
+                || string.Equals(Name, applicationName, StringComparison.OrdinalIgnoreCase)
+                || Name.StartsWith($"{applicationName}.", StringComparison.OrdinalIgnoreCase);
             IsUnloading = IsDynamicView && viewCompiler is not null && !viewCompiler.IsActiveAssembly(asm);
 
             if (Name.StartsWith("AnsView_", StringComparison.Ordinal))
@@ -279,6 +344,7 @@
 
         public string Name { get; }
         public string Version { get; }
+        public bool IsAppGroup { get; }
         public bool IsDynamicView { get; }
         public bool IsUnloading { get; }
         public bool IsAns { get; }

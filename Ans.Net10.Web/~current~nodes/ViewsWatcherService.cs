@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-02
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
@@ -25,6 +25,7 @@ namespace Ans.Net10.Web
         private int _hasChanges;
         private int _hasSitemapChanges;
         private int _hasViewsChanges;
+        private volatile bool _disposed;
 
 
         /* ctor */
@@ -72,6 +73,7 @@ namespace Ans.Net10.Web
             _watcher.Created += _onViewsChanged;
             _watcher.Deleted += _onViewsChanged;
             _watcher.Renamed += _onViewsChanged;
+            _watcher.Error += _onWatcherError;
         }
 
 
@@ -107,14 +109,36 @@ namespace Ans.Net10.Web
 
                     if (Interlocked.CompareExchange(ref _hasSitemapChanges, 0, 1) == 1)
                     {
-                        _log.SitemapRebuildTriggered(_logger);
-                        await _sitemapBuilder.InitializeAsync(stoppingToken).ConfigureAwait(false);
+                        try
+                        {
+                            _log.SitemapRebuildTriggered(_logger);
+                            await _sitemapBuilder.InitializeAsync(stoppingToken).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex1)
+                        {
+                            _log.RebuildFailed(_logger, ex1.Message, ex1);
+                        }
                     }
 
                     if (Interlocked.CompareExchange(ref _hasViewsChanges, 0, 1) == 1)
                     {
-                        _log.ViewsRebuildTriggered(_logger);
-                        await _nodesMapper.InitializeAsync(stoppingToken).ConfigureAwait(false);
+                        try
+                        {
+                            _log.ViewsRebuildTriggered(_logger);
+                            await _nodesMapper.InitializeAsync(stoppingToken).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex1)
+                        {
+                            _log.RebuildFailed(_logger, ex1.Message, ex1);
+                        }
                     }
                 }
             }
@@ -132,12 +156,14 @@ namespace Ans.Net10.Web
         /// <inheritdoc />
         public override void Dispose()
         {
+            _disposed = true;
             if (_watcher is not null)
             {
                 _watcher.Changed -= _onViewsChanged;
                 _watcher.Created -= _onViewsChanged;
                 _watcher.Deleted -= _onViewsChanged;
                 _watcher.Renamed -= _onViewsChanged;
+                _watcher.Error -= _onWatcherError;
                 _watcher.Dispose();
             }
             _signalSemaphore.Dispose();
@@ -152,7 +178,7 @@ namespace Ans.Net10.Web
             object sender,
             FileSystemEventArgs e)
         {
-            if (e.Name is null)
+            if (_disposed || e.Name is null)
                 return;
 
             bool triggered1 = _evaluateTriggers(e.ChangeType, e.FullPath, e.Name);
@@ -163,10 +189,39 @@ namespace Ans.Net10.Web
                 return;
 
             _log.FileChangeDetected(_logger, e.ChangeType, e.FullPath);
+            _signalRebuild();
+        }
+
+
+        private void _onWatcherError(
+            object sender,
+            ErrorEventArgs e)
+        {
+            if (_disposed)
+                return;
+
+            var ex1 = e.GetException();
+            _log.WatcherBufferOverflow(_logger, ex1.Message, ex1);
+            Interlocked.Exchange(ref _hasSitemapChanges, 1);
+            Interlocked.Exchange(ref _hasViewsChanges, 1);
+            _signalRebuild();
+        }
+
+
+        private void _signalRebuild()
+        {
+            if (_disposed)
+                return;
 
             Interlocked.Exchange(ref _hasChanges, 1);
-            if (_signalSemaphore.CurrentCount == 0)
-                _signalSemaphore.Release();
+            try
+            {
+                if (_signalSemaphore.CurrentCount == 0)
+                    _signalSemaphore.Release();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
 
 
@@ -273,6 +328,18 @@ namespace Ans.Net10.Web
 
         private static partial class _log
         {
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "[ViewsWatcherService] Ошибка буфера FileSystemWatcher ({message}). Запланировано полное перестроение карт.")]
+            public static partial void WatcherBufferOverflow(
+                ILogger logger, string message, Exception ex);
+
+            [LoggerMessage(
+                Level = LogLevel.Error,
+                Message = "[ViewsWatcherService] Ошибка фонового перестроения карт: {message}")]
+            public static partial void RebuildFailed(
+                ILogger logger, string message, Exception ex);
+
             [LoggerMessage(
                 Level = LogLevel.Warning,
                 Message = "[ViewsWatcherService] Каталог Views не найден по пути: '{path}'. Мониторинг отключен.")]

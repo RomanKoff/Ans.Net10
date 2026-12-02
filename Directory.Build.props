@@ -14,7 +14,7 @@
 
         <Authors>Roman Koff</Authors>
         <Copyright>Copyright © $([System.DateTime]::Now.ToString("yyyy")) $(Authors)</Copyright>
-        <Version>10.3.0</Version>
+        <Version>10.4.0</Version>
         <VersionPrefix>$(Version)</VersionPrefix>
     </PropertyGroup>
 
@@ -34,11 +34,6 @@
             <CopyToOutputDirectory>Never</CopyToOutputDirectory>
             <CopyToPublishDirectory>Never</CopyToPublishDirectory>
         </None>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Content Remove="appsettings.Development.json" />
-        <None Include="appsettings.Development.json" />
     </ItemGroup>
 
 </Project>

@@ -1,5 +1,6 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-12-02
 
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -39,14 +40,14 @@ namespace Ans.Net10.Web.Services
 
         /// <summary>
         /// Асинхронно перехватывает возникшее в конвейере исключение, фиксирует его в журнале
-        /// и, в случае совпадения с <see cref="AnsHttpException"/>, устанавливает ассоциированный HTTP статус-код.
+        /// и передает управление стандартному обработчику ошибок <c>UseExceptionHandler</c>.
         /// </summary>
         /// <param name="httpContext">Контекст текущего обрабатываемого HTTP-запроса <see cref="HttpContext"/>.</param>
         /// <param name="exception">Экземпляр возникшего необработанного исключения <see cref="Exception"/>.</param>
         /// <param name="cancellationToken">Токен отмены асинхронной операции <see cref="CancellationToken"/>.</param>
         /// <returns>
-        /// <see langword="true"/> для <see cref="AnsHttpException"/> (дальнейшая обработка через <c>UseStatusCodePagesWithReExecute</c>);
-        /// <see langword="false"/> для остальных исключений (передача в <c>UseExceptionHandler</c>).
+        /// Всегда возвращает <see langword="false"/>, чтобы <c>UseExceptionHandler</c> выполнил рендеринг страницы ошибки
+        /// со статус-кодом, определенным через <see cref="ExceptionHandlerOptions.StatusCodeSelector"/>.
         /// </returns>
         public ValueTask<bool> TryHandleAsync(
             HttpContext httpContext,
@@ -72,7 +73,7 @@ namespace Ans.Net10.Web.Services
                     _log.HandledHttpException(
                         _logger, targetStatusCode1, requestId1, path1, referer1, ansException1.Message);
 
-                return ValueTask.FromResult(true);
+                return ValueTask.FromResult(false);
             }
 
             _log.UnhandledServerException(

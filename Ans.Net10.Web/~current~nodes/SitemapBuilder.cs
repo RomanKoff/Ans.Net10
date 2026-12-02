@@ -1,9 +1,10 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 
 namespace Ans.Net10.Web
 {
@@ -17,8 +18,16 @@ namespace Ans.Net10.Web
 
         private readonly ILogger<SitemapBuilder> _logger;
         private readonly ISitemapContributor[] _contributors;
-        private readonly List<NodemapItem> _topNodes = [];
         private readonly SemaphoreSlim _syncSemaphore = new(1, 1);
+
+        private volatile _SitemapSnapshot _snapshot = new(
+            [],
+            FrozenDictionary<string, NodemapItem>.Empty,
+            FrozenDictionary<string, PagemapItem>.Empty);
+
+        private List<NodemapItem>? _draftTopNodes;
+        private Dictionary<string, NodemapItem>? _draftNodesIndex;
+        private Dictionary<string, PagemapItem>? _draftPagesIndex;
 
 
         /* ctor */
@@ -46,7 +55,6 @@ namespace Ans.Net10.Web
                 ? [.. contributors]
                 : [];
             SitemapPath = Path.Combine(env.ContentRootPath, SuppNodes.NODES_ROOT);
-            TopNodes = _topNodes.AsReadOnly();
         }
 
 
@@ -72,23 +80,24 @@ namespace Ans.Net10.Web
         /// Получает коллекцию корневых информационных узлов карты сайта.
         /// </summary>
         /// <returns>Коллекция только для чтения, содержащая корневые узлы <see cref="NodemapItem"/>.</returns>
-        public IReadOnlyCollection<NodemapItem> TopNodes { get; }
+        public IReadOnlyCollection<NodemapItem> TopNodes
+            => _snapshot.TopNodes;
 
 
         /// <summary>
         /// Получает индексный словарь информационных узлов карты сайта.
         /// </summary>
         /// <returns>Оптимизированный для чтения замороженный словарь, сопоставляющий системные имена с объектами <see cref="NodemapItem"/>.</returns>
-        public FrozenDictionary<string, NodemapItem> NodesIndex { get; private set; }
-            = FrozenDictionary<string, NodemapItem>.Empty;
+        public FrozenDictionary<string, NodemapItem> NodesIndex
+            => _snapshot.NodesIndex;
 
 
         /// <summary>
         /// Получает индексный словарь информационных страниц карты сайта.
         /// </summary>
         /// <returns>Оптимизированный для чтения замороженный словарь, сопоставляющий полные ЧПУ-маршруты с объектами <see cref="PagemapItem"/>.</returns>
-        public FrozenDictionary<string, PagemapItem> PagesIndex { get; private set; }
-            = FrozenDictionary<string, PagemapItem>.Empty;
+        public FrozenDictionary<string, PagemapItem> PagesIndex
+            => _snapshot.PagesIndex;
 
 
         /* methods */
@@ -158,9 +167,8 @@ namespace Ans.Net10.Web
                     tempTopNodes1.Insert(0, mainNode1);
                 }
 
-                _topNodes.Clear();
-                _topNodes.AddRange(tempTopNodes1);
-                _buildIndexes();
+                _draftTopNodes = tempTopNodes1;
+                _rebuildDraftIndexes();
 
                 if (_contributors.Length > 0 || CustomBuilder is not null)
                 {
@@ -168,10 +176,21 @@ namespace Ans.Net10.Web
                         contributor1.ConfigureSitemap(this);
 
                     CustomBuilder?.Invoke(this);
-                    _buildIndexes();
+                    _rebuildDraftIndexes();
                 }
 
-                _log.BuildCompleted(_logger, NodesIndex.Count, PagesIndex.Count);
+                var finalNodesIndex1 = _draftNodesIndex!
+                    .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+                var finalPagesIndex1 = _draftPagesIndex!
+                    .Where(x => x.Key is not { Length: 0 })
+                    .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+                _snapshot = new _SitemapSnapshot(
+                    [.. _draftTopNodes],
+                    finalNodesIndex1,
+                    finalPagesIndex1);
+
+                _log.BuildCompleted(_logger, finalNodesIndex1.Count, finalPagesIndex1.Count);
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -181,6 +200,9 @@ namespace Ans.Net10.Web
             }
             finally
             {
+                _draftTopNodes = null;
+                _draftNodesIndex = null;
+                _draftPagesIndex = null;
                 _syncSemaphore.Release();
             }
         }
@@ -209,7 +231,10 @@ namespace Ans.Net10.Web
             NodemapItem node)
         {
             ArgumentNullException.ThrowIfNull(node);
-            _topNodes.Add(node);
+            var targetList1 = _draftTopNodes
+                ?? throw new InvalidOperationException("Sitemap mutation is only allowed during InitializeAsync.");
+            targetList1.Add(node);
+            _rebuildDraftIndexes();
         }
 
 
@@ -224,7 +249,10 @@ namespace Ans.Net10.Web
             NodemapItem node)
         {
             ArgumentNullException.ThrowIfNull(node);
-            _topNodes.Insert(index, node);
+            var targetList1 = _draftTopNodes
+                ?? throw new InvalidOperationException("Sitemap mutation is only allowed during InitializeAsync.");
+            targetList1.Insert(index, node);
+            _rebuildDraftIndexes();
         }
 
 
@@ -240,15 +268,19 @@ namespace Ans.Net10.Web
             NodemapItem childNode)
         {
             ArgumentNullException.ThrowIfNull(childNode);
-            if (NodesIndex.TryGetValue(parentTarget, out var parentNode1))
+            var nodesDict1 = _draftNodesIndex
+                ?? throw new InvalidOperationException("Sitemap mutation is only allowed during InitializeAsync.");
+            if (nodesDict1.TryGetValue(parentTarget, out var parentNode1))
             {
                 if (childNode.Name is { Length: > 0 }
-                    && NodesIndex.TryGetValue(childNode.Name, out var existingChild1))
+                    && nodesDict1.TryGetValue(childNode.Name, out var existingChild1))
                 {
                     _mergeNodeRecursive(existingChild1, childNode);
+                    _rebuildDraftIndexes();
                     return true;
                 }
                 parentNode1.AddChildNode(childNode);
+                _rebuildDraftIndexes();
                 return true;
             }
             return false;
@@ -267,15 +299,20 @@ namespace Ans.Net10.Web
             PagemapItem page)
         {
             ArgumentNullException.ThrowIfNull(page);
-            if (NodesIndex.TryGetValue(nodeTarget, out var node1))
+            var nodesDict1 = _draftNodesIndex
+                ?? throw new InvalidOperationException("Sitemap mutation is only allowed during InitializeAsync.");
+            var pagesDict1 = _draftPagesIndex!;
+            if (nodesDict1.TryGetValue(nodeTarget, out var node1))
             {
                 if (page.Path is { Length: > 0 }
-                    && PagesIndex.TryGetValue(page.Path, out var existingPage1))
+                    && pagesDict1.TryGetValue(page.Path, out var existingPage1))
                 {
                     _mergePageRecursive(existingPage1, page);
+                    _rebuildDraftIndexes();
                     return true;
                 }
                 node1.AddTopPage(page);
+                _rebuildDraftIndexes();
                 return true;
             }
             return false;
@@ -387,17 +424,18 @@ namespace Ans.Net10.Web
         }
 
 
-        private void _buildIndexes()
+        private void _rebuildDraftIndexes()
         {
+            if (_draftTopNodes is null)
+                return;
+
             var nodesDict1 = new Dictionary<string, NodemapItem>(StringComparer.OrdinalIgnoreCase);
             var pagesDict1 = new Dictionary<string, PagemapItem>(StringComparer.OrdinalIgnoreCase);
-            foreach (var node1 in _topNodes)
+            foreach (var node1 in _draftTopNodes)
                 _indexNodeRecursive(node1, nodesDict1, pagesDict1);
-            NodesIndex = nodesDict1
-                .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-            PagesIndex = pagesDict1
-                .Where(x => x.Key is not { Length: 0 })
-                .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+            _draftNodesIndex = nodesDict1;
+            _draftPagesIndex = pagesDict1;
         }
 
 
@@ -504,6 +542,15 @@ namespace Ans.Net10.Web
                     target.AddChildPage(childPage1);
             }
         }
+
+
+        /* internal classes */
+
+
+        private sealed record _SitemapSnapshot(
+            ImmutableArray<NodemapItem> TopNodes,
+            FrozenDictionary<string, NodemapItem> NodesIndex,
+            FrozenDictionary<string, PagemapItem> PagesIndex);
 
 
         /* logs */

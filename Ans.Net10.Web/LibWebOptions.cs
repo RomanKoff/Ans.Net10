@@ -1,4 +1,4 @@
-﻿// rev 2026-11-30
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -28,6 +28,65 @@ namespace Ans.Net10.Web
         {
             if (string.IsNullOrEmpty(DefaultCulture))
                 throw GetExceptionParamRequired("DefaultCulture");
+
+            if (!UseDeveloperMode
+                && !string.IsNullOrWhiteSpace(SystemHelpers.AllowedSubnet)
+                && Proxy is not { UseForwardedHeaders: true })
+                throw new InvalidOperationException(
+                    "SystemHelpers.AllowedSubnet requires Proxy.UseForwardedHeaders to be enabled when UseDeveloperMode is false.");
+
+            if (SystemHelpers.CookieLifetimeHours < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.CookieLifetimeHours),
+                    "SystemHelpers.CookieLifetimeHours must be greater than or equal to 1.");
+
+            if (SystemHelpers.KeyGenMaxPerWindow < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.KeyGenMaxPerWindow),
+                    "SystemHelpers.KeyGenMaxPerWindow must be greater than or equal to 1.");
+
+            if (SystemHelpers.KeyGenWindowMinutes < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.KeyGenWindowMinutes),
+                    "SystemHelpers.KeyGenWindowMinutes must be greater than or equal to 1.");
+
+            if (SystemHelpers.LoginMaxFailedAttemptsPerIp < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.LoginMaxFailedAttemptsPerIp),
+                    "SystemHelpers.LoginMaxFailedAttemptsPerIp must be greater than or equal to 1.");
+
+            if (SystemHelpers.LoginMaxFailedAttemptsPerUser < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.LoginMaxFailedAttemptsPerUser),
+                    "SystemHelpers.LoginMaxFailedAttemptsPerUser must be greater than or equal to 1.");
+
+            if (SystemHelpers.LoginBlockDurationMinutes < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(SystemHelpers.LoginBlockDurationMinutes),
+                    "SystemHelpers.LoginBlockDurationMinutes must be greater than or equal to 1.");
+
+            if (Serilog.Enabled
+                && !Enum.TryParse<Serilog.Events.LogEventLevel>(Serilog.MinimumLevel, true, out _))
+                throw new ArgumentException(
+                    $"Invalid Serilog.MinimumLevel value: '{Serilog.MinimumLevel}'.",
+                    nameof(Serilog.MinimumLevel));
+
+            if (Proxy is not null && Proxy.ForwardLimit < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(Proxy.ForwardLimit),
+                    "Proxy.ForwardLimit must be greater than or equal to 1.");
+
+            if (Cors is not null && !string.IsNullOrWhiteSpace(Cors.Profile))
+            {
+                var profile1 = Cors.Profile.Trim();
+                var requiresTrusted1 =
+                    profile1.Equals(SuppCors.CORS_ALLOW_TRUSTED, StringComparison.OrdinalIgnoreCase)
+                    || (!UseDeveloperMode && profile1.Equals(SuppCors.CORS_ALLOW_CREDENTIALS, StringComparison.OrdinalIgnoreCase));
+
+                if (requiresTrusted1
+                    && (Cors.TrustedOrigins is null || !Cors.TrustedOrigins.Any(x => !string.IsNullOrWhiteSpace(x))))
+                    throw GetExceptionParamRequired("Cors.TrustedOrigins");
+            }
 
             if (MailService is not null)
             {
@@ -83,7 +142,7 @@ namespace Ans.Net10.Web
         /// Строковое имя или относительный путь к файлу представления (например, <c>"_Layout"</c>).
         /// Значение по умолчанию: <c>"/Areas/Ans/Layouts/_Layout.cshtml"</c>.
         /// </value>
-        public string DefaultLayout { get; set; } = "/Areas/Ans/Layouts/_Layout.cshtml";
+        public string DefaultLayout { get; set; } = "/Areas/Ans/Layouts/Default.cshtml";
 
 
         /// <summary>
@@ -113,7 +172,7 @@ namespace Ans.Net10.Web
         /// <value>
         /// Строковое имя файла шаблона или <see langword="null"/>, если системный шаблон разметки не используется.
         /// </value>
-        public string? SystemLayout { get; set; } = null;
+        public string? SystemLayout { get; set; } = "/Areas/Ans/Layouts/System.cshtml";
 
 
         /// <summary>
@@ -280,6 +339,34 @@ namespace Ans.Net10.Web
         /// Получает или задает флаг автоматического разрешения доступа в режиме разработки (<see cref="LibWebOptions.UseDeveloperMode"/>).
         /// </summary>
         public bool AllowInDeveloperMode { get; set; } = true;
+
+        /// <summary>
+        /// Получает или задает максимальное количество запросов генерации ключа доступа с одного IP-адреса
+        /// в пределах временного окна <see cref="KeyGenWindowMinutes"/> (по умолчанию <c>3</c>).
+        /// </summary>
+        public int KeyGenMaxPerWindow { get; set; } = 3;
+
+        /// <summary>
+        /// Получает или задает длительность временного окна ограничения частоты генерации ключей доступа в минутах (по умолчанию <c>10</c>).
+        /// </summary>
+        public int KeyGenWindowMinutes { get; set; } = 10;
+
+        /// <summary>
+        /// Получает или задает максимальное количество неудачных попыток входа с одного IP-адреса
+        /// до временной блокировки (по умолчанию <c>5</c>).
+        /// </summary>
+        public int LoginMaxFailedAttemptsPerIp { get; set; } = 5;
+
+        /// <summary>
+        /// Получает или задает максимальное количество неудачных попыток входа для одного имени пользователя
+        /// до временной блокировки (по умолчанию <c>10</c>).
+        /// </summary>
+        public int LoginMaxFailedAttemptsPerUser { get; set; } = 10;
+
+        /// <summary>
+        /// Получает или задает длительность временной блокировки при превышении лимита неудачных попыток входа в минутах (по умолчанию <c>10</c>).
+        /// </summary>
+        public int LoginBlockDurationMinutes { get; set; } = 10;
     }
 
 
@@ -368,6 +455,10 @@ namespace Ans.Net10.Web
         /// </summary>
         public string[] ExcludePaths { get; set; } = ["/Ans/System/Console"];
 
+        /// <summary>
+        /// Получает или задает срок хранения файлов журналов в днях (по умолчанию <c>30</c>; <c>0</c> — хранить бессрочно).
+        /// </summary>
+        public int RetainedDays { get; set; } = 30;
     }
 
 
@@ -473,9 +564,9 @@ namespace Ans.Net10.Web
     public class DynamicCompilationOptions
     {
         /// <summary>
-        /// Получает или задает флаг активации рантайм-компилятора представлений (по умолчанию <see langword="true"/>).
+        /// Получает или задает флаг активации рантайм-компилятора представлений (по умолчанию <see langword="false"/>).
         /// </summary>
-        public bool Enabled { get; set; } = true;
+        public bool Enabled { get; set; } = false;
 
         /// <summary>
         /// Получает или задает список дополнительных пространств имен (C# namespaces),
@@ -691,6 +782,16 @@ namespace Ans.Net10.Web
         /// Путь к каталогу для загрузки и хранения исполняемых файлов браузера.
         /// </summary>
         public string AppPath { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Необязательный прямой путь к предустановленному исполняемому файлу Chromium/Chrome (если указан, автоскачивание не выполняется).
+        /// </summary>
+        public string? ExecutablePath { get; set; } = null;
+
+        /// <summary>
+        /// Включает аргументы <c>--no-sandbox</c> и <c>--disable-setuid-sandbox</c> (требуется в Docker/Linux-контейнерах без user namespaces; по умолчанию <see langword="false"/>).
+        /// </summary>
+        public bool NoSandbox { get; set; } = false;
 
         /// <summary>
         /// Максимальное количество одновременно открытых вкладок браузера при генерации документов (по умолчанию 4).

@@ -1,4 +1,6 @@
-﻿(() => {
+﻿// rev 2026-11-29
+
+(() => {
     const btn = document.getElementById('ansInfoRestartBtn');
     if (!btn)
         return;

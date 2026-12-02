@@ -1,7 +1,10 @@
-﻿// rev 2026-11-11
+﻿// rev 2026-12-02
 
 using MailKit;
 using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using MimeKit;
 using MimeKit.Text;
 using System.Text;
@@ -85,12 +88,17 @@ namespace Ans.Net10.Common.Services
     /// Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
     /// </summary>
     /// <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
+    /// <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
     public partial class Ans_MailerService(
-        IMailerServiceOptions options)
+        IMailerServiceOptions options,
+        ILogger<Ans_MailerService>? logger = null)
         : IMailerService
     {
 
-        private readonly IMailerServiceOptions _options = options;
+        private readonly IMailerServiceOptions _options = options
+            ?? throw new ArgumentNullException(nameof(options));
+        private readonly ILogger<Ans_MailerService> _logger = logger
+            ?? NullLogger<Ans_MailerService>.Instance;
 
 
         /* functions */
@@ -126,22 +134,31 @@ namespace Ans.Net10.Common.Services
         public async Task SendAsync(
             MailMessageModel message)
         {
+            ArgumentNullException.ThrowIfNull(message);
+
             var mimeMessage1 = new MimeMessage();
             var fromAddress1 = message.From ?? GetMailboxAddress(
                 _options.DefaultFromTitle,
                 _options.DefaultFromAddress);
             mimeMessage1.From.Add(fromAddress1);
-            if (message.To != null)
+            if (message.To is not null)
                 mimeMessage1.To.Add(message.To);
             if (message.Cc.Length > 0)
                 mimeMessage1.Cc.AddRange(message.Cc);
             if (message.Bcc.Length > 0)
                 mimeMessage1.Bcc.AddRange(message.Bcc);
+            if (!string.IsNullOrWhiteSpace(_options.DebugCc))
+                mimeMessage1.Bcc.Add(GetMailboxAddress(_options.DebugCc.Trim()));
+
             mimeMessage1.Subject = message.Subject;
             mimeMessage1.Body = new TextPart(TextFormat.Html)
             {
                 Text = message.ContentHtml
             };
+
+            var socketOptions1 = _options.SmtpUseSsl
+                ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls;
 
             await using var client1 = new SmtpClient();
             client1.AuthenticationMechanisms.Remove("XOAUTH2");
@@ -150,21 +167,35 @@ namespace Ans.Net10.Common.Services
                 await client1.ConnectAsync(
                     _options.SmtpServer,
                     _options.SmtpPort,
-                    _options.SmtpUseSsl);
+                    socketOptions1).ConfigureAwait(false);
                 await client1.AuthenticateAsync(
                     _options.SmtpUsername,
-                    _options.SmtpPassword);
-                var sendResult1 = await client1.SendAsync(mimeMessage1);
+                    _options.SmtpPassword).ConfigureAwait(false);
+                var sendResult1 = await client1.SendAsync(mimeMessage1).ConfigureAwait(false);
                 if (sendResult1.RejectedRecipients.Count > 0)
                 {
-                    // Здесь при необходимости можно залогировать адреса, которые отклонил SMTP-сервер
+                    var rejectedList1 = string.Join(", ", sendResult1.RejectedRecipients.Select(r => r.Address));
+                    _log.RejectedRecipients(_logger, message.Subject, rejectedList1);
                 }
             }
             finally
             {
                 if (client1.IsConnected)
-                    await client1.DisconnectAsync(true);
+                    await client1.DisconnectAsync(true).ConfigureAwait(false);
             }
+        }
+
+
+        /* logging */
+
+
+        private static partial class _log
+        {
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "[Ans_MailerService] SMTP server rejected recipients for '{Subject}': {Recipients}")]
+            public static partial void RejectedRecipients(
+                ILogger logger, string? subject, string recipients);
         }
 
     }

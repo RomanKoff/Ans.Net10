@@ -1,5 +1,13 @@
 ﻿{
 
+    "Kestrel": {
+        "Endpoints": {
+            "Http": {
+                "Url": "http://127.0.0.1:5001"
+            }
+        }
+    },
+
     "Ans.Net10.Web": {
 
         "AppName": "MyPortal",
@@ -8,11 +16,11 @@
         "CustomHomeUrl": null,
 
         "DefaultCulture": "ru", // --- ОБЯЗАТЕЛЬНЫЙ ---
-        "DefaultLayout": "/Areas/Ans/Layouts/_Layout.cshtml",
+        "DefaultLayout": "/Areas/Ans/Layouts/Default.cshtml",
         "DefaultContainerClasses": "container",
         "DefaultRegionPhoneCode": "7812",
 
-        "SystemLayout": null,
+        "SystemLayout": "/Areas/Ans/Layouts/System.cshtml",
         "SystemToken": "secret-system-token-here",
 
         "UseDeveloperMode": false,
@@ -30,10 +38,15 @@
             "AllowedSubnet": "Admin", // --- "Admin", "Safe", "Allow" или null ---
             "RequiredPolicy": "ANS_AUTHPOL_ADMINS",
             "AccessList": {
-                "admin": "PBKDF2_соль.хэш_сгенерированный_в_KeyGen"
+                "admin": "соль.хэш_сгенерированный_в_KeyGen"
             },
             "CookieLifetimeHours": 8,
-            "AllowInDeveloperMode": true
+            "AllowInDeveloperMode": true,
+            "KeyGenMaxPerWindow": 3,
+            "KeyGenWindowMinutes": 10,
+            "LoginMaxFailedAttemptsPerIp": 5,
+            "LoginMaxFailedAttemptsPerUser": 10,
+            "LoginBlockDurationMinutes": 10
         },
 
         "Errors": {
@@ -59,9 +72,10 @@
             "CertificatePassword": null
         },
 
-        "Proxy": {
+        "Proxy": { // --- ОБЯЗАТЕЛЬНЫЙ при использовании AllowedSubnet в Production ---
             "UseForwardedHeaders": true,
-            "KnownProxies": "127.0.0.1"
+            "KnownProxies": "127.0.0.1",
+            "ForwardLimit": 1
         },
 
         "Meta": {
@@ -71,27 +85,28 @@
             "DefaultVkImage": "site:images/vk-default.jpg"
         },
 
-        "DynamicCompilation": {
-            "Enabled": true,
+        "DynamicCompilation": { // --- ОПЦИОНАЛЬНЫЙ ---
+            "Enabled": false,
             "AdditionalUsings": [ "Namespace1" ],
             "AutoResetThreshold": 100,
             "WarmupOnStartup": true,
             "IdleDefragmentMinutes": 5
         },
 
-        "Cors": {
-            "Profile": "ALLOW TRUSTED",
+        "Cors": { // --- ОПЦИОНАЛЬНЫЙ (по умолчанию глобальный CORS отключен) ---
+            "Profile": "ALLOW CREDENTIALS", // --- "ALLOW ALL", "ALLOW LOCAL", "ALLOW TRUSTED", "ALLOW CREDENTIALS", "ALLOW READ ONLY" или кастомный профиль ---
             "LocalOrigins": [
                 "http://localhost:3000",
                 "http://localhost:5173"
             ],
             "TrustedOrigins": [
+                "https://example.ru",
                 "https://example.ru"
             ]
         },
 
-        "Subnets": {
-            "Admin": "127.0.0.1/32",
+        "Subnets": { // --- ОПЦИОНАЛЬНЫЙ ---
+            "Admin": "10.10.0.0/24",
             "Safe": "192.168.0.0/16",
             "Unsafe": null,
             "Allow": null,

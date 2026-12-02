@@ -1,22 +1,30 @@
-﻿// rev 2026-11-15
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using Microsoft.AspNetCore.Http;
+using System.Collections.Frozen;
 
 namespace Ans.Net10.Web.Middlewares
 {
 
     /// <summary>
     /// Компонент конвейера обработки HTTP-запроса (Middleware), обеспечивающий ленивое каскадное извлечение 
-    /// региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию, 
-    /// и её последующую синхронизацию с текущим потоком выполнения.
+    /// региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию
+    /// с проверкой по белому списку разрешенных культур.
     /// </summary>
     /// <param name="next">Делегат, представляющий следующую функцию обработки в конвейере контента.</param>
     /// <param name="options">Строго типизированные параметры глобальной конфигурации веб-библиотеки.</param>
+    /// <param name="supportedCultures">Опциональный белый список разрешенных кодов культур (по умолчанию используется <see cref="LibWebOptions.DefaultCulture"/>).</param>
     public class AnsLocalizationMiddleware(
         RequestDelegate next,
-        LibWebOptions options)
+        LibWebOptions options,
+        IEnumerable<string>? supportedCultures = null)
     {
+
+        private readonly FrozenSet<string> _allowedCultures = (supportedCultures ?? [options.DefaultCulture])
+            .Where(static c => !string.IsNullOrWhiteSpace(c))
+            .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
 
         /* consts */
 
@@ -45,17 +53,23 @@ namespace Ans.Net10.Web.Middlewares
             HttpContext context)
         {
             string? targetCulture1 = context.Request.Query[CULTURE_QUERY_KEY].FirstOrDefault();
-            if (string.IsNullOrWhiteSpace(targetCulture1))
+            if (string.IsNullOrWhiteSpace(targetCulture1) || !_allowedCultures.Contains(targetCulture1))
                 targetCulture1 = context.Request.Cookies[CULTURE_COOKIE_KEY];
-            if (string.IsNullOrWhiteSpace(targetCulture1))
+            if (string.IsNullOrWhiteSpace(targetCulture1) || !_allowedCultures.Contains(targetCulture1))
                 targetCulture1 = options.DefaultCulture;
-            if (!string.IsNullOrWhiteSpace(targetCulture1))
+
+            if (!string.IsNullOrWhiteSpace(targetCulture1) && _allowedCultures.Contains(targetCulture1))
+            {
                 try
                 {
                     SuppCulture.SetCulture(targetCulture1);
                 }
-                catch { }
-            await next(context);
+                catch
+                {
+                }
+            }
+
+            await next(context).ConfigureAwait(false);
         }
 
     }

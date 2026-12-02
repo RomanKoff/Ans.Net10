@@ -14,7 +14,7 @@
             Определяет контракт службы создания резервных копий баз данных PostgreSQL.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Psql.Services.IBackupService.InitBackup(System.String,System.String,System.String,System.String,System.Int32)">
+        <member name="M:Ans.Net10.Psql.Services.IBackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
             <summary>
             Инициализирует и запускает асинхронный процесс резервного копирования базы данных PostgreSQL.
             </summary>
@@ -23,8 +23,9 @@
             <param name="userName">Имя пользователя (роли) для подключения к СУБД.</param>
             <param name="password">Пароль пользователя для аутентификации.</param>
             <param name="port">Сетевой порт PostgreSQL сервера.</param>
-            <returns>Поток-задача, представляющая асинхронную операцию резервного копирования.</returns>
-            <exception cref="T:System.Exception">Генерируется при ошибках выполнения pg_dump или операциях с файлами буфера.</exception>
+            <param name="outputDirectory">Каталог для сохранения итогового ZIP-архива (по умолчанию временный каталог системы).</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Полный путь к сформированному ZIP-архиву резервной копии.</returns>
         </member>
         <member name="T:Ans.Net10.Psql.Services.BackupService">
             <summary>
@@ -33,7 +34,7 @@
             и последующим архивированием в формат ZIP.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Psql.Services.BackupService.InitBackup(System.String,System.String,System.String,System.String,System.Int32)">
+        <member name="M:Ans.Net10.Psql.Services.BackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Psql.Exts_DbContext">
@@ -65,7 +66,7 @@
             </summary>
             <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
             <param name="table">Имя очищаемой таблицы базы данных.</param>
-            <returns>Количество измененных записей в контексте после сохранения изменений.</returns>
+            <returns>Количество удаленных записей в таблице.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.GetTableNameAndContext``1(Microsoft.EntityFrameworkCore.DbSet{``0})">
             <summary>
@@ -160,6 +161,13 @@
             Вспомогательный класс, предоставляющий методы для генерации сырых SQL-запросов, 
             форматирования и безопасного приведения типов к строковым литералам PostgreSQL.
             </summary>
+        </member>
+        <member name="M:Ans.Net10.Psql.SuppSql.QuoteIdentifier(System.String)">
+            <summary>
+            Безопасно экранирует имя идентификатора PostgreSQL (таблицы, столбца, роли) и заключает его в двойные кавычки.
+            </summary>
+            <param name="identifier">Имя идентификатора в базе данных.</param>
+            <returns>Экранированный идентификатор в двойных кавычках.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.SuppSql.GetPsqlSerialSequence(System.String,System.String)">
             <summary>

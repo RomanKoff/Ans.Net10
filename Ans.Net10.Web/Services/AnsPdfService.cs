@@ -1,5 +1,6 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-02
 
+using Ans.Net10.Common;
 using PuppeteerSharp;
 using PuppeteerSharp.Media;
 
@@ -65,7 +66,7 @@ namespace Ans.Net10.Web.Services
     /// Реализация сервиса генерации PDF <see cref="IPdfService"/> на базе <see cref="IBrowserFactory"/> и <see cref="IViewRenderService"/>.
     /// </summary>
     public class AnsPdfService
-        : IPdfService
+    : IPdfService
     {
 
         private readonly IBrowserFactory _browserFactory;
@@ -101,46 +102,69 @@ namespace Ans.Net10.Web.Services
             CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(htmlContent);
+            ArgumentOutOfRangeException.ThrowIfLessThan(renderTimeoutMs, 100);
 
-            using var pageSlot1 = await _browserFactory.AcquirePageSlotAsync(cancellationToken);
+            var timeout1 = TimeSpan.FromMilliseconds(renderTimeoutMs);
 
-            var browser1 = await _browserFactory.GetBrowserAsync(cancellationToken);
-            await using var page1 = await browser1.NewPageAsync();
+            using var pageSlot1 = await _browserFactory
+                .AcquirePageSlotAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            var browser1 = await _browserFactory
+                .GetBrowserAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            await using var page1 = await browser1
+                .NewPageAsync()
+                .WaitAsync(timeout1, cancellationToken)
+                .ConfigureAwait(false);
 
             try
             {
-                await page1.SetJavaScriptEnabledAsync(false);
+                await page1.SetJavaScriptEnabledAsync(false).ConfigureAwait(false);
+                await page1.SetRequestInterceptionAsync(true).ConfigureAwait(false);
 
-                if (!allowExternalRequests)
+                page1.Request += async (_, e) =>
                 {
-                    await page1.SetRequestInterceptionAsync(true);
-                    page1.Request += async (_, e) =>
+                    try
                     {
-                        if (e.Request.Url.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
-                            || e.Request.Url.StartsWith("about:", StringComparison.OrdinalIgnoreCase))
-                        {
-                            await e.Request.ContinueAsync();
-                        }
+                        if (await _isRequestAllowedAsync(
+                            e.Request.Url, allowExternalRequests, cancellationToken)
+                                .ConfigureAwait(false))
+                            await e.Request.ContinueAsync().ConfigureAwait(false);
                         else
-                        {
-                            await e.Request.AbortAsync();
-                        }
-                    };
-                }
+                            await e.Request.AbortAsync().ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // Подавляем исключения в async void обработчике при закрытии вкладки или отмене.
+                    }
+                };
 
                 await page1.SetContentAsync(htmlContent, new SetContentOptions
                 {
                     WaitUntil = [WaitUntilNavigation.Load],
                     Timeout = renderTimeoutMs
-                });
+                }).WaitAsync(timeout1, cancellationToken).ConfigureAwait(false);
 
                 var pdfOptions1 = options ?? PdfPresets.A4Portrait();
-                return await page1.PdfDataAsync(pdfOptions1);
+                return await page1
+                    .PdfDataAsync(pdfOptions1)
+                    .WaitAsync(timeout1, cancellationToken)
+                    .ConfigureAwait(false);
             }
             finally
             {
                 if (!page1.IsClosed)
-                    await page1.CloseAsync();
+                {
+                    try
+                    {
+                        await page1.CloseAsync().ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                    }
+                }
             }
         }
 
@@ -154,13 +178,34 @@ namespace Ans.Net10.Web.Services
             int renderTimeoutMs = 30_000,
             CancellationToken cancellationToken = default)
         {
-            var htmlContent1 = await _viewRenderService.RenderViewToStringAsync(viewName, model);
+            var htmlContent1 = await _viewRenderService
+                .RenderViewToStringAsync(viewName, model, cancellationToken)
+                .ConfigureAwait(false);
             return await GeneratePdfFromHtmlAsync(
                 htmlContent1,
                 options,
                 allowExternalRequests,
                 renderTimeoutMs,
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
+        }
+
+
+        /* privates */
+
+
+        private static ValueTask<bool> _isRequestAllowedAsync(
+            string url,
+            bool allowExternalRequests,
+            CancellationToken cancellationToken)
+        {
+            if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("about:", StringComparison.OrdinalIgnoreCase))
+                return ValueTask.FromResult(true);
+
+            if (!allowExternalRequests)
+                return ValueTask.FromResult(false);
+
+            return Exts_IPAddress.IsSafePublicHttpUrlAsync(url, cancellationToken);
         }
 
     }

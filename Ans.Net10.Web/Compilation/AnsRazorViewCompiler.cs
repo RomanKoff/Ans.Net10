@@ -1,4 +1,4 @@
-﻿// rev 2026-11-30
+﻿// rev 2026-12-02
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
@@ -31,17 +31,15 @@ namespace Ans.Net10.Web.Compilation
         IDisposable
     {
 
-        private static readonly CSharpCompilationOptions _compilationOptions = new(
-            OutputKind.DynamicallyLinkedLibrary,
-            optimizationLevel: OptimizationLevel.Debug,
-            nullableContextOptions: NullableContextOptions.Enable);
-
         private static readonly EmitOptions _emitOptions = new(
             debugInformationFormat: DebugInformationFormat.Embedded);
+
 
         private static readonly CSharpParseOptions _parseOptions = CSharpParseOptions.Default
             .WithLanguageVersion(LanguageVersion.CSharp14);
 
+
+        private readonly CSharpCompilationOptions _compilationOptions;
         private readonly IWebHostEnvironment _env;
         private readonly LibWebOptions _options;
         private readonly AnsMetadataReferenceProvider _referenceProvider;
@@ -53,13 +51,16 @@ namespace Ans.Net10.Web.Compilation
         private readonly ConcurrentDictionary<string, SemaphoreSlim> _compileLocks = new(StringComparer.OrdinalIgnoreCase);
         private readonly Lock _engineLock = new();
         private readonly FrozenDictionary<string, CompiledViewDescriptor> _precompiledViews;
+        private readonly IDisposable? _codeWatcherRegistration;
 
         private RazorProjectEngine? _projectEngine;
         private AssemblyLoadContext? _viewsLoadContext;
         private CancellationTokenSource _resetTokenSource = new();
         private _CompiledCodeState? _codeState;
         private int _deltaCompiledCount;
+        private int _backgroundResetScheduled;
         private long _lastCompileTicks;
+        private long _lastCodeCheckTicks;
         private bool _disposed;
 
 
@@ -91,9 +92,19 @@ namespace Ans.Net10.Web.Compilation
             _services = services;
             _logger = logger;
 
+            _compilationOptions = new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                optimizationLevel: _options.UseDeveloperMode
+                    ? OptimizationLevel.Debug
+                    : OptimizationLevel.Release,
+                nullableContextOptions: NullableContextOptions.Enable);
+
             _viewsLoadContext = new AssemblyLoadContext($"AnsViews_{Guid.NewGuid():N}", isCollectible: true);
             _precompiledViews = _buildPrecompiledIndex(_partManager);
             _loadPrecompiledViews();
+            _codeWatcherRegistration = ChangeToken.OnChange(
+                () => _env.ContentRootFileProvider.Watch("/Views/_Code/**/*.cs"),
+                () => Volatile.Write(ref _lastCodeCheckTicks, 0));
         }
 
 
@@ -133,7 +144,7 @@ namespace Ans.Net10.Web.Compilation
                     {
                         var threshold1 = _options.DynamicCompilation?.AutoResetThreshold ?? 100;
                         if (threshold1 > 0 && Interlocked.Increment(ref _deltaCompiledCount) >= threshold1)
-                            ResetCache();
+                            _scheduleBackgroundReset();
                     }
                 }
 
@@ -158,9 +169,13 @@ namespace Ans.Net10.Web.Compilation
 
             lock (_engineLock)
             {
+                if (_disposed)
+                    return;
+
                 _cache.Clear();
                 _codeState = null;
-                _deltaCompiledCount = 0;
+                Volatile.Write(ref _lastCodeCheckTicks, 0);
+                Interlocked.Exchange(ref _deltaCompiledCount, 0);
                 _loadPrecompiledViews();
 
                 oldCts1 = _resetTokenSource;
@@ -182,9 +197,7 @@ namespace Ans.Net10.Web.Compilation
                 oldContext1.Unload();
             }
 
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
-            GC.WaitForPendingFinalizers();
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false);
 
             _log.CacheReset(_logger);
         }
@@ -196,16 +209,29 @@ namespace Ans.Net10.Web.Compilation
             if (_disposed)
                 return;
 
-            _disposed = true;
+            CancellationTokenSource oldCts1;
+            AssemblyLoadContext? oldContext1;
+
+            lock (_engineLock)
+            {
+                if (_disposed)
+                    return;
+
+                _disposed = true;
+                oldCts1 = _resetTokenSource;
+                oldContext1 = _viewsLoadContext;
+                _viewsLoadContext = null;
+            }
+
+            _codeWatcherRegistration?.Dispose();
             _cache.Clear();
 
             foreach (var semaphore1 in _compileLocks.Values)
                 semaphore1.Dispose();
             _compileLocks.Clear();
 
-            _resetTokenSource.Dispose();
-            _viewsLoadContext?.Unload();
-            _viewsLoadContext = null;
+            oldCts1.Dispose();
+            oldContext1?.Unload();
         }
 
 
@@ -441,6 +467,166 @@ namespace Ans.Net10.Web.Compilation
         /* privates */
 
 
+        private void _scheduleBackgroundReset()
+        {
+            if (Interlocked.CompareExchange(ref _backgroundResetScheduled, 1, 0) != 0)
+                return;
+
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    if (!_disposed)
+                        ResetCache();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _backgroundResetScheduled, 0);
+                }
+            });
+        }
+
+
+        private void _ensureCodeUpToDate()
+        {
+            var now1 = Environment.TickCount64;
+            var lastCheck1 = Volatile.Read(ref _lastCodeCheckTicks);
+            if (lastCheck1 != 0 && now1 - lastCheck1 < 500)
+                return;
+
+            Volatile.Write(ref _lastCodeCheckTicks, now1);
+
+            _CompiledCodeState? current1;
+            lock (_engineLock)
+            {
+                current1 = _codeState;
+            }
+
+            if (current1 is not null && !_isCodeStateValid(current1))
+                ResetCache();
+        }
+
+
+        private void _loadPrecompiledViews()
+        {
+            foreach (var (normalizedPath1, template1) in _precompiledViews)
+            {
+                var physicalPath1 = Path.Combine(
+                    _env.ContentRootPath,
+                    normalizedPath1.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
+                if (File.Exists(physicalPath1))
+                    continue;
+
+                var descriptor1 = _clonePrecompiledDescriptor(template1, normalizedPath1);
+                _attachExpirationTokens(descriptor1, normalizedPath1);
+                _cache[normalizedPath1] = new _CachedViewEntry(
+                    descriptor1,
+                    [new _TrackedFileStamp(physicalPath1, DateTime.MinValue)],
+                    isPrecompiled: true);
+            }
+        }
+
+
+        private bool _tryCreatePrecompiledEntry(
+            string normalizedPath,
+            string? physicalPath,
+            out _CachedViewEntry entry)
+        {
+            if (_precompiledViews.TryGetValue(normalizedPath, out var rclTemplate1))
+            {
+                var descriptor1 = _clonePrecompiledDescriptor(rclTemplate1, normalizedPath);
+                _attachExpirationTokens(descriptor1, normalizedPath);
+                entry = new _CachedViewEntry(descriptor1, _makeMissingStamp(physicalPath), isPrecompiled: true);
+                return true;
+            }
+            entry = null!;
+            return false;
+        }
+
+
+        private CancellationToken _getCurrentResetToken()
+        {
+            lock (_engineLock)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                return _resetTokenSource.Token;
+            }
+        }
+
+
+        private void _attachExpirationTokens(
+            CompiledViewDescriptor descriptor,
+            string normalizedPath)
+        {
+            var tokens1 = new List<IChangeToken>
+            {
+                new CancellationChangeToken(_getCurrentResetToken()),
+                _env.ContentRootFileProvider.Watch(normalizedPath),
+                _env.ContentRootFileProvider.Watch("/Views/_Code/**/*.cs")
+            };
+
+            var dir1 = Path.GetDirectoryName(normalizedPath)?.Replace('\\', '/');
+            while (!string.IsNullOrEmpty(dir1))
+            {
+                var prefix1 = dir1 == "/" ? string.Empty : dir1;
+                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewImports.cshtml"));
+                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewStart.cshtml"));
+
+                if (dir1 == "/")
+                    break;
+                var lastSlash1 = dir1.LastIndexOf('/');
+                dir1 = lastSlash1 <= 0 ? "/" : dir1[..lastSlash1];
+            }
+
+            descriptor.ExpirationTokens = tokens1;
+        }
+
+
+        private void _clearMvcReflectionCaches()
+        {
+            try
+            {
+                var pageFactoryProvider1 = _services.GetService(typeof(Microsoft.AspNetCore.Mvc.Razor.IRazorPageFactoryProvider));
+                if (pageFactoryProvider1 is not null)
+                {
+                    var cacheField1 = pageFactoryProvider1.GetType().GetField(
+                        "_cache",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    if (cacheField1?.GetValue(pageFactoryProvider1) is System.Collections.IDictionary dict1)
+                        dict1.Clear();
+                }
+
+                var metadataProvider1 = _services.GetService(typeof(Microsoft.AspNetCore.Mvc.ModelBinding.IModelMetadataProvider));
+                if (metadataProvider1 is not null)
+                {
+                    var cacheField2 = metadataProvider1.GetType().GetField(
+                        "_cache",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    if (cacheField2?.GetValue(metadataProvider1) is System.Collections.IDictionary dict2)
+                        dict2.Clear();
+                }
+            }
+            catch (Exception ex1)
+            {
+                _log.ReflectionCacheClearFailed(_logger, ex1.Message);
+            }
+        }
+
+
+        private static CompiledViewDescriptor _clonePrecompiledDescriptor(
+            CompiledViewDescriptor template,
+            string normalizedPath)
+        {
+            return template.Item is not null
+                ? new CompiledViewDescriptor(template.Item)
+                : new CompiledViewDescriptor { RelativePath = normalizedPath };
+        }
+
+
         private async Task<_CachedViewEntry> _compileInternalAsync(
             string normalizedPath)
         {
@@ -532,19 +718,6 @@ namespace Ans.Net10.Web.Compilation
         }
 
 
-        private void _ensureCodeUpToDate()
-        {
-            _CompiledCodeState? current1;
-            lock (_engineLock)
-            {
-                current1 = _codeState;
-            }
-
-            if (current1 is not null && !_isCodeStateValid(current1))
-                ResetCache();
-        }
-
-
         private _CompiledCodeState _getOrCompileViewCode()
         {
             lock (_engineLock)
@@ -625,42 +798,6 @@ namespace Ans.Net10.Web.Compilation
             return feature1.ViewDescriptors
                 .ToDictionary(x => _normalizePath(x.RelativePath), x => x, StringComparer.OrdinalIgnoreCase)
                 .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-        }
-
-
-        private void _loadPrecompiledViews()
-        {
-            foreach (var (normalizedPath1, descriptor1) in _precompiledViews)
-            {
-                var physicalPath1 = Path.Combine(
-                    _env.ContentRootPath,
-                    normalizedPath1.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-
-                if (File.Exists(physicalPath1))
-                    continue;
-
-                _attachExpirationTokens(descriptor1, normalizedPath1);
-                _cache[normalizedPath1] = new _CachedViewEntry(
-                    descriptor1,
-                    [new _TrackedFileStamp(physicalPath1, DateTime.MinValue)],
-                    isPrecompiled: true);
-            }
-        }
-
-
-        private bool _tryCreatePrecompiledEntry(
-            string normalizedPath,
-            string? physicalPath,
-            out _CachedViewEntry entry)
-        {
-            if (_precompiledViews.TryGetValue(normalizedPath, out var rclDescriptor1))
-            {
-                _attachExpirationTokens(rclDescriptor1, normalizedPath);
-                entry = new _CachedViewEntry(rclDescriptor1, _makeMissingStamp(physicalPath), isPrecompiled: true);
-                return true;
-            }
-            entry = null!;
-            return false;
         }
 
 
@@ -758,31 +895,6 @@ namespace Ans.Net10.Web.Compilation
             return physicalPath is not null
                 ? [new _TrackedFileStamp(physicalPath, DateTime.MinValue)]
                 : [];
-        }
-
-
-        private void _attachExpirationTokens(
-            CompiledViewDescriptor descriptor,
-            string normalizedPath)
-        {
-            var tokens1 = descriptor.ExpirationTokens ??= new List<IChangeToken>();
-            tokens1.Clear();
-            tokens1.Add(new CancellationChangeToken(_resetTokenSource.Token));
-            tokens1.Add(_env.ContentRootFileProvider.Watch(normalizedPath));
-            tokens1.Add(_env.ContentRootFileProvider.Watch("/Views/_Code/**/*.cs"));
-
-            var dir1 = Path.GetDirectoryName(normalizedPath)?.Replace('\\', '/');
-            while (!string.IsNullOrEmpty(dir1))
-            {
-                var prefix1 = dir1 == "/" ? string.Empty : dir1;
-                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewImports.cshtml"));
-                tokens1.Add(_env.ContentRootFileProvider.Watch($"{prefix1}/_ViewStart.cshtml"));
-
-                if (dir1 == "/")
-                    break;
-                var lastSlash1 = dir1.LastIndexOf('/');
-                dir1 = lastSlash1 <= 0 ? "/" : dir1[..lastSlash1];
-            }
         }
 
 
@@ -969,30 +1081,6 @@ namespace Ans.Net10.Web.Compilation
         }
 
 
-        private void _clearMvcReflectionCaches()
-        {
-            var pageFactoryProvider1 = _services.GetService(typeof(Microsoft.AspNetCore.Mvc.Razor.IRazorPageFactoryProvider));
-            if (pageFactoryProvider1 is not null)
-            {
-                var cacheField1 = pageFactoryProvider1.GetType().GetField(
-                    "_cache",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                if (cacheField1?.GetValue(pageFactoryProvider1) is System.Collections.IDictionary dict1)
-                    dict1.Clear();
-            }
-
-            var metadataProvider1 = _services.GetService(typeof(Microsoft.AspNetCore.Mvc.ModelBinding.IModelMetadataProvider));
-            if (metadataProvider1 is not null)
-            {
-                var cacheField2 = metadataProvider1.GetType().GetField(
-                    "_cache",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                if (cacheField2?.GetValue(metadataProvider1) is System.Collections.IDictionary dict2)
-                    dict2.Clear();
-            }
-        }
-
-
         private static void _scanViewsDirectory(
             string contentRootPath,
             string folderName,
@@ -1086,6 +1174,12 @@ namespace Ans.Net10.Web.Compilation
 
         private static partial class _log
         {
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "Failed to clear internal MVC reflection caches during view compiler reset: {Reason}")]
+            public static partial void ReflectionCacheClearFailed(
+                ILogger logger, string reason);
+
             [LoggerMessage(
                 Level = LogLevel.Debug,
                 Message = "Razor view '{ViewPath}' compiled at runtime.")]

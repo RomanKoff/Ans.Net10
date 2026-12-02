@@ -24,5 +24,6 @@
         <PackageVersion Include="Serilog.Sinks.Map" Version="2.0.0" />
         <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="[10.0.15,11)" />
         <PackageVersion Include="System.ServiceModel.Syndication" Version="[10.0.15,11)" />
+        <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
     </ItemGroup>
 </Project>

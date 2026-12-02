@@ -95,5 +95,41 @@ namespace Ans.Net10.Common.Resources {
                 return ResourceManager.GetString("IPSubnet_OnlyIPv4orIPv6", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Свойство &apos;{0}&apos; не найдено в типе &apos;{1}&apos; или метод &apos;{2}&apos; не поддерживается..
+        /// </summary>
+        public static string Linq_PropertyOrMethodNotSupported {
+            get {
+                return ResourceManager.GetString("Linq_PropertyOrMethodNotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сетевая ошибка REST-клиента: {0}.
+        /// </summary>
+        public static string WebApi_NetworkError {
+            get {
+                return ResourceManager.GetString("WebApi_NetworkError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Операция удаленного вызова была отменена пользователем..
+        /// </summary>
+        public static string WebApi_RequestCanceled {
+            get {
+                return ResourceManager.GetString("WebApi_RequestCanceled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Превышено время ожидания ответа от API шлюза: {0}.
+        /// </summary>
+        public static string WebApi_RequestTimeout {
+            get {
+                return ResourceManager.GetString("WebApi_RequestTimeout", resourceCulture);
+            }
+        }
     }
 }

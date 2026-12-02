@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-02
 
 using PuppeteerSharp;
 
@@ -17,14 +17,14 @@ namespace Ans.Net10.Web.Services
         /// <param name="cancellationToken">Токен отмены для прерывания ожидания инициализации браузера.</param>
         /// <returns>Задача, результатом которой является готовый к работе экземпляр <see cref="IBrowser"/>.</returns>
         /// <exception cref="ObjectDisposedException">Выбрасывается, если фабрика уже была освобождена.</exception>
-        Task<IBrowser> GetBrowserAsync(CancellationToken cancellationToken = default);
+        ValueTask<IBrowser> GetBrowserAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Асинхронно резервирует слот для открытия новой вкладки в браузере, ограничивая число одновременных операций рендеринга.
         /// </summary>
         /// <param name="cancellationToken">Токен отмены ожидания свободного слота.</param>
         /// <returns>Объект <see cref="IDisposable"/>, освобождающий занятый слот при вызове <see cref="IDisposable.Dispose"/>.</returns>
-        Task<IDisposable> AcquirePageSlotAsync(CancellationToken cancellationToken = default);
+        ValueTask<IDisposable> AcquirePageSlotAsync(CancellationToken cancellationToken = default);
     }
 
 
@@ -39,6 +39,8 @@ namespace Ans.Net10.Web.Services
     {
 
         private readonly string _appPath;
+        private readonly string? _configuredExecutablePath;
+        private readonly bool _noSandbox;
         private readonly SemaphoreSlim _initSemaphore = new(1, 1);
         private readonly SemaphoreSlim _pageSlotSemaphore;
         private IBrowser? _browser;
@@ -60,6 +62,8 @@ namespace Ans.Net10.Web.Services
 
             var maxPages1 = Math.Max(1, options.MaxConcurrentPages);
             _appPath = options.AppPath;
+            _configuredExecutablePath = options.ExecutablePath;
+            _noSandbox = options.NoSandbox;
             _pageSlotSemaphore = new SemaphoreSlim(maxPages1, maxPages1);
         }
 
@@ -68,11 +72,11 @@ namespace Ans.Net10.Web.Services
 
 
         /// <inheritdoc />
-        public async Task<IDisposable> AcquirePageSlotAsync(
+        public async ValueTask<IDisposable> AcquirePageSlotAsync(
             CancellationToken cancellationToken = default)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
-            await _pageSlotSemaphore.WaitAsync(cancellationToken);
+            await _pageSlotSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
             if (Volatile.Read(ref _disposed) != 0)
             {
                 _pageSlotSemaphore.Release();
@@ -83,7 +87,7 @@ namespace Ans.Net10.Web.Services
 
 
         /// <inheritdoc />
-        public async Task<IBrowser> GetBrowserAsync(
+        public async ValueTask<IBrowser> GetBrowserAsync(
             CancellationToken cancellationToken = default)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -92,7 +96,7 @@ namespace Ans.Net10.Web.Services
             if (IsBrowserReady(currentBrowser1))
                 return currentBrowser1!;
 
-            await _initSemaphore.WaitAsync(cancellationToken);
+            await _initSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -102,7 +106,15 @@ namespace Ans.Net10.Web.Services
                 _browser?.Dispose();
                 _browser = null;
 
-                if (string.IsNullOrEmpty(_executablePath) || !File.Exists(_executablePath))
+                if (!string.IsNullOrWhiteSpace(_configuredExecutablePath))
+                {
+                    if (!File.Exists(_configuredExecutablePath))
+                        throw new FileNotFoundException(
+                            $"Configured Chromium executable not found: '{_configuredExecutablePath}'.",
+                            _configuredExecutablePath);
+                    _executablePath = _configuredExecutablePath;
+                }
+                else if (string.IsNullOrEmpty(_executablePath) || !File.Exists(_executablePath))
                 {
                     var browserFetcher1 = new BrowserFetcher(
                         new BrowserFetcherOptions
@@ -110,8 +122,26 @@ namespace Ans.Net10.Web.Services
                             Path = _appPath
                         });
 
-                    var installedBrowser1 = await browserFetcher1.DownloadAsync();
+                    var installedBrowser1 = await browserFetcher1
+                        .DownloadAsync()
+                        .WaitAsync(cancellationToken)
+                        .ConfigureAwait(false);
                     _executablePath = installedBrowser1.GetExecutablePath();
+                }
+
+                List<string> args1 = [
+                    "--disable-dev-shm-usage",
+                    "--disable-gpu",
+                    "--disable-extensions",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--disable-background-networking",
+                    "--mute-audio"
+                ];
+                if (_noSandbox)
+                {
+                    args1.Add("--no-sandbox");
+                    args1.Add("--disable-setuid-sandbox");
                 }
 
                 IBrowser browser1;
@@ -121,21 +151,13 @@ namespace Ans.Net10.Web.Services
                     {
                         Headless = true,
                         ExecutablePath = _executablePath,
-                        Args = [
-                            "--no-sandbox",
-                            "--disable-setuid-sandbox",
-                            "--disable-dev-shm-usage",
-                            "--disable-gpu",
-                            "--disable-extensions",
-                            "--no-first-run",
-                            "--no-default-browser-check",
-                            "--disable-background-networking",
-                            "--mute-audio"]
-                    });
+                        Args = [.. args1]
+                    }).WaitAsync(cancellationToken).ConfigureAwait(false);
                 }
                 catch
                 {
-                    _executablePath = null;
+                    if (string.IsNullOrWhiteSpace(_configuredExecutablePath))
+                        _executablePath = null;
                     throw;
                 }
 
@@ -170,15 +192,15 @@ namespace Ans.Net10.Web.Services
             if (Interlocked.Exchange(ref _disposed, 1) != 0)
                 return;
 
-            await _initSemaphore.WaitAsync();
+            await _initSemaphore.WaitAsync().ConfigureAwait(false);
             try
             {
-                if (_browser != null)
+                if (_browser is not null)
                 {
                     try
                     {
                         if (!_browser.IsClosed)
-                            await _browser.CloseAsync();
+                            await _browser.CloseAsync().ConfigureAwait(false);
                     }
                     catch
                     {

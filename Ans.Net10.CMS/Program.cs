@@ -1,20 +1,16 @@
-using Ans.Net10.Web;
+﻿using Ans.Net10.Web;
 using Ans.Net10.Web.Api;
 
 
 
-/*--- builder ---*/
-
-var builder = WebApplication.CreateBuilder(args);
-builder.Add_AnsNet10Web();
+var builder1 = WebApplication.CreateBuilder(args);
+builder1.Add_AnsNet10Web();
 
 
 
-/*--- app ---*/
+var app1 = builder1.Build();
+app1.AnsApi_Console("/_system/console");
+app1.AnsApi_Compile("/_system/compilation");
 
-var app = builder.Build();
-app.AnsApi_Console("/_system/console");
-app.AnsApi_Compile("/_system/compilation");
-
-await app.Use_AnsNet10WebAsync();
-await app.RunAsync();
+await app1.Use_AnsNet10WebAsync();
+await app1.RunAsync();

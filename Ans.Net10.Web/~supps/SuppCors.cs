@@ -1,4 +1,6 @@
-﻿// rev 2026-11-29
+﻿// rev 2026-12-02
+
+using Microsoft.AspNetCore.Cors.Infrastructure;
 
 namespace Ans.Net10.Web
 {
@@ -12,6 +14,7 @@ namespace Ans.Net10.Web
 
         /* consts */
 
+
         public const string CORS_ALLOW_ALL = "ALLOW ALL";
         public const string CORS_ALLOW_TRUSTED = "ALLOW TRUSTED";
         public const string CORS_ALLOW_LOCAL = "ALLOW LOCAL";
@@ -21,6 +24,12 @@ namespace Ans.Net10.Web
 
         /* methods */
 
+
+        /// <summary>
+        /// Регистрирует стандартные профили политик CORS в параметрах инфраструктуры ASP.NET Core.
+        /// </summary>
+        /// <param name="corsOptions">Параметры конфигурации CORS платформы.</param>
+        /// <param name="options">Параметры конфигурации библиотеки <see cref="LibWebOptions"/>.</param>
         public static void RegisterPolicies(
             Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions corsOptions,
             LibWebOptions options)
@@ -28,41 +37,76 @@ namespace Ans.Net10.Web
             ArgumentNullException.ThrowIfNull(corsOptions);
             ArgumentNullException.ThrowIfNull(options);
 
-            var localOrigins1 = options.Cors?.LocalOrigins ?? [];
-            var trustedOrigins1 = options.Cors?.TrustedOrigins ?? [];
+            foreach (var pair1 in BuildPolicies(options))
+                corsOptions.AddPolicy(pair1.Key, pair1.Value);
+        }
 
-            // 1. ALLOW ALL: Полная свобода (только при явном выборе профиля)
-            corsOptions.AddPolicy(CORS_ALLOW_ALL, policy =>
-            {
-                policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
-            });
 
-            // 2. ALLOW LOCAL: Разрешаем только локальные фронтенд-серверы отладки
-            corsOptions.AddPolicy(CORS_ALLOW_LOCAL, policy =>
-            {
-                policy.WithOrigins(localOrigins1).AllowAnyHeader().AllowAnyMethod();
-            });
+        /// <summary>
+        /// Формирует словарь готовых политик <see cref="CorsPolicy"/> для всех стандартных профилей CORS.
+        /// </summary>
+        /// <param name="options">Параметры конфигурации библиотеки <see cref="LibWebOptions"/>.</param>
+        /// <returns>Словарь политик CORS, индексированный по именам профилей.</returns>
+        public static Dictionary<string, CorsPolicy> BuildPolicies(
+            LibWebOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(options);
 
-            // 3. ALLOW TRUSTED: Строгий продакшн-режим для закрытых корпоративных контуров
-            corsOptions.AddPolicy(CORS_ALLOW_TRUSTED, policy =>
-            {
-                policy.WithOrigins(trustedOrigins1).AllowAnyHeader().AllowAnyMethod();
-            });
-
-            // 4. ALLOW CREDENTIALS: Междоменная авторизация по кукам/заголовкам для доверенных источников
+            var localOrigins1 = _normalizeOrigins(options.Cors?.LocalOrigins);
+            var trustedOrigins1 = _normalizeOrigins(options.Cors?.TrustedOrigins);
             var credOrigins1 = options.UseDeveloperMode
                 ? [.. trustedOrigins1, .. localOrigins1]
                 : trustedOrigins1;
-            corsOptions.AddPolicy(CORS_ALLOW_CREDENTIALS, policy =>
-            {
-                policy.WithOrigins(credOrigins1).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
-            });
 
-            // 5. ALLOW READ ONLY: Режим безопасного чтения (только GET/HEAD/OPTIONS запросы контента)
-            corsOptions.AddPolicy(CORS_ALLOW_READ_ONLY, policy =>
+            return new Dictionary<string, CorsPolicy>(StringComparer.OrdinalIgnoreCase)
             {
-                policy.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET", "HEAD", "OPTIONS");
-            });
+                [CORS_ALLOW_ALL] = new CorsPolicyBuilder()
+                    .AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .Build(),
+
+                [CORS_ALLOW_LOCAL] = new CorsPolicyBuilder()
+                    .WithOrigins(localOrigins1)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .Build(),
+
+                [CORS_ALLOW_TRUSTED] = new CorsPolicyBuilder()
+                    .WithOrigins(trustedOrigins1)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .Build(),
+
+                [CORS_ALLOW_CREDENTIALS] = new CorsPolicyBuilder()
+                    .WithOrigins(credOrigins1)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials()
+                    .Build(),
+
+                [CORS_ALLOW_READ_ONLY] = new CorsPolicyBuilder()
+                    .AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .WithMethods("GET", "HEAD", "OPTIONS")
+                    .Build()
+            };
+        }
+
+
+        /* privates */
+
+
+        private static string[] _normalizeOrigins(
+            string[]? origins)
+        {
+            if (origins is null || origins.Length == 0)
+                return [];
+
+            return [.. origins
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim().TrimEnd('/'))
+                .Distinct(StringComparer.OrdinalIgnoreCase)];
         }
 
     }

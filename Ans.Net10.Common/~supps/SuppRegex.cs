@@ -1,4 +1,4 @@
-﻿// rev 2026-09-26
+﻿// rev 2026-12-02
 
 using System.Text.RegularExpressions;
 
@@ -51,16 +51,16 @@ namespace Ans.Net10.Common
 		public const string REGEX_IPATH_STRICT
 			= @"^(([a-z_][0-9a-z_-]+)/){0,}([a-z_][0-9a-z_-]+)$";
 
-		/// <summary>
-		/// Базовый шаблон регулярного выражения для проверки адресов электронной почты.
-		/// </summary>
-		public const string REGEX_EMAIL
-			= @"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$";
+        /// <summary>
+        /// Базовый шаблон регулярного выражения для проверки адресов электронной почты.
+        /// </summary>
+        public const string REGEX_EMAIL
+            = @"^[\w-\.]+@([\w-]+\.)+[\w-]{2,63}$";
 
-		/// <summary>
-		/// Строгий шаблон регулярного выражения стандарта проверки адресов электронной почты.
-		/// </summary>
-		public const string REGEX_EMAIL_STRICT
+        /// <summary>
+        /// Строгий шаблон регулярного выражения стандарта проверки адресов электронной почты.
+        /// </summary>
+        public const string REGEX_EMAIL_STRICT
 			= @"^(?("")(""[^""]+""@)|(([0-9a-z]((\.(?!\.))|[-!#\$%&'\*\+/=\?\^`\{\}\|~\w])*)(?<=[0-9a-z])@))(?(\[)(\[(\d{1,3}\.){3}\d{1,3}\])|(([0-9a-z][-\w]*[0-9a-z]*\.)+[a-z0-9]{2,17}))$";
 
 		/// <summary>
@@ -161,25 +161,25 @@ namespace Ans.Net10.Common
 		[GeneratedRegex(REGEX_IPATH_STRICT)]
 		public static partial Regex G_REGEX_IPATH_STRICT();
 
-		/// <summary>
-		/// Возвращает скомпилированное регулярное выражение для регистронезависимой проверки адресов электронной почты.
-		/// </summary>
-		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_EMAIL"/>.</returns>
-		[GeneratedRegex(REGEX_EMAIL, RegexOptions.IgnoreCase)]
-		public static partial Regex G_REGEX_EMAIL();
+        /// <summary>
+        /// Возвращает скомпилированное регулярное выражение для регистронезависимой проверки адресов электронной почты.
+        /// </summary>
+        /// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_EMAIL"/>.</returns>
+        [GeneratedRegex(REGEX_EMAIL, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
+        public static partial Regex G_REGEX_EMAIL();
 
-		/// <summary>
-		/// Возвращает скомпилированное регулярное выражение для строгого регистронезависимого соответствия адресов электронной почты.
-		/// </summary>
-		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_EMAIL_STRICT"/>.</returns>
-		[GeneratedRegex(REGEX_EMAIL_STRICT, RegexOptions.IgnoreCase)]
-		public static partial Regex G_REGEX_EMAIL_STRICT();
+        /// <summary>
+        /// Возвращает скомпилированное регулярное выражение для строгого регистронезависимого соответствия адресов электронной почты.
+        /// </summary>
+        /// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_EMAIL_STRICT"/>.</returns>
+        [GeneratedRegex(REGEX_EMAIL_STRICT, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
+        public static partial Regex G_REGEX_EMAIL_STRICT();
 
-		/// <summary>
-		/// Возвращает скомпилированное регулярное выражение для проверки имен узлов.
-		/// </summary>
-		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_NODENAME"/>.</returns>
-		[GeneratedRegex(REGEX_NODENAME)]
+        /// <summary>
+        /// Возвращает скомпилированное регулярное выражение для проверки имен узлов.
+        /// </summary>
+        /// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_NODENAME"/>.</returns>
+        [GeneratedRegex(REGEX_NODENAME)]
 		public static partial Regex G_REGEX_NODENAME();
 
 		/// <summary>
@@ -193,7 +193,7 @@ namespace Ans.Net10.Common
 		/// Возвращает скомпилированное регулярное выражение для поиска и извлечения URL-адресов.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_URL"/>.</returns>
-		[GeneratedRegex(REGEX_URL)]
+		[GeneratedRegex(REGEX_URL, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_URL();
 
 		/// <summary>
@@ -207,21 +207,21 @@ namespace Ans.Net10.Common
 		/// Возвращает скомпилированное регулярное выражение для валидации базового символьного состава паролей.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_PASSWORD"/>.</returns>
-		[GeneratedRegex(REGEX_PASSWORD)]
+		[GeneratedRegex(REGEX_PASSWORD, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_PASSWORD();
 
 		/// <summary>
 		/// Возвращает скомпилированное регулярное выражение для проверки ФИО на русском и английском языках.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_FIO_RU"/>.</returns>
-		[GeneratedRegex(REGEX_FIO_RU)]
+		[GeneratedRegex(REGEX_FIO_RU, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_FIO_RU();
 
 		/// <summary>
 		/// Возвращает скомпилированное регулярное выражение для извлечения имен HTML/XML тегов.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_TAGS"/>.</returns>
-		[GeneratedRegex(REGEX_TAGS)]
+		[GeneratedRegex(REGEX_TAGS, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_TAGS();
 
 		/// <summary>
@@ -235,7 +235,7 @@ namespace Ans.Net10.Common
 		/// Возвращает скомпилированное регулярное выражение для поиска ссылок в начале строки.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> на основе шаблона <see cref="REGEX_LINKS"/>.</returns>
-		[GeneratedRegex(REGEX_LINKS)]
+		[GeneratedRegex(REGEX_LINKS, RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_LINKS();
 
 		/// <summary>
@@ -249,7 +249,7 @@ namespace Ans.Net10.Common
 		/// Возвращает скомпилированное регулярное выражение для поиска последовательностей из двух и более пробельных символов.
 		/// </summary>
 		/// <returns>Экземпляр <see cref="Regex"/> для сопоставления со множественными пробелами.</returns>
-		[GeneratedRegex(@"[\s]{2,}")]
+		[GeneratedRegex(@"[\s]{2,}", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
 		public static partial Regex G_REGEX_MULTISPACE();
 
 		/// <summary>

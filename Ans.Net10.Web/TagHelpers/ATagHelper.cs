@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-02
 
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.TagHelpers;
@@ -184,7 +184,8 @@ namespace Ans.Net10.Web.TagHelpers
             TagHelperOutput output,
             string url)
         {
-            output.Attributes.SetAttribute("href", new HtmlString(url));
+            var safeUrl1 = _isSafeHrefUrl(url) ? url : "#";
+            output.Attributes.SetAttribute("href", new HtmlString(safeUrl1));
         }
 
 
@@ -193,6 +194,51 @@ namespace Ans.Net10.Web.TagHelpers
             string message)
         {
             output.Content.SetHtmlContent($"<em>{{{message}}}</em>");
+        }
+
+        private static bool _isSafeHrefUrl(
+            string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return false;
+
+            var trimmed1 = url.Trim();
+            // Относительные ссылки и якоря безопасны, если не начинаются с protocol-relative '//' с опасным префиксом
+            if (trimmed1[0] is '/' or '#' or '?' or '.')
+                return !trimmed1.StartsWith("//", StringComparison.Ordinal);
+
+            // Удаляем управляющие символы и пробелы перед двоеточием, чтобы поймать обфускацию вида 'java\nscript:'
+            int colonIdx1 = trimmed1.IndexOf(':');
+            if (colonIdx1 < 0)
+                return true; // Относительный путь без схемы (например, "docs/list")
+
+            int slashIdx1 = trimmed1.IndexOf('/');
+            int queryIdx1 = trimmed1.IndexOf('?');
+            int hashIdx1 = trimmed1.IndexOf('#');
+            int firstDelim1 = colonIdx1;
+            if (slashIdx1 >= 0 && slashIdx1 < firstDelim1)
+                firstDelim1 = slashIdx1;
+            if (queryIdx1 >= 0 && queryIdx1 < firstDelim1)
+                firstDelim1 = queryIdx1;
+            if (hashIdx1 >= 0 && hashIdx1 < firstDelim1)
+                firstDelim1 = hashIdx1;
+
+            if (firstDelim1 != colonIdx1)
+                return true; // Двоеточие находится в пути или query-параметре, а не в схеме
+
+            var schemeSpan1 = trimmed1.AsSpan(0, colonIdx1);
+            Span<char> cleanScheme1 = stackalloc char[Math.Min(schemeSpan1.Length, 32)];
+            int len1 = 0;
+            foreach (char ch1 in schemeSpan1)
+                if (!char.IsControl(ch1) && !char.IsWhiteSpace(ch1))
+                {
+                    if (len1 >= cleanScheme1.Length)
+                        return false;
+                    cleanScheme1[len1++] = char.ToLowerInvariant(ch1);
+                }
+
+            var scheme1 = cleanScheme1[..len1];
+            return scheme1 is "http" or "https" or "mailto" or "tel";
         }
 
     }

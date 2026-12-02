@@ -1,4 +1,4 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-12-02
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -55,7 +55,7 @@ namespace Ans.Net10.Web.Middlewares
             var method1 = context.Request.Method;
             if (!HttpMethods.IsGet(method1) && !HttpMethods.IsHead(method1))
             {
-                await _next(context);
+                await _next(context).ConfigureAwait(false);
                 return;
             }
 
@@ -64,7 +64,7 @@ namespace Ans.Net10.Web.Middlewares
                 || _isExcludedPath(originalPath1)
                 || _hasFileExtensionInLastSegment(originalPath1))
             {
-                await _next(context);
+                await _next(context).ConfigureAwait(false);
                 return;
             }
 
@@ -125,19 +125,27 @@ namespace Ans.Net10.Web.Middlewares
                 finalPath1 = "/";
 
             var query1 = context.Request.QueryString;
-            var currentFullUrl1 = $"{context.Request.PathBase.Value}{originalPath1}{query1.Value}";
-            var targetUrl1 = $"{pathBase1}{finalPath1}{query1.Value}";
+            var currentDisplayUrl1 = $"{context.Request.PathBase.Value}{originalPath1}{query1.Value}";
+            var targetDisplayUrl1 = $"{pathBase1}{finalPath1}{query1.Value}";
 
-            if (targetUrl1.Equals(currentFullUrl1, StringComparison.OrdinalIgnoreCase)
-                || !_isSafeLocalRedirect(targetUrl1))
+            if (targetDisplayUrl1.Equals(currentDisplayUrl1, StringComparison.OrdinalIgnoreCase)
+                || !_isSafeLocalRedirect(targetDisplayUrl1))
             {
-                await _next(context);
+                await _next(context).ConfigureAwait(false);
                 return;
             }
 
-            _log.RedirectToCanonicalUrl(_logger, currentFullUrl1, targetUrl1);
+            var encodedPathBase1 = pathBase1.Length > 0
+                ? new PathString(pathBase1).ToUriComponent()
+                : string.Empty;
+            var encodedFinalPath1 = finalPath1.Length > 0
+                ? new PathString(finalPath1).ToUriComponent()
+                : string.Empty;
+            var locationHeader1 = $"{encodedPathBase1}{encodedFinalPath1}{query1.ToUriComponent()}";
+
+            _log.RedirectToCanonicalUrl(_logger, currentDisplayUrl1, targetDisplayUrl1);
             context.Response.StatusCode = StatusCodes.Status301MovedPermanently;
-            context.Response.Headers.Location = targetUrl1;
+            context.Response.Headers.Location = locationHeader1;
         }
 
 

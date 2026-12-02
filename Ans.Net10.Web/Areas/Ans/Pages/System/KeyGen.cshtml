@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-29
+    rev 2026-12-02
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -11,39 +11,43 @@
 *@
 @page
 @model Ans.Net10.Web.AnsPageModel
-@using Ans.Net10.Common
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @using System.Text.Json
 
 @{
     Current.Page.CustomBrowserTitle = Ans.Net10.Web.Resources.SystemHelpers.KeyGen_Title;
     ViewData["Title"] = Current.Page.CustomBrowserTitle;
 
-    var qUser1 = Current.QueryString.GetString("u")?.Trim();
-    var qKey1 = Current.QueryString.GetString("k")?.Trim();
-
-    var username1 = !string.IsNullOrEmpty(qUser1) ? qUser1 : "admin";
-    var plainKey1 = !string.IsNullOrEmpty(qKey1) ? qKey1 : SuppCrypto.GenerateApiToken(24);
-
-    var hash1 = SuppCrypto.HashPassword(plainKey1);
-    var jsonSnippet1 = $"{JsonSerializer.Serialize(username1)}: {JsonSerializer.Serialize(hash1)}";
+    var xsrfToken1 = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
+    var apiBase1 = Current.GetAnsApiBaseUrl(
+        Current.Options.SystemHelpers.SystemAccessApiUrl,
+        "/api/ans/access");
+    var i18nJson1 = JsonSerializer.Serialize(new
+    {
+        errRateLimit = Ans.Net10.Web.Resources.SystemHelpers.Access_ErrorTooManyAttempts,
+        errGeneric = Ans.Net10.Web.Resources.SystemHelpers.Access_ErrorGeneric
+    });
 }
 
-<site-container class="my-4">
+<site-container class="my-4"
+                id="ansKeyGenRoot"
+                data-api-base="@apiBase1"
+                data-xsrf="@xsrfToken1"
+                data-i18n="@i18nJson1">
     <div class="card shadow-sm mx-auto" style="max-width: 44rem;">
         <div class="card-header fw-semibold">
             @Ans.Net10.Web.Resources.SystemHelpers.KeyGen_Title
         </div>
         <div class="card-body d-flex flex-column gap-4">
-            <form method="get" class="row g-3 align-items-end">
+            <form id="ansKeyGenForm" class="row g-3 align-items-end">
                 <div class="col-md-4">
                     <label class="form-label small mb-1" for="ansKeyGenUser">
                         @Ans.Net10.Web.Resources.SystemHelpers.Access_UsernameLabel
                     </label>
                     <input type="text"
                            id="ansKeyGenUser"
-                           name="u"
                            class="form-control font-monospace"
-                           value="@username1"
+                           value="admin"
                            required />
                 </div>
                 <div class="col-md-5">
@@ -52,19 +56,19 @@
                     </label>
                     <input type="text"
                            id="ansKeyGenCustomKey"
-                           name="k"
                            class="form-control font-monospace"
-                           value="@qKey1"
                            placeholder="@Ans.Net10.Web.Resources.SystemHelpers.KeyGen_CustomKeyPlaceholder" />
                 </div>
                 <div class="col-md-3">
-                    <button type="submit" class="btn btn-primary w-100">
+                    <button type="submit" id="ansKeyGenSubmitBtn" class="btn btn-primary w-100">
                         @Ans.Net10.Web.Resources.SystemHelpers.KeyGen_GenerateBtn
                     </button>
                 </div>
             </form>
 
-            <div class="border-top pt-3 d-flex flex-column gap-3">
+            <div id="ansKeyGenError" class="alert alert-danger py-2 px-3 mb-0 d-none" role="alert"></div>
+
+            <div id="ansKeyGenResultBox" class="border-top pt-3 d-flex flex-column gap-3 d-none">
                 <div>
                     <div class="small text-body-secondary mb-1">
                         @Ans.Net10.Web.Resources.SystemHelpers.KeyGen_PlainKeyResultLabel
@@ -73,7 +77,6 @@
                         <input type="text"
                                id="ansKeyGenPlainOut"
                                class="form-control font-monospace bg-body-tertiary"
-                               value="@plainKey1"
                                readonly />
                         <button type="button"
                                 class="btn btn-outline-secondary js-ans-copy"
@@ -91,7 +94,6 @@
                         <input type="text"
                                id="ansKeyGenJsonOut"
                                class="form-control font-monospace bg-body-tertiary"
-                               value="@jsonSnippet1"
                                readonly />
                         <button type="button"
                                 class="btn btn-outline-secondary js-ans-copy"

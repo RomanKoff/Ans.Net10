@@ -15,6 +15,36 @@
             чтения его EXIF-метаданных и подготовки к операциям модификации.
             </summary>
         </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.ALLOWED_WEB_FORMATS">
+            <summary>
+            Белый список безопасных графических форматов ImageMagick, разрешенных для декодирования.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.MAX_PROFILE_SIZE">
+            <summary>
+            Максимально допустимый размер EXIF/ICC-профиля в байтах (4 МБ).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.MAX_IMAGE_WIDTH">
+            <summary>
+            Максимально допустимая ширина изображения в пикселях (16 384 px).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.MAX_IMAGE_HEIGHT">
+            <summary>
+            Максимально допустимая высота изображения в пикселях (16 384 px).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.MAX_MEMORY_BYTES">
+            <summary>
+            Максимальный объем оперативной памяти для буферов ImageMagick в байтах (512 МБ).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Images.ImageHelper.MAX_DISK_BYTES">
+            <summary>
+            Максимальный объем дискового кэша для временных пиксельных буферов ImageMagick в байтах (1 ГБ).
+            </summary>
+        </member>
         <member name="M:Ans.Net10.Images.ImageHelper.#ctor(Ans.Net10.Images.MediaFileInfo)">
             <summary>
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Images.ImageHelper"/> на основе 
@@ -61,6 +91,11 @@
             <summary>
             Получает или задает режим фиксированного смещения рамки кадрирования, 
             применяемый по умолчанию при автоматическом кропе.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Images.ImageHelper.EnsureResourceLimits">
+            <summary>
+            Устанавливает безопасные глобальные лимиты потребления памяти, диска и геометрических размеров для движка ImageMagick.
             </summary>
         </member>
         <member name="M:Ans.Net10.Images.ImageHelper.Dispose(System.Boolean)">

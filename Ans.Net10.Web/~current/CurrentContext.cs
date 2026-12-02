@@ -1,4 +1,4 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -78,7 +78,8 @@ namespace Ans.Net10.Web
             Env = env;
             Configuration = configuration;
             HttpContext = httpContextAccessor.HttpContext
-                ?? throw new Exception("HttpContext is busy!");
+                ?? throw new InvalidOperationException(
+                    "HttpContext is not available outside an active HTTP request.");
             HttpClientFactory = httpClientFactory;
             HybridCache = hybridCache;
             ViewRender = viewRender;

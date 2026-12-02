@@ -750,6 +750,26 @@
               Looks up a localized string similar to Поддерживаются только семейства IPv4 или IPv6..
             </summary>
         </member>
+        <member name="P:Ans.Net10.Common.Resources.Exceptions.Linq_PropertyOrMethodNotSupported">
+            <summary>
+              Looks up a localized string similar to Свойство &apos;{0}&apos; не найдено в типе &apos;{1}&apos; или метод &apos;{2}&apos; не поддерживается..
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.Resources.Exceptions.WebApi_NetworkError">
+            <summary>
+              Looks up a localized string similar to Сетевая ошибка REST-клиента: {0}.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.Resources.Exceptions.WebApi_RequestCanceled">
+            <summary>
+              Looks up a localized string similar to Операция удаленного вызова была отменена пользователем..
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.Resources.Exceptions.WebApi_RequestTimeout">
+            <summary>
+              Looks up a localized string similar to Превышено время ожидания ответа от API шлюза: {0}.
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Common.Resources.Faces">
             <summary>
               A strongly-typed resource class, for looking up localized strings, etc.
@@ -1350,12 +1370,14 @@
             Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
             </summary>
             <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
+            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
         </member>
-        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.#ctor(Ans.Net10.Common.Services.IMailerServiceOptions)">
+        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.#ctor(Ans.Net10.Common.Services.IMailerServiceOptions,Microsoft.Extensions.Logging.ILogger{Ans.Net10.Common.Services.Ans_MailerService})">
             <summary>
             Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
             </summary>
             <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
+            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
         </member>
         <member name="M:Ans.Net10.Common.Services.Ans_MailerService.GetMailboxAddress(System.String,System.String)">
             <summary>
@@ -3031,7 +3053,7 @@
             <param name="query">Исходный запрос <see cref="T:System.Linq.IQueryable`1"/> до трансформации.</param>
             <returns>Измененный запрос <see cref="T:System.Linq.IQueryable`1"/> с последовательно примененной сортировкой и операторами <c>Skip/Take</c>.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.PaginatedDataModel.GetQueryOrdered``1(System.Linq.IQueryable{``0})">
+        <member name="M:Ans.Net10.Common.PaginatedDataModel.GetQueryOrdered``1(System.Linq.IQueryable{``0},System.Collections.Generic.IEnumerable{System.String})">
             <summary>
             Применяет к исходному LINQ-запросу параметры многокритериальной сортировки, если они были заданы.
             </summary>
@@ -5622,9 +5644,23 @@
             <returns>
             <see langword="true"/>, если проверяемый IP-адрес принадлежит указанной подсети; в противном случае — <see langword="false"/>.
             </returns>
-            <exception cref="T:System.ArgumentException">
-            Вызывается при несовпадении семейств сетевых адресов (<see cref="T:System.Net.Sockets.AddressFamily"/>) у проверяемого адреса и целевой подсети.
-            </exception>
+        </member>
+        <member name="M:Ans.Net10.Common.Exts_IPAddress.IsPublicIpAddress(System.Net.IPAddress)">
+            <summary>
+            Определяет, является ли указанный IP-адрес публичным (глобально маршрутизируемым),
+            исключая loopback, локальные, частные (RFC 1918 / RFC 4193), link-local (включая облачные метаданные) и CGNAT-диапазоны.
+            </summary>
+            <param name="address">Проверяемый IP-адрес <see cref="T:System.Net.IPAddress"/>.</param>
+            <returns><see langword="true"/>, если адрес относится к публичному диапазону; иначе — <see langword="false"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.Exts_IPAddress.IsSafePublicHttpUrlAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно проверяет, является ли указанный URL-адрес безопасным внешним HTTP/HTTPS-адресом
+            для защиты от атак SSRF (разрешает только публичные IP-адреса и домены, не ведущие во внутреннюю сеть).
+            </summary>
+            <param name="url">Проверяемая строка URL.</param>
+            <param name="cancellationToken">Токен отмены операции DNS-разрешения.</param>
+            <returns><see langword="true"/>, если URL использует схему <c>http</c>/<c>https</c> и указывает исключительно на публичные IP-адреса; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="T:Ans.Net10.Common.Exts_String">
             <summary>
@@ -6744,15 +6780,16 @@
             Методы расширения для динамического построения LINQ-запросов, включая строковую сортировку коллекций и комбинирование деревьев выражений (Expression Trees).
             </summary>
         </member>
-        <member name="M:Ans.Net10.Common.Exts__linq.ApplyOrder``1(System.Linq.IQueryable{``0},Ans.Net10.Common.OrderBuilder)">
+        <member name="M:Ans.Net10.Common.Exts__linq.ApplyOrder``1(System.Linq.IQueryable{``0},Ans.Net10.Common.OrderBuilder,System.Collections.Generic.IEnumerable{System.String})">
             <summary>
-            Применяет цепочку сортировок к запросу на основе переданного объекта конфигурации порядка сортировки.
+            Применяет цепочку сортировок к запросу на основе переданного объекта конфигурации порядка сортировки,
+            безопасно отфильтровывая несуществующие или неразрешенные колонки без генерации исключений.
             </summary>
             <typeparam name="T">Тип сущности в обрабатываемом запросе.</typeparam>
             <param name="query">Исходный запрос <see cref="T:System.Linq.IQueryable`1"/>.</param>
-            <param name="order">Объект построителя порядка сортировки <see cref="T:Ans.Net10.Common.OrderBuilder"/>, содержащий параметры колонок и направления.</param>
-            <returns>Экземпляр запроса <see cref="T:System.Linq.IOrderedQueryable`1"/> с примененной последовательностью сортировок.</returns>
-            <exception cref="T:System.ArgumentNullException">Выбрасывается, если параметр <paramref name="query"/> или <paramref name="order"/> равен <see langword="null"/>.</exception>
+            <param name="order">Объект построителя порядка сортировки <see cref="T:Ans.Net10.Common.OrderBuilder"/>.</param>
+            <param name="allowedColumns">Опциональный белый список разрешенных путей свойств для сортировки (без учета регистра).</param>
+            <returns>Запрос <see cref="T:System.Linq.IQueryable`1"/> с примененными валидными сортировками.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__linq.ApplyOrderBy``1(System.Linq.IQueryable{``0},System.String)">
             <summary>
@@ -6793,6 +6830,12 @@
             <param name="property">Имя свойства для последующей сортировки по убыванию (например, <c>"Rating"</c>).</param>
             <returns>Запрос <see cref="T:System.Linq.IOrderedQueryable`1"/> с добавленной вторичной сортировкой по убыванию.</returns>
             <exception cref="T:System.InvalidOperationException">Выбрасывается, если указанное свойство или вложенный путь не найдены в типе сущности.</exception>
+        </member>
+        <member name="M:Ans.Net10.Common.Exts__linq.TryApplyOrder``1(System.Linq.IQueryable{``0},Ans.Net10.Common.OrderBuilder,System.Collections.Generic.IEnumerable{System.String},System.Linq.IQueryable{``0}@)">
+            <summary>
+            Проверяет и применяет цепочку сортировок к запросу, возвращая <see langword="false"/>,
+            если хотя бы одна колонка не входит в белый список или отсутствует в типе <typeparamref name="T"/>.
+            </summary>
         </member>
         <member name="M:Ans.Net10.Common.Exts__linq.Or``1(System.Linq.Expressions.Expression{System.Func{``0,System.Boolean}},System.Linq.Expressions.Expression{System.Func{``0,System.Boolean}})">
             <summary>
@@ -8116,7 +8159,7 @@
         </member>
         <member name="F:Ans.Net10.Common.SuppIO.FORBIDDEN_FILE_NAMES">
             <summary>
-            Список имен файлов, зарезервированных операционной системой Windows и запрещенных для использования.
+            Набор имен файлов, зарезервированных операционной системой Windows и запрещенных для использования (без учета регистра).
             </summary>
         </member>
         <member name="F:Ans.Net10.Common.SuppIO.CONTENTINFO_BIN">
@@ -8316,7 +8359,7 @@
         </member>
         <member name="M:Ans.Net10.Common.SuppIO.FixForbiddenFileName(System.String)">
             <summary>
-            Экранирует зарезервированные операционной системой Windows имена файлов (например, <c>CON</c>, <c>PRN</c>, <c>AUX</c>), оборачивая их в символы подчеркивания.
+            Экранирует зарезервированные операционной системой Windows имена файлов (например, <c>CON</c>, <c>PRN</c>, <c>AUX</c>) независимо от регистра, оборачивая их в символы подчеркивания.
             </summary>
             <param name="name">Проверяемое имя файла или его расширение.</param>
             <returns>Защищенное строковое имя файла.</returns>
@@ -9316,7 +9359,7 @@
         <member name="M:Ans.Net10.Common.SuppRegex.G_REGEX_EMAIL">
             <remarks>
             Pattern:<br/>
-            <code>^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$</code><br/>
+            <code>^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,63}$</code><br/>
             Options:<br/>
             <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
@@ -9328,7 +9371,7 @@
                 ○ 1st capture group.<br/>
                     ○ Match a character in the set [\-\w] atomically at least once.<br/>
                     ○ Match '.'.<br/>
-            ○ Match a character in the set [\-\w] atomically at least 2 and at most 4 times.<br/>
+            ○ Match a character in the set [\-\w] atomically at least 2 and at most 63 times.<br/>
             ○ Match if at the end of the string or if before an ending newline.<br/>
             </code>
             </remarks>
@@ -9414,13 +9457,17 @@
             <remarks>
             Pattern:<br/>
             <code>(https?://)[-_./:\\?=&amp;%#a-zA-Z0-9]+</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ 1st capture group.<br/>
-                ○ Match the string "http".<br/>
-                ○ Match 's' atomically, optionally.<br/>
+                ○ Match a character in the set [Hh].<br/>
+                ○ Match a character in the set [Tt] exactly 2 times.<br/>
+                ○ Match a character in the set [Pp].<br/>
+                ○ Match a character in the set [Ss] atomically, optionally.<br/>
                 ○ Match the string "://".<br/>
-            ○ Match a character in the set [#%&amp;\--:=?A-Z_a-z] atomically at least once.<br/>
+            ○ Match a character in the set [#%&amp;\--:=?A-Z_a-z\u212A] atomically at least once.<br/>
             </code>
             </remarks>
         </member>
@@ -9467,11 +9514,13 @@
             <remarks>
             Pattern:<br/>
             <code>^([0-9a-zA-Z `\\'":;,\\.&lt;&gt;+=\\~_\\?\\!\\@#\\$%\\^\\&amp;\\*\\(\\)\\[\\]\\{\\}/\\\\\\|-]+)$</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ Match if at the beginning of the string.<br/>
             ○ 1st capture group.<br/>
-                ○ Match a character in the set [ -~] atomically at least once.<br/>
+                ○ Match a character in the set [ -~\u212A] atomically at least once.<br/>
             ○ Match if at the end of the string or if before an ending newline.<br/>
             </code>
             </remarks>
@@ -9480,14 +9529,16 @@
             <remarks>
             Pattern:<br/>
             <code>^[A-Za-zА-ЯЁа-яё-]{1,23}( [A-Za-zА-ЯЁа-яё-]{1,23})+$</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ Match if at the beginning of the string.<br/>
-            ○ Match a character in the set [\-A-Za-z\u0401\u0410-\u044F\u0451] atomically at least 1 and at most 23 times.<br/>
+            ○ Match a character in the set [\-A-Za-z\u0401\u0410-\u044F\u0451\u212A] atomically at least 1 and at most 23 times.<br/>
             ○ Loop greedily at least once.<br/>
                 ○ 1st capture group.<br/>
                     ○ Match ' '.<br/>
-                    ○ Match a character in the set [\-A-Za-z\u0401\u0410-\u044F\u0451] atomically at least 1 and at most 23 times.<br/>
+                    ○ Match a character in the set [\-A-Za-z\u0401\u0410-\u044F\u0451\u212A] atomically at least 1 and at most 23 times.<br/>
             ○ Match if at the end of the string or if before an ending newline.<br/>
             </code>
             </remarks>
@@ -9496,6 +9547,8 @@
             <remarks>
             Pattern:<br/>
             <code>(?&lt;=&lt;/?)([^ &gt;/]+)</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ Zero-width positive lookbehind.<br/>
@@ -9521,14 +9574,18 @@
             <remarks>
             Pattern:<br/>
             <code>^(https?://)[-_./:\\\\?=&amp;%#a-zA-Z0-9]+</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ Match if at the beginning of the string.<br/>
             ○ 1st capture group.<br/>
-                ○ Match the string "http".<br/>
-                ○ Match 's' atomically, optionally.<br/>
+                ○ Match a character in the set [Hh].<br/>
+                ○ Match a character in the set [Tt] exactly 2 times.<br/>
+                ○ Match a character in the set [Pp].<br/>
+                ○ Match a character in the set [Ss] atomically, optionally.<br/>
                 ○ Match the string "://".<br/>
-            ○ Match a character in the set [#%&amp;\--:=?A-Z\\_a-z] atomically at least once.<br/>
+            ○ Match a character in the set [#%&amp;\--:=?A-Z\\_a-z\u212A] atomically at least once.<br/>
             </code>
             </remarks>
         </member>
@@ -9546,6 +9603,8 @@
             <remarks>
             Pattern:<br/>
             <code>[\\s]{2,}</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
             <code>
             ○ Match a whitespace character atomically at least twice.<br/>
@@ -10766,20 +10825,20 @@
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_60FF0300000080FEFFFF07">
             <summary>Supports searching for characters in or not in "-.0123456789_abcdefghijklmnopqrstuvwxyz".</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_68E0FFA7FEFFFF87FEFFFF07">
-            <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz".</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_68E0FFA7FEFFFF97FEFFFF07">
-            <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ\\_abcdefghijklmnopqrstuvwxyz".</summary>
-        </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_70FF030000008000000000">
             <summary>Supports searching for characters in or not in ",-.0123456789_".</summary>
         </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_FF0300000080FEFFFF07">
             <summary>Supports searching for characters in or not in "0123456789_abcdefghijklmnopqrstuvwxyz".</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_indexOfString_http_Ordinal">
-            <summary>Supports searching for the string "http".</summary>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_1A6C1472686346ED35BB3ED1512137C84DA71C1675F6B506F9FF99AE0E0A0BAE">
+            <summary>Supports searching for characters in or not in " !\"#$%&amp;'()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~K".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_5449F0D8527285E30A9DD0CE8CB5F8B44FFB721875380EE3F3E18D4CFDBE65FA">
+            <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzK".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_696E8EA8548D8D133B5E4422526903C96962AB378DA3181E4D0E6D76401F07A3">
+            <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ\\_abcdefghijklmnopqrstuvwxyzK".</summary>
         </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_89DCBF0F683E25FE49329098A3892508D3CD960B61AB45DFF5C2F59F4156BC16">
             <summary>Supports searching for characters in or not in "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя".</summary>

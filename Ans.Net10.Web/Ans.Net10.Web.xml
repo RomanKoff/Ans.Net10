@@ -13,6 +13,38 @@
         <member name="M:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate)">
             <inheritdoc />
         </member>
+        <member name="T:Ans.Net10.Web.Api.Exts_AnsApi">
+            <summary>
+            Методы расширения для подключения диагностических и административных API-обработчиков библиотеки в конечном приложении.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Console(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
+            <summary>
+            Регистрирует конечные точки получения новых записей журнала (<c>/updates</c>) и очистки буфера (<c>/clear</c>),
+            защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
+            </summary>
+            <param name="endpoints">Построитель маршрутов приложения.</param>
+            <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <c>"/api/ans/console"</c>).</param>
+            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+        </member>
+        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Compile(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
+            <summary>
+            Регистрирует конечные точки диагностики и пакетной компиляции Razor-представлений (<c>/batch</c>, <c>/reset</c>),
+            защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
+            </summary>
+            <param name="endpoints">Построитель маршрутов приложения.</param>
+            <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <c>"/api/ans/compile"</c>).</param>
+            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+        </member>
+        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_SystemAccess(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
+            <summary>
+            Регистрирует конечные точки входа (<c>/login</c>) и выхода (<c>/logout</c>) 
+            по персональному ключу системного доступа.
+            </summary>
+            <param name="endpoints">Построитель маршрутов приложения.</param>
+            <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <c>"/api/ans/access"</c>).</param>
+            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+        </member>
         <member name="T:Ans.Net10.Web.Api.AnsBatchViewsCompileResult">
             <summary>
             Представляет сводный результат пакетной проверки и прогрева компиляции всех Razor-представлений сайта.
@@ -68,37 +100,25 @@
         <member name="P:Ans.Net10.Web.Api.AnsSystemAccessLoginRequest.Key">
             <summary>Персональный ключ доступа.</summary>
         </member>
-        <member name="T:Ans.Net10.Web.Api.Exts_AnsApi">
+        <member name="T:Ans.Net10.Web.Api.AnsSystemKeyGenRequest">
             <summary>
-            Методы расширения для подключения диагностических и административных API-обработчиков библиотеки в конечном приложении.
+            Представляет данные запроса на генерацию персонального ключа доступа и его PBKDF2-хэша.
             </summary>
+            <param name="Username">Имя пользователя для формирования JSON-фрагмента.</param>
+            <param name="CustomKey">Опциональный пользовательский ключ доступа (если не задан, генерируется автоматически).</param>
         </member>
-        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Console(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
+        <member name="M:Ans.Net10.Web.Api.AnsSystemKeyGenRequest.#ctor(System.String,System.String)">
             <summary>
-            Регистрирует конечные точки получения новых записей журнала (<c>/updates</c>) и очистки буфера (<c>/clear</c>),
-            защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
+            Представляет данные запроса на генерацию персонального ключа доступа и его PBKDF2-хэша.
             </summary>
-            <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <c>"/api/ans/console"</c>).</param>
-            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+            <param name="Username">Имя пользователя для формирования JSON-фрагмента.</param>
+            <param name="CustomKey">Опциональный пользовательский ключ доступа (если не задан, генерируется автоматически).</param>
         </member>
-        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Compile(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
-            <summary>
-            Регистрирует конечные точки диагностики и пакетной компиляции Razor-представлений (<c>/batch</c>, <c>/reset</c>),
-            защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
-            </summary>
-            <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <c>"/api/ans/compile"</c>).</param>
-            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+        <member name="P:Ans.Net10.Web.Api.AnsSystemKeyGenRequest.Username">
+            <summary>Имя пользователя для формирования JSON-фрагмента.</summary>
         </member>
-        <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_SystemAccess(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
-            <summary>
-            Регистрирует конечные точки входа (<c>/login</c>) и выхода (<c>/logout</c>) 
-            по персональному ключу системного доступа.
-            </summary>
-            <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <c>"/api/ans/access"</c>).</param>
-            <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
+        <member name="P:Ans.Net10.Web.Api.AnsSystemKeyGenRequest.CustomKey">
+            <summary>Опциональный пользовательский ключ доступа (если не задан, генерируется автоматически).</summary>
         </member>
         <member name="M:Ans.Net10.Web.Areas.Ans.Ans_SitemapContributor.ConfigureSitemap(Ans.Net10.Web.SitemapBuilder)">
             <inheritdoc />
@@ -2671,6 +2691,34 @@
             Получает или задает флаг автоматического разрешения доступа в режиме разработки (<see cref="P:Ans.Net10.Web.LibWebOptions.UseDeveloperMode"/>).
             </summary>
         </member>
+        <member name="P:Ans.Net10.Web.SystemHelpersOptions.KeyGenMaxPerWindow">
+            <summary>
+            Получает или задает максимальное количество запросов генерации ключа доступа с одного IP-адреса
+            в пределах временного окна <see cref="P:Ans.Net10.Web.SystemHelpersOptions.KeyGenWindowMinutes"/> (по умолчанию <c>3</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.SystemHelpersOptions.KeyGenWindowMinutes">
+            <summary>
+            Получает или задает длительность временного окна ограничения частоты генерации ключей доступа в минутах (по умолчанию <c>10</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.SystemHelpersOptions.LoginMaxFailedAttemptsPerIp">
+            <summary>
+            Получает или задает максимальное количество неудачных попыток входа с одного IP-адреса
+            до временной блокировки (по умолчанию <c>5</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.SystemHelpersOptions.LoginMaxFailedAttemptsPerUser">
+            <summary>
+            Получает или задает максимальное количество неудачных попыток входа для одного имени пользователя
+            до временной блокировки (по умолчанию <c>10</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.SystemHelpersOptions.LoginBlockDurationMinutes">
+            <summary>
+            Получает или задает длительность временной блокировки при превышении лимита неудачных попыток входа в минутах (по умолчанию <c>10</c>).
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Web.ErrorsOptions">
             <summary>
             Параметры конфигурации страниц отображения ошибок и статусных кодов HTTP.
@@ -2750,6 +2798,11 @@
             Получает или задает список префиксов путей HTTP-запросов, 
             информационные логи которых исключаются из кольцевого буфера памяти 
             (например, эндпоинт живого обновления веб-консоли).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.SerilogOptions.RetainedDays">
+            <summary>
+            Получает или задает срок хранения файлов журналов в днях (по умолчанию <c>30</c>; <c>0</c> — хранить бессрочно).
             </summary>
         </member>
         <member name="T:Ans.Net10.Web.DataProtectionOptions">
@@ -2837,7 +2890,7 @@
         </member>
         <member name="P:Ans.Net10.Web.DynamicCompilationOptions.Enabled">
             <summary>
-            Получает или задает флаг активации рантайм-компилятора представлений (по умолчанию <see langword="true"/>).
+            Получает или задает флаг активации рантайм-компилятора представлений (по умолчанию <see langword="false"/>).
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.DynamicCompilationOptions.AdditionalUsings">
@@ -3006,6 +3059,16 @@
             Путь к каталогу для загрузки и хранения исполняемых файлов браузера.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Web.PuppeteerSharpServiceOptions.ExecutablePath">
+            <summary>
+            Необязательный прямой путь к предустановленному исполняемому файлу Chromium/Chrome (если указан, автоскачивание не выполняется).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.PuppeteerSharpServiceOptions.NoSandbox">
+            <summary>
+            Включает аргументы <c>--no-sandbox</c> и <c>--disable-setuid-sandbox</c> (требуется в Docker/Linux-контейнерах без user namespaces; по умолчанию <see langword="false"/>).
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Web.PuppeteerSharpServiceOptions.MaxConcurrentPages">
             <summary>
             Максимальное количество одновременно открытых вкладок браузера при генерации документов (по умолчанию 4).
@@ -3027,12 +3090,16 @@
             Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
             </exception>
         </member>
-        <member name="M:Ans.Net10.Web.LibWebStartup.Use_AnsNet10WebAsync(Microsoft.AspNetCore.Builder.WebApplication,System.Action{Ans.Net10.Web.SitemapBuilder})">
+        <member name="M:Ans.Net10.Web.LibWebStartup.Use_AnsNet10WebAsync(Microsoft.AspNetCore.Builder.WebApplication,System.Action{Ans.Net10.Web.SitemapBuilder},System.Action{Microsoft.AspNetCore.Builder.WebApplication})">
             <summary>
             Асинхронно конфигурирует конвейер обработки входящих HTTP-запросов (Middleware Pipeline).
             </summary>
-            <param name="app">Экземпляр выполняемого веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>.</param>
+            <param name="app">Экземляр выполняемого веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>.</param>
             <param name="sitemapBuilder">Опциональный делегат для программного дополнения карты сайта при инициализации.</param>
+            <param name="configurePipeline">
+            Опциональный делегат для встраивания прикладных middleware (например, <c>UseAuthentication</c>, <c>UseAuthorization</c>, <c>UseRateLimiter</c>)
+            после маршрутизации и CORS, но до маппинга конечных точек MVC и Razor Pages.
+            </param>
             <returns>Задача, представляющая асинхронную операцию настройки конвейера.</returns>
             <exception cref="T:System.ArgumentNullException">Вызывается, если параметр <paramref name="app"/> равен <see langword="null"/>.</exception>
         </member>
@@ -3047,20 +3114,22 @@
         <member name="T:Ans.Net10.Web.Middlewares.AnsLocalizationMiddleware">
             <summary>
             Компонент конвейера обработки HTTP-запроса (Middleware), обеспечивающий ленивое каскадное извлечение 
-            региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию, 
-            и её последующую синхронизацию с текущим потоком выполнения.
+            региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию
+            с проверкой по белому списку разрешенных культур.
             </summary>
             <param name="next">Делегат, представляющий следующую функцию обработки в конвейере контента.</param>
             <param name="options">Строго типизированные параметры глобальной конфигурации веб-библиотеки.</param>
+            <param name="supportedCultures">Опциональный белый список разрешенных кодов культур (по умолчанию используется <see cref="P:Ans.Net10.Web.LibWebOptions.DefaultCulture"/>).</param>
         </member>
-        <member name="M:Ans.Net10.Web.Middlewares.AnsLocalizationMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,Ans.Net10.Web.LibWebOptions)">
+        <member name="M:Ans.Net10.Web.Middlewares.AnsLocalizationMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,Ans.Net10.Web.LibWebOptions,System.Collections.Generic.IEnumerable{System.String})">
             <summary>
             Компонент конвейера обработки HTTP-запроса (Middleware), обеспечивающий ленивое каскадное извлечение 
-            региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию, 
-            и её последующую синхронизацию с текущим потоком выполнения.
+            региональных настроек (культуры) из параметров строки запроса, файлов cookie или конфигурации по умолчанию
+            с проверкой по белому списку разрешенных культур.
             </summary>
             <param name="next">Делегат, представляющий следующую функцию обработки в конвейере контента.</param>
             <param name="options">Строго типизированные параметры глобальной конфигурации веб-библиотеки.</param>
+            <param name="supportedCultures">Опциональный белый список разрешенных кодов культур (по умолчанию используется <see cref="P:Ans.Net10.Web.LibWebOptions.DefaultCulture"/>).</param>
         </member>
         <member name="F:Ans.Net10.Web.Middlewares.AnsLocalizationMiddleware.CULTURE_QUERY_KEY">
             <summary>
@@ -3659,14 +3728,14 @@
         <member name="M:Ans.Net10.Web.Services.AnsExceptionHandler.TryHandleAsync(Microsoft.AspNetCore.Http.HttpContext,System.Exception,System.Threading.CancellationToken)">
             <summary>
             Асинхронно перехватывает возникшее в конвейере исключение, фиксирует его в журнале
-            и, в случае совпадения с <see cref="T:Ans.Net10.Web.AnsHttpException"/>, устанавливает ассоциированный HTTP статус-код.
+            и передает управление стандартному обработчику ошибок <c>UseExceptionHandler</c>.
             </summary>
             <param name="httpContext">Контекст текущего обрабатываемого HTTP-запроса <see cref="T:Microsoft.AspNetCore.Http.HttpContext"/>.</param>
             <param name="exception">Экземпляр возникшего необработанного исключения <see cref="T:System.Exception"/>.</param>
             <param name="cancellationToken">Токен отмены асинхронной операции <see cref="T:System.Threading.CancellationToken"/>.</param>
             <returns>
-            <see langword="true"/> для <see cref="T:Ans.Net10.Web.AnsHttpException"/> (дальнейшая обработка через <c>UseStatusCodePagesWithReExecute</c>);
-            <see langword="false"/> для остальных исключений (передача в <c>UseExceptionHandler</c>).
+            Всегда возвращает <see langword="false"/>, чтобы <c>UseExceptionHandler</c> выполнил рендеринг страницы ошибки
+            со статус-кодом, определенным через <see cref="P:Microsoft.AspNetCore.Builder.ExceptionHandlerOptions.StatusCodeSelector"/>.
             </returns>
         </member>
         <member name="T:Ans.Net10.Web.Services.AnsLogEntry">
@@ -3904,12 +3973,13 @@
             </summary>
             <returns><see langword="true"/>, если доступ разрешен; иначе — <see langword="false"/>.</returns>
         </member>
-        <member name="M:Ans.Net10.Web.Services.AnsSystemAccessService.TryLoginAsync(System.String,System.String)">
+        <member name="M:Ans.Net10.Web.Services.AnsSystemAccessService.TryLoginAsync(System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Асинхронно выполняет аутентификацию пользователя по имени и персональному ключу с установкой защищенной куки.
             </summary>
             <param name="username">Имя пользователя из списка доступа.</param>
             <param name="key">Персональный ключ доступа.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Результат попытки входа <see cref="T:Ans.Net10.Web.Services.SystemAccessLoginResult"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Services.AnsSystemAccessService.Logout">
@@ -3963,12 +4033,12 @@
             Ищет частичное представление Razor (Partial View) по его имени.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Web.Services.IViewRenderService.RenderViewToStringAsync(System.String,System.Object)">
+        <member name="M:Ans.Net10.Web.Services.IViewRenderService.RenderViewToStringAsync(System.String,System.Object,System.Threading.CancellationToken)">
             <summary>
             Асинхронно компилирует и рендерит полное представление Razor в строку с передачей модели данных.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Web.Services.IViewRenderService.RenderPartialToStringAsync(System.String,System.Object)">
+        <member name="M:Ans.Net10.Web.Services.IViewRenderService.RenderPartialToStringAsync(System.String,System.Object,System.Threading.CancellationToken)">
             <summary>
             Асинхронно компилирует и рендерит частичное представление Razor в строку с передачей модели данных.
             </summary>
@@ -4003,16 +4073,11 @@
         <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.GetPartialEngineResult(System.String)">
             <inheritdoc />
         </member>
-        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.RenderViewToStringAsync(System.String,System.Object)">
+        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.RenderViewToStringAsync(System.String,System.Object,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
-        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.RenderPartialToStringAsync(System.String,System.Object)">
+        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.RenderPartialToStringAsync(System.String,System.Object,System.Threading.CancellationToken)">
             <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.ExecuteRenderAsync(Microsoft.AspNetCore.Mvc.ActionContext,Microsoft.AspNetCore.Mvc.ViewEngines.IView,System.Object)">
-            <summary>
-            Исполняет непосредственный запуск движка рендеринга Razor в выделенный текстовый поток StreamWriter.
-            </summary>
         </member>
         <member name="T:Ans.Net10.Web.Services.IBrowserFactory">
             <summary>
@@ -8934,18 +8999,26 @@
             Асинхронно загружает содержимое файла или его текущего блока (чанка) в целевую директорию на диске посредством ядра <see cref="T:Ans.Net10.Common.SuppIO"/>.
             </summary>
             <param name="file">Объект загружаемого файла <see cref="T:Microsoft.AspNetCore.Http.IFormFile"/>.</param>
-            <param name="filename">Имя, под которым файл будет сохранен на диске.</param>
+            <param name="filename">Имя, под которым файл будет сохранен на диске (автоматически очищается от небезопасных символов и переходов каталогов).</param>
             <param name="chunk">Порядковый номер текущего блока (индексация с 0). Если равен 0, файл перезаписывается; если больше 0 — данные дописываются в конец.</param>
             <param name="path">Абсолютный или относительный путь к целевой директории сохранения.</param>
             <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Поток-задача, представляющая асинхронную операцию записи файла на диск.</returns>
             <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="file"/> равен <see langword="null"/>.</exception>
-            <exception cref="T:System.ArgumentException">Вызывается, если параметры <paramref name="filename"/> или <paramref name="path"/> пусты.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если параметры <paramref name="filename"/> или <paramref name="path"/> пусты, невалидны или выходят за пределы целевого каталога.</exception>
         </member>
         <member name="M:Ans.Net10.Web.Exts_IFormFile.UploadLargeFileAsync(Microsoft.AspNetCore.Http.IFormFile,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
             <summary>
             Асинхронно и безопасно стримит содержимое крупного файла напрямую на диск без выделения памяти в куче под весь объем данных.
             </summary>
+            <param name="file">Объект загружаемого файла <see cref="T:Microsoft.AspNetCore.Http.IFormFile"/>.</param>
+            <param name="filename">Имя, под которым файл будет сохранен на диске (автоматически очищается от небезопасных символов и переходов каталогов).</param>
+            <param name="chunk">Порядковый номер текущего блока (индексация с 0). Если равен 0, файл перезаписывается; если больше 0 — данные дописываются в конец.</param>
+            <param name="path">Абсолютный или относительный путь к целевой директории сохранения.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Поток-задача, представляющая асинхронную операцию потоковой записи файла на диск.</returns>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="file"/> равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если параметры <paramref name="filename"/> или <paramref name="path"/> пусты, невалидны или выходят за пределы целевого каталога.</exception>
         </member>
         <member name="M:Ans.Net10.Web.Exts_IFormFile.GetContentInBytesAsync(Microsoft.AspNetCore.Http.IFormFile)">
             <summary>
@@ -9913,6 +9986,20 @@
             и регистрации профилей безопасности CORS (Cross-Origin Resource Sharing).
             </summary>
         </member>
+        <member name="M:Ans.Net10.Web.SuppCors.RegisterPolicies(Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions,Ans.Net10.Web.LibWebOptions)">
+            <summary>
+            Регистрирует стандартные профили политик CORS в параметрах инфраструктуры ASP.NET Core.
+            </summary>
+            <param name="corsOptions">Параметры конфигурации CORS платформы.</param>
+            <param name="options">Параметры конфигурации библиотеки <see cref="T:Ans.Net10.Web.LibWebOptions"/>.</param>
+        </member>
+        <member name="M:Ans.Net10.Web.SuppCors.BuildPolicies(Ans.Net10.Web.LibWebOptions)">
+            <summary>
+            Формирует словарь готовых политик <see cref="T:Microsoft.AspNetCore.Cors.Infrastructure.CorsPolicy"/> для всех стандартных профилей CORS.
+            </summary>
+            <param name="options">Параметры конфигурации библиотеки <see cref="T:Ans.Net10.Web.LibWebOptions"/>.</param>
+            <returns>Словарь политик CORS, индексированный по именам профилей.</returns>
+        </member>
         <member name="T:Ans.Net10.Web.SuppForwardedHeaders">
             <summary>
             Вспомогательный класс для настройки интеграции веб-приложения с обратными прокси-серверами (YARP, Nginx, Apache, IIS).
@@ -10014,13 +10101,14 @@
             </summary>
             <param name="byteLength">Длина случайной последовательности в байтах (по умолчанию <c>24</c>).</param>
             <returns>Строка сгенерированного ключа доступа.</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">Вызывается, если <paramref name="byteLength"/> меньше 16.</exception>
         </member>
         <member name="M:Ans.Net10.Web.SuppSystemAccess.HashKey(System.String)">
             <summary>
             Вычисляет необратимый криптографический хэш PBKDF2-SHA256 для указанного ключа доступа.
             </summary>
             <param name="key">Исходный ключ доступа.</param>
-            <returns>Строка хэша в формате <c>PBKDF2$100000$&lt;salt&gt;$&lt;hash&gt;</c>.</returns>
+            <returns>Строка хэша в формате <c>&lt;salt&gt;.&lt;hash&gt;</c>.</returns>
             <exception cref="T:System.ArgumentException">Вызывается, если ключ пустой или состоит из пробелов.</exception>
         </member>
         <member name="M:Ans.Net10.Web.SuppSystemAccess.VerifyKey(System.String,System.String)">

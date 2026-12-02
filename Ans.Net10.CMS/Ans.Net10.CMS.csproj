@@ -14,13 +14,18 @@
     </ItemGroup>
 
     <ItemGroup>
+
         <None Update="_app_offline.htm">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
 
+        <Content Remove="appsettings.Development.json" />
+        <None Include="appsettings.Development.json" />
+
         <None Update="__*.cmd">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+
     </ItemGroup>
 
 </Project>

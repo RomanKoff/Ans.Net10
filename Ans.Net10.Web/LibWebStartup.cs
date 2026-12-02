@@ -1,4 +1,4 @@
-﻿// rev 2026-11-30
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -10,6 +10,7 @@ using Ans.Net10.Web.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor.Compilation;
 using Microsoft.AspNetCore.StaticFiles;
@@ -85,8 +86,7 @@ namespace Ans.Net10.Web
                 static DateTime funcLogHourKey1(LogEvent x) =>
                     new(x.Timestamp.Year, x.Timestamp.Month, x.Timestamp.Day, x.Timestamp.Hour, 0, 0, DateTimeKind.Utc);
 
-                var basePath1 = string.IsNullOrWhiteSpace(options1.Serilog.Path)
-                    ? "logs" : options1.Serilog.Path.TrimEnd('/');
+                var basePath1 = _resolvePath(options1.Serilog.Path, "logs", env1.ContentRootPath);
 
                 if (!Enum.TryParse<LogEventLevel>(options1.Serilog.MinimumLevel, true, out var rootLevel1))
                     rootLevel1 = LogEventLevel.Information;
@@ -103,6 +103,25 @@ namespace Ans.Net10.Web
                     loggerConfiguration
                         .MinimumLevel.Is(rootLevel1)
                         .Enrich.FromLogContext()
+                        .Filter.ByExcluding(x =>
+                        {
+                            if (x.Level > LogEventLevel.Information)
+                                return false;
+
+                            if (x.Properties.TryGetValue("RequestPath", out var pathProp1)
+                                && pathProp1 is ScalarValue { Value: string reqPath1 })
+                            {
+                                foreach (var exclude1 in options1.Serilog.ExcludePaths)
+                                    if (!string.IsNullOrEmpty(exclude1)
+                                        && reqPath1.StartsWith(exclude1, StringComparison.OrdinalIgnoreCase))
+                                        return true;
+                                var consoleApi1 = options1.SystemHelpers.ConsoleApiUrl;
+                                if (!string.IsNullOrEmpty(consoleApi1)
+                                    && reqPath1.StartsWith(consoleApi1, StringComparison.OrdinalIgnoreCase))
+                                    return true;
+                            }
+                            return false;
+                        })
                         .WriteTo.Console();
 
                     if (memoryLogStore1 is not null)
@@ -120,7 +139,8 @@ namespace Ans.Net10.Web
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
                                     outputTemplate: logTemplate1
-                                )))
+                                ),
+                                sinkMapCountLimit: 2))
 
                         // Information
                         .WriteTo.Logger(lc => lc
@@ -132,7 +152,8 @@ namespace Ans.Net10.Web
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
                                     outputTemplate: logTemplate1
-                                )))
+                                ),
+                                sinkMapCountLimit: 2))
 
                         // Warning
                         .WriteTo.Logger(lc => lc
@@ -144,7 +165,8 @@ namespace Ans.Net10.Web
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
                                     outputTemplate: logTemplate1
-                                )))
+                                ),
+                                sinkMapCountLimit: 2))
 
                         // Error
                         .WriteTo.Logger(lc => lc
@@ -156,7 +178,8 @@ namespace Ans.Net10.Web
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
                                     outputTemplate: logTemplate1
-                                )))
+                                ),
+                                sinkMapCountLimit: 2))
 
                         // Fatal
                         .WriteTo.Logger(lc => lc
@@ -168,29 +191,30 @@ namespace Ans.Net10.Web
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
                                     outputTemplate: logTemplate1
-                                )));
+                                ),
+                                sinkMapCountLimit: 2));
                 });
             }
 
             //--- data protection
-            var dpBasePath1 = string.IsNullOrWhiteSpace(options1.DataProtection.Path)
-                ? "data-protection"
-                : options1.DataProtection.Path.TrimEnd('/');
+            var dpBasePath1 = _resolvePath(options1.DataProtection.Path, "data-protection", env1.ContentRootPath);
             var finalDpPath1 = Path.Combine(dpBasePath1, appName1);
             var dpBuilder1 = builder.Services.AddDataProtection()
                 .PersistKeysToFileSystem(new DirectoryInfo(finalDpPath1))
                 .SetApplicationName(appName1);
             if (!string.IsNullOrWhiteSpace(options1.DataProtection.CertificatePath))
             {
-                var certPath1 = Path.Combine(builder.Environment.ContentRootPath, options1.DataProtection.CertificatePath);
-                if (File.Exists(certPath1))
-                {
-                    using var certificate1 = X509CertificateLoader.LoadPkcs12FromFile(
-                        certPath1,
-                        options1.DataProtection.CertificatePassword,
-                        X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet);
-                    dpBuilder1.ProtectKeysWithCertificate(certificate1);
-                }
+                var certPath1 = _resolvePath(options1.DataProtection.CertificatePath, string.Empty, env1.ContentRootPath);
+                if (!File.Exists(certPath1))
+                    throw new FileNotFoundException(
+                        $"DataProtection certificate file not found: '{certPath1}'.",
+                        certPath1);
+                var certificate1 = X509CertificateLoader.LoadPkcs12FromFile(
+                    certPath1,
+                    options1.DataProtection.CertificatePassword,
+                    X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet);
+                builder.Services.AddSingleton(certificate1);
+                dpBuilder1.ProtectKeysWithCertificate(certificate1);
             }
 
             //---
@@ -293,13 +317,18 @@ namespace Ans.Net10.Web
         /// <summary>
         /// Асинхронно конфигурирует конвейер обработки входящих HTTP-запросов (Middleware Pipeline).
         /// </summary>
-        /// <param name="app">Экземпляр выполняемого веб-приложения <see cref="WebApplication"/>.</param>
+        /// <param name="app">Экземляр выполняемого веб-приложения <see cref="WebApplication"/>.</param>
         /// <param name="sitemapBuilder">Опциональный делегат для программного дополнения карты сайта при инициализации.</param>
+        /// <param name="configurePipeline">
+        /// Опциональный делегат для встраивания прикладных middleware (например, <c>UseAuthentication</c>, <c>UseAuthorization</c>, <c>UseRateLimiter</c>)
+        /// после маршрутизации и CORS, но до маппинга конечных точек MVC и Razor Pages.
+        /// </param>
         /// <returns>Задача, представляющая асинхронную операцию настройки конвейера.</returns>
         /// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="app"/> равен <see langword="null"/>.</exception>
         public static async Task Use_AnsNet10WebAsync(
             this WebApplication app,
-            Action<SitemapBuilder>? sitemapBuilder = null)
+            Action<SitemapBuilder>? sitemapBuilder = null,
+            Action<WebApplication>? configurePipeline = null)
         {
             ArgumentNullException.ThrowIfNull(app);
 
@@ -311,6 +340,17 @@ namespace Ans.Net10.Web
             //--- localization
             app.UseRequestLocalization();
 
+            //--- ignore dev/browser probe requests
+            app.Use(async (ctx, next) =>
+            {
+                if (ctx.Request.Path.StartsWithSegments("/_framework", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+                await next(ctx).ConfigureAwait(false);
+            });
+
             //--- errors
             if (options1.UseDeveloperMode)
             {
@@ -320,11 +360,17 @@ namespace Ans.Net10.Web
             else
             {
                 var path1 = options1.Errors.RazorPageErrorsPath;
-                app.UseExceptionHandler(path1);
+                app.UseExceptionHandler(new ExceptionHandlerOptions
+                {
+                    ExceptionHandlingPath = path1,
+                    StatusCodeSelector = ex => ex is AnsHttpException httpEx
+                        ? (int)httpEx.StatusCode
+                        : StatusCodes.Status500InternalServerError
+                });
                 app.UseStatusCodePagesWithReExecute(path1, "?code={0}");
             }
 
-            //--- Https
+            //--- https
             if (!options1.UseDeveloperMode)
                 app.UseHsts();
             app.UseHttpsRedirection();
@@ -347,23 +393,25 @@ namespace Ans.Net10.Web
                 staticFileOptions1.ContentTypeProvider = mimeProvider1;
             }
 
+            //-- cors
             var corsProfile1 = options1.Cors?.Profile;
             if (!string.IsNullOrWhiteSpace(corsProfile1))
             {
                 var corsService1 = app.Services.GetRequiredService<ICorsService>();
-                var corsPolicyProvider1 = app.Services.GetRequiredService<ICorsPolicyProvider>();
-                staticFileOptions1.OnPrepareResponse = ctx =>
+                if (!SuppCors.BuildPolicies(options1).TryGetValue(corsProfile1, out var corsPolicy1))
                 {
-                    var policy1 = corsPolicyProvider1
-                        .GetPolicyAsync(ctx.Context, corsProfile1)
-                        .GetAwaiter()
-                        .GetResult();
-                    if (policy1 is not null)
+                    var corsPolicyProvider1 = app.Services.GetRequiredService<ICorsPolicyProvider>();
+                    corsPolicy1 = await corsPolicyProvider1
+                        .GetPolicyAsync(new DefaultHttpContext { RequestServices = app.Services }, corsProfile1)
+                        .ConfigureAwait(false);
+                }
+
+                if (corsPolicy1 is not null)
+                    staticFileOptions1.OnPrepareResponse = x =>
                     {
-                        var corsResult1 = corsService1.EvaluatePolicy(ctx.Context, policy1);
-                        corsService1.ApplyResult(corsResult1, ctx.Context.Response);
-                    }
-                };
+                        var corsResult1 = corsService1.EvaluatePolicy(x.Context, corsPolicy1);
+                        corsService1.ApplyResult(corsResult1, x.Context.Response);
+                    };
             }
 
             app.UseStaticFiles(staticFileOptions1);
@@ -382,6 +430,9 @@ namespace Ans.Net10.Web
             //--- sessions
             if (options1.UseSession)
                 app.UseSession();
+
+            //--- custom application pipeline (auth, rate limiting, etc.)
+            configurePipeline?.Invoke(app);
 
             //--- static assets
             app.MapStaticAssets();
@@ -420,6 +471,16 @@ namespace Ans.Net10.Web
                 .InitializeAsync(app.Lifetime.ApplicationStarted)
                 .ConfigureAwait(false);
 
+            //--- cleanup old logs
+            if (options1.Serilog is { Enabled: true, RetainedDays: > 0 })
+            {
+                var appName1 = options1.AppName ?? app.Environment.ApplicationName;
+                var basePath1 = _resolvePath(options1.Serilog.Path, "logs", app.Environment.ContentRootPath);
+                var appLogDir1 = Path.Combine(basePath1, appName1);
+                var cutoffUtc1 = DateTime.UtcNow.AddDays(-options1.Serilog.RetainedDays);
+                _ = Task.Run(() => _cleanupOldLogs(appLogDir1, cutoffUtc1));
+            }
+
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\nUse_AnsNet10WebAppAsync() — OK");
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\n======================================\n\n");
         }
@@ -440,6 +501,51 @@ namespace Ans.Net10.Web
             ArgumentNullException.ThrowIfNull(services);
             services.TryAddEnumerable(ServiceDescriptor.Singleton<ISitemapContributor, TContributor>());
             return services;
+        }
+
+
+        /* privates */
+
+
+        private static string _resolvePath(
+            string? path,
+            string defaultPath,
+            string contentRootPath)
+        {
+            var raw1 = string.IsNullOrWhiteSpace(path)
+                ? defaultPath
+                : path.Trim().TrimEnd('/', '\\');
+
+            return Path.IsPathRooted(raw1)
+                ? Path.GetFullPath(raw1)
+                : Path.GetFullPath(Path.Combine(contentRootPath, raw1));
+        }
+
+
+        private static void _cleanupOldLogs(
+            string appLogDir,
+            DateTime cutoffUtc)
+        {
+            try
+            {
+                if (!Directory.Exists(appLogDir))
+                    return;
+
+                foreach (var file1 in Directory.EnumerateFiles(appLogDir, "*.txt", SearchOption.AllDirectories))
+                {
+                    if (File.GetLastWriteTimeUtc(file1) < cutoffUtc)
+                        File.Delete(file1);
+                }
+
+                foreach (var dir1 in Directory.EnumerateDirectories(appLogDir))
+                {
+                    if (!Directory.EnumerateFileSystemEntries(dir1).Any())
+                        Directory.Delete(dir1, recursive: false);
+                }
+            }
+            catch
+            {
+            }
         }
 
     }

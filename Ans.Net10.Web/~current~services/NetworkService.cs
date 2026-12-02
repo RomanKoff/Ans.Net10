@@ -1,4 +1,4 @@
-﻿// rev 2026-11-15
+﻿// rev 2026-12-02
 
 using Ans.Net10.Common;
 using System.Net;
@@ -68,65 +68,45 @@ namespace Ans.Net10.Web
 			=> current.Options.Subnets?.DenySubnets;
 
 
-		/// <summary>
-		/// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к зоне администраторов.
-		/// </summary>
-		public bool IsAdmin
-			=> current.Options.Subnets?.AdminSubnets != null
-				&& current.HttpContext?.Connection.RemoteIpAddress != null
-				&& current.Options.Subnets.AdminSubnets.Count > 0
-				&& current.Options.Subnets.AdminSubnets.Any(
-					current.HttpContext.Connection.RemoteIpAddress.IsInSubnet);
+        /// <summary>
+        /// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к зоне администраторов.
+        /// </summary>
+        public bool IsAdmin
+            => IsRelate(AdminSubnets);
 
 
-		/// <summary>
-		/// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к доверенной безопасной зоне.
-		/// </summary>
-		public bool IsSafe
-			=> current.Options.Subnets?.SafeSubnets != null
-				&& current.HttpContext?.Connection.RemoteIpAddress != null
-				&& current.Options.Subnets.SafeSubnets.Count > 0
-				&& current.Options.Subnets.SafeSubnets.Any(
-					current.HttpContext.Connection.RemoteIpAddress.IsInSubnet);
+        /// <summary>
+        /// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к доверенной безопасной зоне.
+        /// </summary>
+        public bool IsSafe
+            => IsRelate(SafeSubnets);
 
 
-		/// <summary>
-		/// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к небезопасной зоне.
-		/// </summary>
-		public bool IsUnsafe
-			=> current.Options.Subnets?.UnsafeSubnets != null
-				&& current.HttpContext?.Connection.RemoteIpAddress != null
-				&& current.Options.Subnets.UnsafeSubnets.Count > 0
-				&& current.Options.Subnets.UnsafeSubnets.Any(
-					current.HttpContext.Connection.RemoteIpAddress.IsInSubnet);
+        /// <summary>
+        /// Возвращает признак того, принадлежит ли текущий IP-адрес клиента к небезопасной зоне.
+        /// </summary>
+        public bool IsUnsafe
+            => IsRelate(UnsafeSubnets);
 
 
-		/// <summary>
-		/// Возвращает признак того, разрешен ли доступ для текущего IP-адреса клиента.
-		/// </summary>
-		public bool IsAllow
-			=> current.Options.Subnets?.AllowSubnets != null
-				&& current.HttpContext?.Connection.RemoteIpAddress != null
-				&& current.Options.Subnets.AllowSubnets.Count > 0
-				&& current.Options.Subnets.AllowSubnets.Any(
-					current.HttpContext.Connection.RemoteIpAddress.IsInSubnet);
+        /// <summary>
+        /// Возвращает признак того, разрешен ли доступ для текущего IP-адреса клиента.
+        /// </summary>
+        public bool IsAllow
+            => IsRelate(AllowSubnets);
 
 
-		/// <summary>
-		/// Возвращает признак того, заблокирован ли доступ для текущего IP-адреса клиента.
-		/// </summary>
-		public bool IsDeny
-			=> current.Options.Subnets?.DenySubnets != null
-				&& current.HttpContext?.Connection.RemoteIpAddress != null
-				&& current.Options.Subnets.DenySubnets.Count > 0
-				&& current.Options.Subnets.DenySubnets.Any(
-					current.HttpContext.Connection.RemoteIpAddress.IsInSubnet);
+        /// <summary>
+        /// Возвращает признак того, заблокирован ли доступ для текущего IP-адреса клиента.
+        /// </summary>
+        public bool IsDeny
+            => IsRelate(DenySubnets);
 
 
-		/* functions */
+        /* functions */
 
 
-		/// <summary>
+        /// <summary>
 		/// Проверяет, входит ли текущий удаленный IP-адрес клиента в указанный список подсетей.
 		/// </summary>
 		/// <param name="subnets">Проверяемый список IP-подсетей.</param>
@@ -135,28 +115,28 @@ namespace Ans.Net10.Web
 		/// в противном случае, а также если адрес не определен — <see langword="false"/>.
 		/// </returns>
 		public bool IsRelate(
-			IPSubnetsList? subnets)
-		{
-			if (RemoteIpAddress == null
-				|| subnets == null
-				|| subnets.Count == 0)
-				return false;
-			foreach (var subnet1 in subnets)
-				if (RemoteIpAddress.IsInSubnet(subnet1))
-					return true;
-			return false;
-		}
+            IPSubnetsList? subnets)
+        {
+            if (RemoteIpAddress is null
+                || subnets is null
+                || subnets.Count == 0)
+                return false;
+            foreach (var subnet1 in subnets)
+                if (RemoteIpAddress.IsInSubnet(subnet1))
+                    return true;
+            return false;
+        }
 
 
-		/// <summary>
-		/// Проверяет, что текущий удаленный IP-адрес клиента ПОЛНОСТЬЮ ОТСУТСТВУЕТ в указанном списке подсетей.
-		/// </summary>
-		/// <param name="subnets">Проверяемый список IP-подсетей.</param>
-		/// <returns>
-		/// Значение <see langword="true"/>, if удаленный IP-адрес не входит ни в одну подсеть из списка; 
-		/// в противном случае — <see langword="false"/>.
-		/// </returns>
-		public bool IsNotRelate(
+        /// <summary>
+        /// Проверяет, что текущий удаленный IP-адрес клиента ПОЛНОСТЬЮ ОТСУТСТВУЕТ в указанном списке подсетей.
+        /// </summary>
+        /// <param name="subnets">Проверяемый список IP-подсетей.</param>
+        /// <returns>
+        /// Значение <see langword="true"/>, if удаленный IP-адрес не входит ни в одну подсеть из списка; 
+        /// в противном случае — <see langword="false"/>.
+        /// </returns>
+        public bool IsNotRelate(
 			IPSubnetsList? subnets)
 		{
 			return !IsRelate(subnets);

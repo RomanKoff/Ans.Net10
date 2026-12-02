@@ -1,12 +1,12 @@
-﻿// rev 2026-11-27
+﻿// rev 2026-12-02
 
-using Ans.Net10.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
 namespace Ans.Net10.Web.Services
@@ -20,8 +20,8 @@ namespace Ans.Net10.Web.Services
 
         private const string COOKIE_NAME = ".Ans.SystemAccess";
         private const string PROTECTOR_PURPOSE = "Ans.Net10.Web.SystemAccess.v1";
-        private const int MAX_FAILED_ATTEMPTS = 5;
-        private static readonly TimeSpan BLOCK_DURATION = TimeSpan.FromMinutes(10);
+        private static readonly string DUMMY_HASH = SuppSystemAccess.HashKey("Ans.Net10.Web.DummyConstantTimeKey.v1");
+        private static readonly SemaphoreSlim _loginSemaphore = new(4, 4);
 
         private readonly CurrentContext _current;
         private readonly IAuthorizationService _authorizationService;
@@ -103,6 +103,9 @@ namespace Ans.Net10.Web.Services
             if (sys1.AllowInDeveloperMode && _current.Options.UseDeveloperMode)
                 return true;
 
+            if (_current.Network.IsDeny)
+                return false;
+
             if (_checkSubnet(sys1.AllowedSubnet))
                 return true;
 
@@ -128,19 +131,25 @@ namespace Ans.Net10.Web.Services
         /// </summary>
         /// <param name="username">Имя пользователя из списка доступа.</param>
         /// <param name="key">Персональный ключ доступа.</param>
+        /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Результат попытки входа <see cref="SystemAccessLoginResult"/>.</returns>
         public async ValueTask<SystemAccessLoginResult> TryLoginAsync(
             string? username,
-            string? key)
+            string? key,
+            CancellationToken cancellationToken = default)
         {
-            await Task.CompletedTask;
             var ctx1 = _current.HttpContext;
             if (!HasAccessList)
                 return SystemAccessLoginResult.InvalidCredentials;
 
+            var sys1 = _current.Options.SystemHelpers;
+            var maxIpFails1 = sys1.LoginMaxFailedAttemptsPerIp;
+            var maxUserFails1 = sys1.LoginMaxFailedAttemptsPerUser;
+            var blockDuration1 = TimeSpan.FromMinutes(sys1.LoginBlockDurationMinutes);
+
             var ip1 = ctx1.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-            var cacheKey1 = $"ans_sys_fail:{ip1}";
-            if (_cache.TryGetValue<int>(cacheKey1, out var fails1) && fails1 >= MAX_FAILED_ATTEMPTS)
+            var ipCacheKey1 = $"ans_sys_fail:{ip1}";
+            if (_getFailCount(ipCacheKey1) >= maxIpFails1)
             {
                 _log.BlockedByRateLimit(_logger, ip1);
                 return SystemAccessLoginResult.TooManyAttempts;
@@ -148,51 +157,73 @@ namespace Ans.Net10.Web.Services
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(key))
             {
-                _registerFailure(cacheKey1, fails1);
+                _incrementFailCount(ipCacheKey1, blockDuration1);
                 return SystemAccessLoginResult.InvalidCredentials;
             }
 
             var trimmedUser1 = username.Trim();
-            string? matchedUser1 = null;
-            string? storedHash1 = null;
-
-            foreach (var kv1 in _current.Options.SystemHelpers.AccessList!)
+            var userCacheKey1 = $"ans_sys_fail_user:{trimmedUser1.ToLowerInvariant()}";
+            if (_getFailCount(userCacheKey1) >= maxUserFails1)
             {
-                if (string.Equals(kv1.Key, trimmedUser1, StringComparison.OrdinalIgnoreCase))
+                _log.BlockedUserByRateLimit(_logger, trimmedUser1, ip1);
+                return SystemAccessLoginResult.TooManyAttempts;
+            }
+
+            if (!await _loginSemaphore.WaitAsync(500, cancellationToken).ConfigureAwait(false))
+                return SystemAccessLoginResult.TooManyAttempts;
+
+            try
+            {
+                if (_getFailCount(ipCacheKey1) >= maxIpFails1
+                    || _getFailCount(userCacheKey1) >= maxUserFails1)
+                    return SystemAccessLoginResult.TooManyAttempts;
+
+                string? matchedUser1 = null;
+                string? storedHash1 = null;
+
+                foreach (var kv1 in sys1.AccessList!)
                 {
-                    matchedUser1 = kv1.Key;
-                    storedHash1 = kv1.Value;
-                    break;
+                    if (string.Equals(kv1.Key, trimmedUser1, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchedUser1 = kv1.Key;
+                        storedHash1 = kv1.Value;
+                        break;
+                    }
                 }
+
+                var isValidKey1 = SuppSystemAccess.VerifyKey(key, storedHash1 ?? DUMMY_HASH);
+                if (!isValidKey1 || matchedUser1 is null)
+                {
+                    _incrementFailCount(ipCacheKey1, blockDuration1);
+                    _incrementFailCount(userCacheKey1, blockDuration1);
+                    _log.FailedLogin(_logger, trimmedUser1, ip1);
+                    return SystemAccessLoginResult.InvalidCredentials;
+                }
+
+                _cache.Remove(ipCacheKey1);
+                _cache.Remove(userCacheKey1);
+
+                var lifetimeHours1 = Math.Clamp(sys1.CookieLifetimeHours, 1, 168);
+                var expiresUtc1 = DateTimeOffset.UtcNow.AddHours(lifetimeHours1);
+                var payload1 = $"{matchedUser1}|{expiresUtc1.ToUnixTimeSeconds()}";
+                var protected1 = _protector.Protect(payload1);
+
+                ctx1.Response.Cookies.Append(COOKIE_NAME, protected1, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = ctx1.Request.IsHttps,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = expiresUtc1,
+                    IsEssential = true
+                });
+
+                _log.SucceededLogin(_logger, matchedUser1, ip1);
+                return SystemAccessLoginResult.Success;
             }
-
-            if (matchedUser1 is null
-                || string.IsNullOrWhiteSpace(storedHash1)
-                || !SuppCrypto.VerifyPassword(key, storedHash1))
+            finally
             {
-                _registerFailure(cacheKey1, fails1);
-                _log.FailedLogin(_logger, trimmedUser1, ip1);
-                return SystemAccessLoginResult.InvalidCredentials;
+                _loginSemaphore.Release();
             }
-
-            _cache.Remove(cacheKey1);
-
-            var lifetimeHours1 = Math.Clamp(_current.Options.SystemHelpers.CookieLifetimeHours, 1, 168);
-            var expiresUtc1 = DateTimeOffset.UtcNow.AddHours(lifetimeHours1);
-            var payload1 = $"{matchedUser1}|{expiresUtc1.ToUnixTimeSeconds()}";
-            var protected1 = _protector.Protect(payload1);
-
-            ctx1.Response.Cookies.Append(COOKIE_NAME, protected1, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = ctx1.Request.IsHttps,
-                SameSite = SameSiteMode.Strict,
-                Expires = expiresUtc1,
-                IsEssential = true
-            });
-
-            _log.SucceededLogin(_logger, matchedUser1, ip1);
-            return SystemAccessLoginResult.Success;
         }
 
 
@@ -225,6 +256,10 @@ namespace Ans.Net10.Web.Services
             string? allowedSubnet)
         {
             if (string.IsNullOrWhiteSpace(allowedSubnet))
+                return false;
+
+            if (!_current.Options.UseDeveloperMode
+                && _current.Options.Proxy is not { UseForwardedHeaders: true })
                 return false;
 
             return allowedSubnet.Trim().ToLowerInvariant() switch
@@ -275,11 +310,25 @@ namespace Ans.Net10.Web.Services
         }
 
 
-        private void _registerFailure(
-            string cacheKey,
-            int currentFails)
+        private int _getFailCount(
+            string cacheKey)
         {
-            _cache.Set(cacheKey, currentFails + 1, BLOCK_DURATION);
+            return _cache.TryGetValue<StrongBox<int>>(cacheKey, out var box1) && box1 is not null
+                ? Volatile.Read(ref box1.Value)
+                : 0;
+        }
+
+
+        private void _incrementFailCount(
+            string cacheKey,
+            TimeSpan blockDuration)
+        {
+            var box1 = _cache.GetOrCreate(cacheKey, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = blockDuration;
+                return new StrongBox<int>(0);
+            })!;
+            Interlocked.Increment(ref box1.Value);
         }
 
 
@@ -296,11 +345,11 @@ namespace Ans.Net10.Web.Services
                 (matched1 ??= []).Add("Admin");
             if (_current.Network.IsSafe)
                 (matched1 ??= []).Add("Safe");
-            if (_isInSubnetsList(ip1, subnets1.UnsafeSubnets))
+            if (_current.Network.IsRelate(subnets1.UnsafeSubnets))
                 (matched1 ??= []).Add("Unsafe");
             if (_current.Network.IsAllow)
                 (matched1 ??= []).Add("Allow");
-            if (_isInSubnetsList(ip1, subnets1.DenySubnets))
+            if (_current.Network.IsRelate(subnets1.DenySubnets))
                 (matched1 ??= []).Add("Deny");
 
             return matched1 is { Count: > 0 }
@@ -309,26 +358,17 @@ namespace Ans.Net10.Web.Services
         }
 
 
-        private static bool _isInSubnetsList(
-            System.Net.IPAddress ip,
-            IPSubnetsList? list)
-        {
-            if (list is null || list.Count == 0)
-                return false;
-
-            foreach (var subnet1 in list)
-                if (subnet1.MaskLength == 0 || ip.AddressFamily == subnet1.Address.AddressFamily)
-                    if (ip.IsInSubnet(subnet1))
-                        return true;
-            return false;
-        }
-
-
         /* logs */
 
 
         private static partial class _log
         {
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "System access blocked for user '{Username}' due to too many failed attempts from IP {IpAddress}.")]
+            public static partial void BlockedUserByRateLimit(
+                ILogger logger, string username, string ipAddress);
+
             [LoggerMessage(
                 Level = LogLevel.Warning,
                 Message = "System access login failed for user '{Username}' from IP {IpAddress}.")]
