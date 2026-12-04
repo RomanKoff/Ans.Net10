@@ -3343,7 +3343,7 @@
         </member>
         <member name="P:Ans.Net10.Web.Resources.Errors.Text_Referer">
             <summary>
-              Looks up a localized string similar to Источник перехода (Referer).
+              Looks up a localized string similar to Источник перехода.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.Resources.Errors.Text_ServerError">
@@ -3602,9 +3602,19 @@
               Looks up a localized string similar to Приложение.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesExternalSectionTitle">
+            <summary>
+              Looks up a localized string similar to Внешние сборки.
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesSectionTitle">
             <summary>
               Looks up a localized string similar to Загруженные сборки (AppDomain).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_EmbeddedFormat">
+            <summary>
+              Looks up a localized string similar to Встроенные: {0}.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_Environment">
@@ -3615,6 +3625,11 @@
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_EnvVarsSectionTitle">
             <summary>
               Looks up a localized string similar to Переменные окружения (DOTNET_ / ASPNETCORE_).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_ExternalFormat">
+            <summary>
+              Looks up a localized string similar to Внешние: {0}.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_OsHost">
@@ -3655,6 +3670,11 @@
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_TotalFormat">
             <summary>
               Looks up a localized string similar to Всего: {0}.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_UnloadingFormat">
+            <summary>
+              Looks up a localized string similar to Выгружены: {0}.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.KeyGen_CopyBtn">
@@ -6626,9 +6646,15 @@
             Получает или задает ключевые слова страницы (<c>meta name="keywords"</c>).
             </summary>
         </member>
+        <member name="P:Ans.Net10.Web.MetaData.IsRobotsOff">
+            <summary>
+            Получает или задает признак полного запрета индексирования страницы и перехода по ссылкам (<c>meta name="robots" content="noindex, nofollow"</c>).
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Web.MetaData.Robots">
             <summary>
             Получает или задает директивы индексирования для поисковых роботов (<c>meta name="robots"</c>, например, <c>"noindex, nofollow"</c>).
+            Если <see cref="P:Ans.Net10.Web.MetaData.IsRobotsOff"/> имеет значение <see langword="true"/>, возвращает <c>"noindex, nofollow"</c>.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.MetaData.CanonicalUrl">
@@ -6733,7 +6759,7 @@
         <member name="M:Ans.Net10.Web.MetaData.RobotsOff">
             <summary>
             Запрещает поисковым роботам индексировать текущую страницу и переходить по ссылкам на ней,
-            устанавливая свойство <see cref="P:Ans.Net10.Web.MetaData.Robots"/> в значение <c>"noindex, nofollow"</c>.
+            устанавливая свойство <see cref="P:Ans.Net10.Web.MetaData.IsRobotsOff"/> в значение <see langword="true"/>.
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.MetaData.SetCanonical(System.String)">

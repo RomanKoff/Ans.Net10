@@ -205,7 +205,7 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Источник перехода (Referer).
+        ///   Looks up a localized string similar to Источник перехода.
         /// </summary>
         public static string Text_Referer {
             get {

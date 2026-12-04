@@ -466,11 +466,29 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Внешние сборки.
+        /// </summary>
+        public static string Info_AssembliesExternalSectionTitle {
+            get {
+                return ResourceManager.GetString("Info_AssembliesExternalSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Загруженные сборки (AppDomain).
         /// </summary>
         public static string Info_AssembliesSectionTitle {
             get {
                 return ResourceManager.GetString("Info_AssembliesSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Встроенные: {0}.
+        /// </summary>
+        public static string Info_EmbeddedFormat {
+            get {
+                return ResourceManager.GetString("Info_EmbeddedFormat", resourceCulture);
             }
         }
         
@@ -489,6 +507,15 @@ namespace Ans.Net10.Web.Resources {
         public static string Info_EnvVarsSectionTitle {
             get {
                 return ResourceManager.GetString("Info_EnvVarsSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Внешние: {0}.
+        /// </summary>
+        public static string Info_ExternalFormat {
+            get {
+                return ResourceManager.GetString("Info_ExternalFormat", resourceCulture);
             }
         }
         
@@ -561,6 +588,15 @@ namespace Ans.Net10.Web.Resources {
         public static string Info_TotalFormat {
             get {
                 return ResourceManager.GetString("Info_TotalFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Выгружены: {0}.
+        /// </summary>
+        public static string Info_UnloadingFormat {
+            get {
+                return ResourceManager.GetString("Info_UnloadingFormat", resourceCulture);
             }
         }
         

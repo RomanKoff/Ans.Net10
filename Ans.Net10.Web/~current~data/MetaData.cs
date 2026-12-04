@@ -1,4 +1,4 @@
-﻿// rev 2026-11-21
+﻿// rev 2026-12-03
 
 using Microsoft.AspNetCore.Html;
 using System.Net;
@@ -17,6 +17,9 @@ namespace Ans.Net10.Web
 
         private readonly CurrentContext _current = current
             ?? throw new ArgumentNullException(nameof(current));
+
+        private string? _robots;
+        private bool _isRobotsOff;
 
 
         /* properties */
@@ -42,9 +45,43 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-        /// Получает или задает директивы индексирования для поисковых роботов (<c>meta name="robots"</c>, например, <c>"noindex, nofollow"</c>).
+        /// Получает или задает признак полного запрета индексирования страницы и перехода по ссылкам (<c>meta name="robots" content="noindex, nofollow"</c>).
         /// </summary>
-        public string? Robots { get; set; }
+        public bool IsRobotsOff
+        {
+            get => _isRobotsOff;
+            set
+            {
+                _isRobotsOff = value;
+                if (value)
+                    _robots = null;
+            }
+        }
+
+
+        /// <summary>
+        /// Получает или задает директивы индексирования для поисковых роботов (<c>meta name="robots"</c>, например, <c>"noindex, nofollow"</c>).
+        /// Если <see cref="IsRobotsOff"/> имеет значение <see langword="true"/>, возвращает <c>"noindex, nofollow"</c>.
+        /// </summary>
+        public string? Robots
+        {
+            get => _isRobotsOff
+                ? "noindex, nofollow"
+                : _robots;
+            set
+            {
+                if (_isRobotsOffValue(value))
+                {
+                    _isRobotsOff = true;
+                    _robots = null;
+                }
+                else
+                {
+                    _isRobotsOff = false;
+                    _robots = value;
+                }
+            }
+        }
 
 
         /// <summary>
@@ -169,11 +206,11 @@ namespace Ans.Net10.Web
 
         /// <summary>
         /// Запрещает поисковым роботам индексировать текущую страницу и переходить по ссылкам на ней,
-        /// устанавливая свойство <see cref="Robots"/> в значение <c>"noindex, nofollow"</c>.
+        /// устанавливая свойство <see cref="IsRobotsOff"/> в значение <see langword="true"/>.
         /// </summary>
         public void RobotsOff()
         {
-            Robots = "noindex, nofollow";
+            IsRobotsOff = true;
         }
 
 
@@ -259,6 +296,7 @@ namespace Ans.Net10.Web
             string? effectiveCanonical1 = CanonicalUrl;
             if (string.IsNullOrWhiteSpace(effectiveCanonical1)
                 && UseAutoCanonical
+                && !_isRobotsOff
                 && _current.HttpContext.Response.StatusCode == 200)
                 effectiveCanonical1 = _getCleanCurrentUrl();
 
@@ -386,6 +424,40 @@ namespace Ans.Net10.Web
             string value)
         {
             return WebUtility.HtmlEncode(value.Trim());
+        }
+
+
+        private static bool _isRobotsOffValue(
+            string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            ReadOnlySpan<char> span1 = value.AsSpan().Trim();
+            bool hasNoIndex1 = false;
+            bool hasNoFollow1 = false;
+
+            foreach (Range range1 in span1.Split(','))
+            {
+                ReadOnlySpan<char> token1 = span1[range1].Trim();
+                if (token1.IsEmpty)
+                    continue;
+
+                if (token1.Equals("noindex", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasNoIndex1 = true;
+                }
+                else if (token1.Equals("nofollow", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasNoFollow1 = true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            return hasNoIndex1 && hasNoFollow1;
         }
 
     }

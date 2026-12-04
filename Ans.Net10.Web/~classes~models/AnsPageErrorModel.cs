@@ -1,4 +1,4 @@
-﻿// rev 2026-11-28
+﻿// rev 2026-12-03
 
 using Ans.Net10.Common;
 using Ans.Net10.Web.Services;
@@ -18,7 +18,7 @@ namespace Ans.Net10.Web
     /// <param name="current">Текущий оркестровый контекст обработки запроса.</param>
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     [IgnoreAntiforgeryToken]
-    public class AnsPageErrorModel(
+    public partial class AnsPageErrorModel(
         CurrentContext current)
         : _AnsPageModel_Base(current)
     {
@@ -139,19 +139,30 @@ namespace Ans.Net10.Web
             ClientSubnets = accessService1?.ClientSubnets;
 
             TimestampUtc = DateTime.UtcNow;
-            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            RequestId = Activity.Current?.TraceId.ToString() ?? HttpContext.TraceIdentifier;
             RefererUri = HttpContext.Request.Headers.Referer.ToString();
 
-            // СЦЕНАРИЙ 1: Фатальные ошибки (Исключения / throw), перехваченные app.UseExceptionHandler()
+            // СЦЕНАРИЙ 1: Исключения (включая AnsHttpException), перехваченные app.UseExceptionHandler()
             var exceptionFeature1 = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
             if (exceptionFeature1 is not null)
             {
-                HttpCode = 500;
                 Exception = exceptionFeature1.Error;
                 OriginalPath = exceptionFeature1.Path;
-                ExceptionMessage = ShowInfo
-                    ? exceptionFeature1.Error.GetExceptionMessage()
-                    : Resources.Errors.Text_ServerError;
+
+                if (exceptionFeature1.Error is AnsHttpException httpEx1)
+                {
+                    HttpCode = (int)httpEx1.StatusCode;
+                    HttpContext.Response.StatusCode = HttpCode;
+                    ExceptionMessage = _getStatusCodeMessage(HttpCode);
+                }
+                else
+                {
+                    HttpCode = StatusCodes.Status500InternalServerError;
+                    HttpContext.Response.StatusCode = HttpCode;
+                    ExceptionMessage = ShowInfo
+                        ? exceptionFeature1.Error.GetExceptionMessage()
+                        : Resources.Errors.Text_ServerError;
+                }
                 return;
             }
 
@@ -160,36 +171,62 @@ namespace Ans.Net10.Web
             if (statusCodeFeature1 is not null)
             {
                 HttpCode = HttpContext.Response.StatusCode;
-                OriginalPath = statusCodeFeature1.OriginalPath;
+                OriginalPath = $"{statusCodeFeature1.OriginalPath}{statusCodeFeature1.OriginalQueryString}";
+
                 if (HttpContext.Request.Query.TryGetValue("code", out var codeStr1)
                     && int.TryParse(codeStr1, out var parsedCode1))
                     HttpCode = parsedCode1;
 
-                ExceptionMessage = HttpCode switch
-                {
-                    400 => Resources.Errors.Text_BadRequest,
-                    403 => Resources.Errors.Text_AccessIsDenied,
-                    404 => Resources.Errors.Text_PageNotFound,
-                    _ => string.Format(Resources.Errors.Template_HttpError, HttpCode)
-                };
+                ExceptionMessage = _getStatusCodeMessage(HttpCode);
 
-                if (HttpCode == 404)
-                {
-                    if (Current.Logger.IsEnabled(LogLevel.Warning))
-                        Current.Logger.LogWarning(
-                            404,
-                            "Http{HttpCode} {OriginalPath} {RefererUri} {Message}",
-                            HttpCode, OriginalPath, RefererUri, ExceptionMessage);
-                }
+                if (HttpCode == StatusCodes.Status404NotFound)
+                    _log.StatusCodeWarning(Current.Logger, HttpCode, OriginalPath, RefererUri, ExceptionMessage);
                 else
-                {
-                    if (Current.Logger.IsEnabled(LogLevel.Error))
-                        Current.Logger.LogError(
-                            HttpCode,
-                            "Http{HttpCode} {OriginalPath} {RefererUri} {Message}",
-                            HttpCode, OriginalPath, RefererUri, ExceptionMessage);
-                }
+                    _log.StatusCodeError(Current.Logger, HttpCode, OriginalPath, RefererUri, ExceptionMessage);
+
+                return;
             }
+
+            // СЦЕНАРИЙ 3: Прямой запрос на страницу ошибок без контекста сбоя
+            HttpCode = StatusCodes.Status404NotFound;
+            HttpContext.Response.StatusCode = HttpCode;
+            ExceptionMessage = _getStatusCodeMessage(HttpCode);
+        }
+
+
+        /* privates */
+
+
+        private static string _getStatusCodeMessage(
+            int statusCode)
+        {
+            return statusCode switch
+            {
+                400 => Resources.Errors.Text_BadRequest,
+                403 => Resources.Errors.Text_AccessIsDenied,
+                404 => Resources.Errors.Text_PageNotFound,
+                500 => Resources.Errors.Text_ServerError,
+                _ => string.Format(Resources.Errors.Template_HttpError, statusCode)
+            };
+        }
+
+
+        /* logs */
+
+
+        private static partial class _log
+        {
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "Http{StatusCode} {OriginalPath} {RefererUri} {Message}")]
+            public static partial void StatusCodeWarning(
+                ILogger logger, int statusCode, string originalPath, string refererUri, string message);
+
+            [LoggerMessage(
+                Level = LogLevel.Error,
+                Message = "Http{StatusCode} {OriginalPath} {RefererUri} {Message}")]
+            public static partial void StatusCodeError(
+                ILogger logger, int statusCode, string originalPath, string refererUri, string message);
         }
 
     }

@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-12-02
+    rev 2026-12-03
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -123,14 +123,20 @@
 
         @* Загруженные сборки *@
         <div class="card shadow-sm">
-            <div class="card-header d-flex align-items-center gap-2">
+            <div class="card-header d-flex flex-wrap align-items-center gap-2">
                 <span class="fw-semibold me-auto">@Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesSectionTitle</span>
+                <span class="badge text-bg-primary" title="@WebHostEnvironment.ApplicationName">
+                    @string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_EmbeddedFormat, info1.ActiveAppAssembliesCount)
+                </span>
                 @if (info1.UnloadingAssembliesCount > 0)
                 {
-                    <span class="badge text-bg-light border text-body-secondary">Unloading: @info1.UnloadingAssembliesCount</span>
+                    <span class="badge text-bg-light border text-body-tertiary">
+                        @string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_UnloadingFormat, info1.UnloadingAssembliesCount)
+                    </span>
                 }
-                <span class="badge text-bg-primary">@info1.AppAssemblies.Count</span>
-                <span class="badge text-bg-secondary">@string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_TotalFormat, info1.TotalAssembliesCount)</span>
+                <span class="badge text-bg-light border text-body-secondary">
+                    @string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_ExternalFormat, info1.ExternalAssemblies.Count)
+                </span>
             </div>
             <div class="card-body p-0 overflow-x-auto">
                 <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
@@ -186,7 +192,7 @@
                 {
                     <details class="border-top">
                         <summary class="px-3 py-2 bg-body-tertiary text-body-secondary small user-select-none" style="cursor: pointer;">
-                            Microsoft / Third-Party (@info1.ExternalAssemblies.Count)
+                            @Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesExternalSectionTitle (@info1.ExternalAssemblies.Count)
                         </summary>
                         <div class="overflow-x-auto border-top">
                             <table class="table table-sm table-hover mb-0 font-monospace" style="font-size: 0.78rem;">
@@ -284,6 +290,9 @@
         public IReadOnlyList<AssemblyItemInfo> ExternalAssemblies { get; }
         public IReadOnlyList<KeyValuePair<string, string>> EnvVars { get; }
         public int UnloadingAssembliesCount { get; }
+
+        public int ActiveAppAssembliesCount
+            => AppAssemblies.Count - UnloadingAssembliesCount;
     }
 
 

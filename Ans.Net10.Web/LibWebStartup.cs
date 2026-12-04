@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-03
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -82,6 +82,7 @@ namespace Ans.Net10.Web
             if (options1.Serilog is not null && options1.Serilog.Enabled)
             {
                 const string logTemplate1 = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{Exception}\n";
+                const string errorLogTemplate1 = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{TraceId}] {Message:lj}{Exception}\n";
 
                 static DateTime funcLogHourKey1(LogEvent x) =>
                     new(x.Timestamp.Year, x.Timestamp.Month, x.Timestamp.Day, x.Timestamp.Hour, 0, 0, DateTimeKind.Utc);
@@ -164,7 +165,7 @@ namespace Ans.Net10.Web
                                     path: $"{basePath1}/{appName1}/{dateTime1:yyyy-MM}/warn_{dateTime1:dd-HH}.txt",
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
-                                    outputTemplate: logTemplate1
+                                    outputTemplate: errorLogTemplate1
                                 ),
                                 sinkMapCountLimit: 2))
 
@@ -177,7 +178,7 @@ namespace Ans.Net10.Web
                                     path: $"{basePath1}/{appName1}/{dateTime1:yyyy-MM}/err_{dateTime1:dd-HH}.txt",
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
-                                    outputTemplate: logTemplate1
+                                    outputTemplate: errorLogTemplate1
                                 ),
                                 sinkMapCountLimit: 2))
 
@@ -190,7 +191,7 @@ namespace Ans.Net10.Web
                                     path: $"{basePath1}/{appName1}/{dateTime1:yyyy-MM}/fatal_{dateTime1:dd-HH}.txt",
                                     rollingInterval: RollingInterval.Infinite,
                                     retainedFileCountLimit: null,
-                                    outputTemplate: logTemplate1
+                                    outputTemplate: errorLogTemplate1
                                 ),
                                 sinkMapCountLimit: 2));
                 });

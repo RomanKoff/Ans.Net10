@@ -1,0 +1,5 @@
+﻿- name: Анатомия и жизненный цикл рендеринга представлений
+  href: RazorViewLifecycle.md
+
+- name: Карта сайта
+  href: Sitemap.md

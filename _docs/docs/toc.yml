@@ -1,11 +1,8 @@
-- name: Ans.Net10.CMS
-  href: Ans.Net10.CMS/
+﻿- name: Статьи
+  href: Articles/
 
-- name: Ans.Net10.Web
+- name: Библиотека Ans.Net10.Images
+  href: Ans.Net10.Images/
+
+- name: Библиотека Ans.Net10.Web
   href: Ans.Net10.Web/
-
-- name: Обзор
-  href: article1.md
-
-- name: Теги карты сайта
-  href: sitemap-tags.md
