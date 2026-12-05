@@ -4,4 +4,14 @@
         <ProjectReference Include="..\Ans.Net10.Common\Ans.Net10.Common.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+
+        <Folder Include="Schema\" />
+
+        <Content Include="_Docs\Schema.xsd">
+            <SubType>Designer</SubType>
+        </Content>
+
+    </ItemGroup>
+
 </Project>

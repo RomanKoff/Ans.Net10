@@ -1,0 +1,524 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns="urn:ans:net10:codegen:schema"
+	   xsi:schemaLocation="urn:ans:net10:codegen:schema https://raw.githubusercontent.com/RomanKoff/Ans.Net10/refs/heads/main/Ans.Net10.Codegen/_Docs/Schema.xsd">
+
+
+    <catalog name="UP" title="Управление персонала">
+
+
+		<entity name="DepClass" type="Ordered"
+				headers="Класс подразделения|Классы подразделений|класса подразделения">
+
+			<property type="Varname" name="Code"
+					  mode="Unique" />
+
+			<property type="Text50" name="ShortTitle"
+					  mode="Unique" />
+
+			<property type="Text250" name="Title"
+					  mode="Unique" />
+
+			<property type="Text250" name="Props" hide="laed" />
+			<property type="Text250" name="Tags" hide="laed" />
+			<property type="Text250" name="Remark" hide="laed" />
+
+		</entity>
+
+
+		<entity name="Post"
+				headers="Должность|Должности|должности"
+				sorting="Title"
+				prohibits="d"
+				items-on-page="1000">
+
+			<property type="Text250" name="Title"
+					  mode="Unique"/>
+
+			<property type="Text250" name="Props" hide="laed" />
+			<property type="Text250" name="Tags" hide="laed" />
+			<property type="Text250" name="Remark" hide="laed" />
+
+		</entity>
+
+
+		<entity name="Person"
+				headers="Персоналия|Персоналии|персоналии"
+				sorting="FullName"
+				func-title="x.FullName"
+				custom-view-add="AddMod"
+				after-add="Edit"
+				items-on-page="1000">
+
+			<property type="Varname" name="Code"
+					  mode="Unique" />
+
+			<property type="Text100" name="FullName"
+					  title="Фамилия имя и отчество (полностью)"
+					  mode="Unique" />
+
+			<property type="Text50" name="LastName"
+					  title="Фамилия"
+					  mode="Required" />
+
+			<property type="Text50" name="Initials"
+					  title="Инициалы"
+					  mode="Required" />
+
+			<property type="Enum" name="Gender"
+					  enum-data="0=NotSpecified;1=Male;2=Female"
+					  enum-localization="0=не указан;1=мужской;2=женский" />
+
+			<property type="Text400" name="ProfileUrl"
+					  hide="l" />
+
+			<property type="Text400" name="ScienceTitles"
+					  title="Актуальная ученая степень и звание"
+					  hide="l" />
+
+			<property type="Text250" name="Address" hide="l" />
+			<property type="Text100" name="Emails" hide="l" />
+			<property type="Text100" name="Phones" hide="l" />
+			<property type="Text400" name="Links" hide="l" />
+
+			<property type="Bool" name="IsDisabled" />
+
+			<property type="Text250" name="Props" hide="laed" />
+			<property type="Text250" name="Tags" hide="laed" />
+			<property type="Text250" name="Remark" hide="laed" />
+			<property type="Text400" name="Memo" hide="laed" />
+
+		</entity>
+
+
+		<entity name="Dep" type="Tree"
+				headers="Подразделение|Подразделения|подразделения"
+				useinfo="true"
+				prohibits="d">
+
+			<property type="Reference" name="UPDepClass" />
+
+			<property type="Varname" name="Code"
+					  mode="Unique" />
+
+			<property type="Text400" name="Title"
+					  mode="Unique" />
+
+			<property type="Text50" name="ShortTitle" />
+
+			<property type="Text400" name="TitleAlt"
+					  title="Альтернативное название" />
+
+			<property type="Text50" name="ShortTitleAlt"
+					  title="Альтер. короткое название" />
+
+			<property type="Text400" name="TitleOld"
+					  title="Предыдущее название" />
+
+			<property type="Bool" name="IsGroup"
+					  title="Группа подразделений" />
+
+			<property type="Enum" name="Status"
+					  enum-data="0=Hidden;1=InStructure;2=Archive"
+					  enum-localization="0=Скрытый;1=В структуре;2=Архив"
+					  title="Статус" />
+
+			<!--
+			<property type="Bool" name="IsEnabled" />
+			<property type="Bool" name="IsDeleted" />
+			<property type="Bool" name="IsNotStruct" title="Вне структуры" />
+			-->
+
+			<property type="Text250" name="Address" />
+			<property type="Text100" name="Emails" />
+			<property type="Text100" name="Phones" />
+			<property type="Text400" name="Links" />
+
+			<property type="Text250" name="Props" hide="laed" />
+			<property type="Text250" name="Tags" hide="laed" />
+			<property type="Text250" name="Remark" hide="laed" />
+			<property type="Text400" name="Memo" hide="laed" />
+
+
+			<entity name="Contact" type="Ordered"
+					headers="Контакт подразделения|Контакты подразделения|контакта подразделения"
+					useinfo="true">
+
+				<property type="Reference" name="UPPost"
+						  mode="Required"
+						  title="Должность" />
+
+				<property type="Text100" name="PostAddon"
+						  title="Дополнение названия должности" />
+
+				<property type="Bool" name="IsActing"
+						  title="Исполняющий обязанности" />
+
+				<property type="Enum" name="Level"
+						  enum-data="0=Head;1=Deputy;2=Employee"
+						  enum-localization="0=Руководитель;1=Заместитель руководителя;2=Работник"
+						  short="Уровень"
+						  title="Иерархия внутри подразделения" />
+
+				<property type="Reference" name="UPPerson" />
+
+				<property type="Text250" name="Address" />
+				<property type="Text100" name="Emails" />
+				<property type="Text100" name="Phones" />
+				<property type="Text400" name="Links" />
+
+				<property type="Text250" name="Props" hide="laed" />
+				<property type="Text250" name="Tags" hide="laed" />
+				<property type="Text250" name="Remark" hide="laed" />
+				<property type="Text400" name="Memo" hide="laed" />
+
+			</entity>
+
+		</entity>
+
+
+	</catalog>
+
+
+
+	<catalog name="Sci" title="Наука">
+
+
+		<entity name="StandardType"
+				headers="Тип стандарта|Типы стандартов|типа стандарта"
+				sorting="Title">
+
+			<property type="Text50" name="Title"
+					  mode="Unique" />
+
+		</entity>
+		
+
+		<entity name="Standard"
+				headers="Стандарт|Стандарты|стандарта">
+
+			<property type="Text50" name="Number"
+					  title="Номер" />
+
+			<property type="Reference" name="SciStandardType"
+					  mode="Required"
+					  ctrl-reg-mode="Select" />
+			
+			<property type="Text50" name="Code"
+					  title="Код" />
+
+			<property type="Text50" name="Group"
+					  title="Группа" />
+
+			<property type="Text50" name="Funds"
+					  title="Фонды" />
+
+			<property type="Enum" name="Mediatype"
+					  title="Вид носителя"
+					  enum-data="0=File;1=Paper;3=All"
+					  enum-localization="0=Электронный;1=Бумажный;3=Комбинированный" />
+
+			<property type="Memo" name="Title"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Int" name="Year"
+					  title="Год издания" />
+
+			<property type="DateOnly" name="DateBegin"
+					  title="Дата ввода" />
+
+			<property type="DateOnly" name="DateEnd"
+					  title="Дата окончания" />
+
+			<property type="Text50" name="OldNTD"
+					  title="Принят взамен"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="DateOnly" name="DateCorr"
+					  title="Дата корректировки" />
+
+			<property type="Memo" name="Mod"
+					  title="Изменения"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Memo" name="ModText"
+					  title="Изменения (расш.)"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text250" name="File"
+					  title="Имя файла" />
+
+			<property type="Text250" name="Collection" />
+
+			<property type="Int" name="Period" />
+
+			<property type="Int" name="Cardfile" />
+
+		</entity>
+
+
+	</catalog>
+
+
+
+	<catalog name="Press" title="Пресс-служба">
+
+
+		<entity name="Media"
+				headers="Медиа-ресурс|Медиа-ресурсы|медиа-ресурса"
+				sorting="Title">
+
+			<property type="Text250" name="Title"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+		</entity>
+
+
+		<entity name="Smi"
+				headers="Публикация в сми|Публикации в сми|публикации в сми"
+				useinfo="true"
+				sorting="-Date">
+
+			<property type="DateOnly" name="Date"
+					  mode="Required"
+					  func-init-add="DateTime.Now.GetDateOnly()" />
+
+			<property type="Reference" name="PressMedia"
+					  mode="Required" />
+
+			<property type="Text400" name="Title"
+					  mode="Required"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text400" name="Url"
+					  title="Ссылка на публикацию"
+					  mode="Required"
+					  hide="l" />
+
+			<property type="Text250" name="Tags"
+					  description="Несколько тегов разделяются пробелом"
+					  sample="sciene studs" />
+
+		</entity>
+
+
+	</catalog>
+
+
+
+	<catalog name="Int" title="Международный отдел">
+
+
+		<entity name="Country"
+				headers="Страна|Страны|страны"
+				sorting="TitleRu"
+				func-title="x.TitleRu">
+
+			<property type="Text100" name="TitleRu"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix"
+					  show-slaves="City:TitleRu" />
+
+			<property type="Text100" name="FullTitleRu"
+					  description="Если отличается от названия на рус."
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text100" name="TitleEn"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text100" name="FullTitleEn"
+					  description="Если отличается от полного названия на англ."
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+
+			<entity name="City"
+					headers="Город|Города|города"
+					sorting="TitleRu"
+					func-title='$"{x.TitleRu} ({x.Ref_IntCountry?.TitleRu})"'>
+
+				<property type="Text100" name="TitleRu"
+						  mode="Required"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Text100" name="TitleEn"
+						  mode="Required"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Text100" name="ShortTitleRu"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Text100" name="ShortTitleEn"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Text100" name="ProvinceRu"
+						  title="Область/округ/штат (рус.)"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Text100" name="ProvinceEn"
+						  title="Область/округ/штат (англ.)"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+			</entity>
+
+		</entity>
+
+
+		<entity name="Doctype"
+				headers="Тип документа|Типы документов|типа документа"
+				sorting="Title">
+
+			<property type="Text100" name="Title"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+		</entity>
+
+
+		<entity name="Partner"
+				headers="Партнер|Партнеры|партнера"
+				sorting="Title"
+				func-title='$"{x.Title}{x.TitleRu.Make(" ({0})")}"'>
+
+			<property type="Text400" name="Title"
+					  title="Наименование на языке оригинала или английском языке"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text50" name="ShortTitle"
+					  title="Короткое международное название"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text400" name="TitleRu"
+					  title="Название на русском языке"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text50" name="ShortTitleRu"
+					  title="Короткое название на русском языке"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Reference" name="IntCountryCity"
+					  mode="Required" />
+
+			<property type="Text400" name="Site" />
+
+		</entity>
+
+
+		<entity name="Cooperation"
+				headers="Международная связь|Международные связи|международной связи"
+				sorting="-DateSigning"
+				useinfo="true">
+
+			<property type="DateOnly" name="DateSigning"
+					  title="Дата подписания"
+					  mode="Required" />
+
+			<property type="DateOnly" name="DateExpiration"
+					  title="Дата окончания" />
+
+			<property type="Reference" name="IntPartner"
+					  title="Партнер"
+					  mode="Required" />
+
+			<property type="Memo" name="Directions"
+					  title="Основные направления сотрудничества"
+					  mode="Required"
+					  ctrl-edit-css="html-article"
+					  func-decode-edit="SuppCrud.HtmlArticle_BeforeEdit"
+					  func-encode-save="SuppCrud.HtmlArticle_BeforeSave" />
+
+			<property type="Memo" name="Projects"
+					  title="Реализуемые проекты"
+					  ctrl-edit-css="html-article"
+					  func-decode-edit="SuppCrud.HtmlArticle_BeforeEdit"
+					  func-encode-save="SuppCrud.HtmlArticle_BeforeSave" />
+
+			<property type="Text400" name="Site" />
+
+
+			<manyref target="IntDoctype"></manyref>
+
+		</entity>
+
+
+		<entity name="Level"
+				headers="Уровень образования|Уровни образования|уровня образования"
+				type="Ordered">
+
+			<property type="Text250" name="Title"
+					  mode="Unique"
+					  ctrl-edit-css="typograf-string"
+					  func-fix="SuppCrud.TextInline_Fix" />
+
+			<property type="Text250" name="Props" hide="laed" />
+			<property type="Text250" name="Tags" hide="laed" />
+			<property type="Text250" name="Remark" hide="laed" />
+			<property type="Text400" name="Memo" hide="laed" />
+
+
+			<entity name="Program"
+					headers="Образовательния программа|Образовательные программы|образовательной программы"
+					sorting="Code"
+					custom-view-list="List2">
+
+				<property type="Text50" name="Code"
+						  mode="Unique" />
+
+				<property type="Text250" name="Title"
+						  mode="Unique"
+						  ctrl-edit-css="typograf-string"
+						  func-fix="SuppCrud.TextInline_Fix" />
+
+				<property type="Int" name="Price"
+						  mode="Required" />
+
+				<property type="Text100" name="Addon"
+						  title="Примечание"
+						  hide="l" />
+
+				<property type="Text250" name="ExternalLink"
+						  hide="l" />
+
+				<property type="Memo" name="Content"
+						  title="Описание"
+						  ctrl-edit-css="html-article"
+						  func-decode-edit="SuppCrud.HtmlArticle_BeforeEdit"
+						  func-encode-save="SuppCrud.HtmlArticle_BeforeSave" />
+
+				<property type="Text250" name="Props" hide="laed" />
+				<property type="Text250" name="Tags" hide="laed" />
+				<property type="Text250" name="Remark" hide="laed" />
+				<property type="Text400" name="Memo" hide="laed" />
+
+			</entity>
+
+		</entity>
+
+	</catalog>
+
+
+
+</schema>
