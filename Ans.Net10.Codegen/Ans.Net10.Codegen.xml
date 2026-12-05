@@ -4,5 +4,952 @@
         <name>Ans.Net10.Codegen</name>
     </assembly>
     <members>
+        <member name="T:Ans.Net10.Codegen.Schema.EntityNode">
+            <summary>
+            Представляет метаданные сущности (таблицы) в графе схемы генерации.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.EntityNode.#ctor(Ans.Net10.Codegen.Schema.CatalogNode,Ans.Net10.Codegen.Schema.EntityNode,System.String,System.String,System.Int32,Ans.Net10.Codegen.Schema.SchemaEntityType,Ans.Net10.Codegen.Schema.SchemaAfterAddAction,System.String,System.Boolean,System.Int32,System.Boolean,System.String,System.String,System.String,System.Boolean,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String)">
+            <summary>
+            Представляет метаданные сущности (таблицы) в графе схемы генерации.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Catalog">
+            <summary>
+            Родительский каталог сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Master">
+            <summary>
+            Главная сущность (владелец), если данная сущность является подчиненной.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.RawName">
+            <summary>
+            Исходное короткое имя сущности без префикса каталога.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Name">
+            <summary>
+            Полное программное имя сущности с учетом префикса каталога или владельца.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.NamePluralize">
+            <summary>
+            Имя сущности во множественном числе на английском языке.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Level">
+            <summary>
+            Уровень вложенности сущности в иерархии подчинения.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.EntityType">
+            <summary>
+            Структурный тип сущности (обычная, дерево, сортируемая).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.AfterAdd">
+            <summary>
+            Действие перехода после создания записи.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Prohibits">
+            <summary>
+            Строка флагов запрещенных операций (<c>a</c>, <c>e</c>, <c>d</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.AddUseinfo">
+            <summary>
+            Признак генерации системных полей аудита создания и изменения записи.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.ItemsOnPage">
+            <summary>
+            Количество элементов на странице по умолчанию.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsHidden">
+            <summary>
+            Признак скрытия сущности из стандартной навигации.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Headers">
+            <summary>
+            Локализованные формы заголовков сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Description">
+            <summary>
+            Описание сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Sorting">
+            <summary>
+            Строка сортировки списка по умолчанию.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsReadonly">
+            <summary>
+            Признак режима «только для чтения».
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.RegistrySorting">
+            <summary>
+            Строка сортировки элементов при формировании реестра.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.CustomListView">
+            <summary>
+            Имя пользовательского представления для списка.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.CustomAddView">
+            <summary>
+            Имя пользовательского представления для добавления.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.CustomEditView">
+            <summary>
+            Имя пользовательского представления для редактирования.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.CustomDeleteView">
+            <summary>
+            Имя пользовательского представления для удаления.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.FuncTitle">
+            <summary>
+            Выражение вычисления отображаемого заголовка записи.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.FuncViewTitle">
+            <summary>
+            Выражение вычисления заголовка записи на формах просмотра и удаления.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.AdditionalInterface">
+            <summary>
+            Имя дополнительного интерфейса, реализуемого сущностью.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Remark">
+            <summary>
+            Внутреннее примечание разработчика.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsManyref">
+            <summary>
+            Признак служебной таблицы связи «многие ко многим».
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsExtendedManyref">
+            <summary>
+            Признак расширенной связи «многие ко многим».
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.ManyrefTarget">
+            <summary>
+            Имя целевой сущности для связи «многие ко многим».
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsTree">
+            <summary>
+            Признак иерархической древовидной структуры.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.IsOrdered">
+            <summary>
+            Признак наличия поля ручной сортировки (<c>Order</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.HasMaster">
+            <summary>
+            Признак наличия главной (родительской) сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.NotAdd">
+            <summary>
+            Признак запрета создания новых записей.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.NotEdit">
+            <summary>
+            Признак запрета редактирования существующих записей.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.NotDelete">
+            <summary>
+            Признак запрета удаления записей.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Properties">
+            <summary>
+            Коллекция всех свойств (полей) сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Slaves">
+            <summary>
+            Коллекция подчиненных сущностей и связей «многие ко многим».
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.ReferencesTo">
+            <summary>
+            Исходящие ссылки внешнего ключа из данной сущности.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.ReferencesFrom">
+            <summary>
+            Входящие ссылки внешнего ключа на данную сущность.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.Extensions">
+            <summary>
+            Словарь пользовательских расширений кода (<c>target -> key -> code</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.ManyrefProperty">
+            <summary>
+            Свойство внешнего ключа на целевую сущность (для таблиц <c>ManyRef</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.SimpleManyrefs">
+            <summary>
+            Возвращает простые связи «многие ко многим» без дополнительных пользовательских полей.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EntityNode.AdvancedSlaves">
+            <summary>
+            Возвращает полноценные подчиненные сущности и расширенные связи «многие ко многим».
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.EntityNode.InitializeSystemFields">
+            <summary>
+            Инициализирует системные поля сущности (<c>MasterPtr</c>, <c>ParentPtr</c>, <c>Order</c> и целевой ключ <c>ManyRef</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.EntityNode.InitializeUseinfoFields">
+            <summary>
+            Инициализирует системные поля аудита (<c>DateCreate</c>, <c>CreateUser</c>, <c>DateUpdate</c>, <c>UpdateUser</c>), если включен флаг <see cref="P:Ans.Net10.Codegen.Schema.EntityNode.AddUseinfo"/>.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.PropertyNode">
+            <summary>
+            Представляет метаданные свойства (поля) сущности в графе схемы генерации.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ReferenceEntity">
+            <summary>
+            Разрешенный узел целевой сущности в графе.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncSql">
+            <summary>
+            Функция инициализации значения по умолчанию в SQL.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Name">
+            <summary>
+            Программное имя свойства (с суффиксом <c>Ptr</c> для внешних ключей).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.PropertyType">
+            <summary>
+            Прикладной тип свойства из схемы.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Mode">
+            <summary>
+            Режим обязательности и уникальности свойства.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Title">
+            <summary>
+            Полный отображаемый заголовок поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ShortTitle">
+            <summary>
+            Краткий заголовок для колонок таблиц.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Description">
+            <summary>
+            Подробное описание или подсказка к полю.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Sample">
+            <summary>
+            Пример заполнения поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.HelpLink">
+            <summary>
+            Ссылка на справочный раздел.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ShowSlaves">
+            <summary>
+            Правило отображения подчиненных записей (<c>Таблица:Поле</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Hide">
+            <summary>
+            Флаги скрытия поля на экранах (<c>l</c>, <c>a</c>, <c>e</c>, <c>d</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Readonly">
+            <summary>
+            Флаги запрета редактирования (<c>a</c>, <c>e</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsRefIncluding">
+            <summary>
+            Признак автоматической загрузки связанной сущности (<c>Include</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncInitAdd">
+            <summary>
+            Выражение инициализации поля при открытии формы создания.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncAdd">
+            <summary>
+            Выражение вычисления значения перед созданием записи.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncEdit">
+            <summary>
+            Выражение вычисления значения перед обновлением записи.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncFix">
+            <summary>
+            Функция нормализации значения после ввода пользователем.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncDecodeEdit">
+            <summary>
+            Функция декодирования значения перед редактированием.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncDecodeView">
+            <summary>
+            Функция декодирования значения перед просмотром.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.FuncEncodeSave">
+            <summary>
+            Функция кодирования значения перед сохранением в БД.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.Remark">
+            <summary>
+            Внутреннее примечание разработчика.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsSystem">
+            <summary>
+            Признак системного (служебного) поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.BaseCSharpType">
+            <summary>
+            Базовый тип данных в C# без учета модификатора допуска <c>null</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsValueType">
+            <summary>
+            Признак того, что тип является значимым (<c>struct</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsNullable">
+            <summary>
+            Признак допуска значения <c>null</c> в C# и БД.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsRequired">
+            <summary>
+            Признак обязательности заполнения поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsUnique">
+            <summary>
+            Признак уникальности значения поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsAbsoluteUnique">
+            <summary>
+            Признак глобальной уникальности по всей таблице.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.LengthMin">
+            <summary>
+            Минимально допустимая длина строки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.LengthMax">
+            <summary>
+            Максимально допустимая длина строки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.RegexTemplate">
+            <summary>
+            Шаблон регулярного выражения для проверки формата.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.PostgresColumnType">
+            <summary>
+            Явный тип колонки в PostgreSQL (если отличается от стандартного).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsMultiline">
+            <summary>
+            Признак многострочного текстового поля.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsEnum">
+            <summary>
+            Признак того, что свойство является перечислением.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsEnumGlobal">
+            <summary>
+            Признак ссылки на глобальное перечисление схемы.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.EnumTypeName">
+            <summary>
+            Имя типа перечисления.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.EnumData">
+            <summary>
+            Словарь элементов перечисления (<c>код -> имя</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.EnumLocalization">
+            <summary>
+            Словарь локализованных подписей перечисления (<c>код -> перевод</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsReference">
+            <summary>
+            Признак внешнего ключа на другую сущность.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ReferenceTarget">
+            <summary>
+            Программное имя целевой сущности (без суффикса <c>Ptr</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ReferenceDisplayName">
+            <summary>
+            Имя вычисляемого текстового поля для <c>ListItemDto</c> (например, <c>UPDepClassTitle</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.HideOnList">
+            <summary>
+            Скрывать поле в табличном списке.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.HideOnAdd">
+            <summary>
+            Скрывать поле на форме создания.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.HideOnEdit">
+            <summary>
+            Скрывать поле на форме редактирования.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.HideOnDetails">
+            <summary>
+            Скрывать поле на форме просмотра и удаления.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ReadonlyOnAdd">
+            <summary>
+            Поле только для чтения при создании.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.ReadonlyOnEdit">
+            <summary>
+            Поле только для чтения при редактировании.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsIncludedInListDto">
+            <summary>
+            Признак включения свойства в <c>ListItemDto</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.IsIncludedInEditDto">
+            <summary>
+            Признак включения свойства в <c>EditDto</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.CSharpTypeDeclaration">
+            <summary>
+            Полное объявление типа в C# с учетом модификатора допуска <c>null</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.PropertyNode.CSharpDefaultInitializer">
+            <summary>
+            Инициализатор по умолчанию для обязательных строковых свойств в C#.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.PropertyNode.FromXml(System.Xml.Linq.XElement,System.String,Ans.Net10.Codegen.Schema.FaceNode)">
+            <summary>
+            Создает узел свойства на основе XML-элемента <c>&lt;property&gt;</c> и унаследованных метаданных <see cref="T:Ans.Net10.Codegen.Schema.FaceNode"/>.
+            </summary>
+            <param name="el">XML-элемент свойства.</param>
+            <param name="rawName">Исходное имя свойства из атрибута <c>name</c>.</param>
+            <param name="commonFace">Глобальные метаданные отображения (если найдены по имени).</param>
+            <returns>Инициализированный экземпляр <see cref="T:Ans.Net10.Codegen.Schema.PropertyNode"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.PropertyNode.CreateSystemReference(System.String,System.String,System.Boolean)">
+            <summary>
+            Создает системное свойство внешнего ключа (<c>MasterPtr</c>, <c>ParentPtr</c> или целевой ключ <c>ManyRef</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.PropertyNode.CreateSystemInt(System.String)">
+            <summary>
+            Создает системное целочисленное свойство (например, <c>Order</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.PropertyNode.CreateSystemAuditDateTime(System.String)">
+            <summary>
+            Создает системное поле даты и времени аудита в формате UTC.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.PropertyNode.CreateSystemAuditUser(System.String,System.Boolean)">
+            <summary>
+            Создает системное строковое поле идентификатора пользователя аудита.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaGraph">
+            <summary>
+            Представляет корневой семантический граф разобранной схемы генерации.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.SchemaGraph.CommonFaces">
+            <summary>
+            Словарь глобальных описаний полей (метаданных отображения).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.SchemaGraph.CommonEnums">
+            <summary>
+            Словарь глобальных перечислений схемы.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.SchemaGraph.Catalogs">
+            <summary>
+            Коллекция предметных каталогов схемы.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.SchemaGraph.AllEntities">
+            <summary>
+            Возвращает плоскую последовательность всех сущностей во всех каталогах.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.SchemaGraph.FindEntity(System.String)">
+            <summary>
+            Выполняет поиск сущности по её полному имени (включая префикс каталога).
+            </summary>
+            <param name="fullName">Полное программное имя сущности.</param>
+            <returns>Найденный узел сущности <see cref="T:Ans.Net10.Codegen.Schema.EntityNode"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.SchemaGraph.ResolveReferences">
+            <summary>
+            Связывает все внешние ключи (<see cref="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Reference"/>) с целевыми сущностями графа.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.FaceNode">
+            <summary>
+            Представляет метаданные визуального отображения поля в интерфейсе.
+            </summary>
+            <param name="Name">Программное имя поля.</param>
+            <param name="Title">Полный заголовок поля.</param>
+            <param name="ShortTitle">Краткий заголовок для колонок таблиц.</param>
+            <param name="Description">Подробное описание или подсказка.</param>
+            <param name="Sample">Пример заполнения значения.</param>
+            <param name="HelpLink">Ссылка на справочную документацию.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.FaceNode.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Представляет метаданные визуального отображения поля в интерфейсе.
+            </summary>
+            <param name="Name">Программное имя поля.</param>
+            <param name="Title">Полный заголовок поля.</param>
+            <param name="ShortTitle">Краткий заголовок для колонок таблиц.</param>
+            <param name="Description">Подробное описание или подсказка.</param>
+            <param name="Sample">Пример заполнения значения.</param>
+            <param name="HelpLink">Ссылка на справочную документацию.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.Name">
+            <summary>Программное имя поля.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.Title">
+            <summary>Полный заголовок поля.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.ShortTitle">
+            <summary>Краткий заголовок для колонок таблиц.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.Description">
+            <summary>Подробное описание или подсказка.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.Sample">
+            <summary>Пример заполнения значения.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.HelpLink">
+            <summary>Ссылка на справочную документацию.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.FaceNode.Remark">
+            <summary>Внутреннее примечание разработчика.</summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.EnumNode">
+            <summary>
+            Представляет описание перечисления в схеме.
+            </summary>
+            <param name="Name">Имя перечисления.</param>
+            <param name="Data">Сериализованная строка пар <c>код=имя</c>.</param>
+            <param name="Localization">Сериализованная строка пар <c>код=перевод</c>.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.EnumNode.#ctor(System.String,System.String,System.String,System.String)">
+            <summary>
+            Представляет описание перечисления в схеме.
+            </summary>
+            <param name="Name">Имя перечисления.</param>
+            <param name="Data">Сериализованная строка пар <c>код=имя</c>.</param>
+            <param name="Localization">Сериализованная строка пар <c>код=перевод</c>.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EnumNode.Name">
+            <summary>Имя перечисления.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EnumNode.Data">
+            <summary>Сериализованная строка пар <c>код=имя</c>.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EnumNode.Localization">
+            <summary>Сериализованная строка пар <c>код=перевод</c>.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.EnumNode.Remark">
+            <summary>Внутреннее примечание разработчика.</summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.ReferenceLink">
+            <summary>
+            Описывает направленную связь внешнего ключа между исходной и целевой сущностями.
+            </summary>
+            <param name="SourceEntity">Сущность, содержащая внешний ключ.</param>
+            <param name="TargetEntity">Целевая справочная или родительская сущность.</param>
+            <param name="Property">Свойство внешнего ключа.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.ReferenceLink.#ctor(Ans.Net10.Codegen.Schema.EntityNode,Ans.Net10.Codegen.Schema.EntityNode,Ans.Net10.Codegen.Schema.PropertyNode)">
+            <summary>
+            Описывает направленную связь внешнего ключа между исходной и целевой сущностями.
+            </summary>
+            <param name="SourceEntity">Сущность, содержащая внешний ключ.</param>
+            <param name="TargetEntity">Целевая справочная или родительская сущность.</param>
+            <param name="Property">Свойство внешнего ключа.</param>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.ReferenceLink.SourceEntity">
+            <summary>Сущность, содержащая внешний ключ.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.ReferenceLink.TargetEntity">
+            <summary>Целевая справочная или родительская сущность.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.ReferenceLink.Property">
+            <summary>Свойство внешнего ключа.</summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.CatalogNode">
+            <summary>
+            Представляет предметный каталог (модуль) схемы генерации.
+            </summary>
+            <param name="Name">Программный префикс каталога.</param>
+            <param name="Title">Отображаемый заголовок каталога.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.CatalogNode.#ctor(System.String,System.String,System.String)">
+            <summary>
+            Представляет предметный каталог (модуль) схемы генерации.
+            </summary>
+            <param name="Name">Программный префикс каталога.</param>
+            <param name="Title">Отображаемый заголовок каталога.</param>
+            <param name="Remark">Внутреннее примечание разработчика.</param>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.CatalogNode.Name">
+            <summary>Программный префикс каталога.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.CatalogNode.Title">
+            <summary>Отображаемый заголовок каталога.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.CatalogNode.Remark">
+            <summary>Внутреннее примечание разработчика.</summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.CatalogNode.Entities">
+            <summary>
+            Коллекция всех сущностей, входящих в каталог.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Schema.CatalogNode.TopEntities">
+            <summary>
+            Возвращает только корневые (верхнеуровневые) сущности каталога.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaLoader">
+            <summary>
+            Выполняет асинхронную загрузку, XSD-валидацию и построение семантического графа схемы генерации.
+            </summary>
+            <param name="logger">Экземпляр логгера для записи диагностических событий.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.SchemaLoader.#ctor(Microsoft.Extensions.Logging.ILogger{Ans.Net10.Codegen.Schema.SchemaLoader})">
+            <summary>
+            Выполняет асинхронную загрузку, XSD-валидацию и построение семантического графа схемы генерации.
+            </summary>
+            <param name="logger">Экземпляр логгера для записи диагностических событий.</param>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Schema.SchemaLoader.LoadAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно считывает XML-файл описания схемы, проверяет его по XSD и формирует граф метаданных.
+            </summary>
+            <param name="xmlPath">Путь к XML-файлу описания схемы.</param>
+            <param name="xsdPath">Путь к файлу XSD-схемы валидации.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Построенный и разрешенный граф схемы <see cref="T:Ans.Net10.Codegen.Schema.SchemaGraph"/>.</returns>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema._Consts">
+            <summary>
+            Содержит системные константы и базовые регулярные выражения для разбора схемы генерации.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema._Consts.TARGET_NAMESPACE">
+            <summary>
+            Целевое пространство имен XML-схемы.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema._Consts.REGEX_NAME">
+            <summary>
+            Регулярное выражение для проверки стандартных имен.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema._Consts.REGEX_VARNAME">
+            <summary>
+            Регулярное выражение для проверки программных идентификаторов в PascalCase.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema._Consts.REGEX_EMAIL">
+            <summary>
+            Регулярное выражение для проверки адресов электронной почты.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaEntityType">
+            <summary>
+            Определяет структурный тип сущности в схеме данных.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaEntityType.Normal">
+            <summary>
+            Обычная плоская таблица.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaEntityType.Tree">
+            <summary>
+            Иерархическая древовидная таблица с самоссылкой.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaEntityType.Ordered">
+            <summary>
+            Таблица с явным порядком сортировки элементов.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaAfterAddAction">
+            <summary>
+            Определяет действие перехода после успешного создания записи.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaAfterAddAction.List">
+            <summary>
+            Переход к списку записей.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaAfterAddAction.Edit">
+            <summary>
+            Переход к редактированию созданной записи.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaPropertyType">
+            <summary>
+            Определяет поддерживаемые прикладные типы свойств сущности.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Text50">
+            <summary>
+            Строка до 50 символов.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Text100">
+            <summary>
+            Строка до 100 символов.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Text250">
+            <summary>
+            Строка до 250 символов.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Text400">
+            <summary>
+            Строка до 400 символов.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Memo">
+            <summary>
+            Многострочный текст.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Name">
+            <summary>
+            Наименование или заголовок.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Varname">
+            <summary>
+            Системный идентификатор.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Email">
+            <summary>
+            Адрес электронной почты.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Int">
+            <summary>
+            Целое 32-битное число.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Long">
+            <summary>
+            Целое 64-битное число.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Float">
+            <summary>
+            Число с плавающей точкой одинарной точности.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Double">
+            <summary>
+            Число с плавающей точкой двойной точности.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Decimal">
+            <summary>
+            Десятичное число фиксированной точности.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.DateTimeLocal">
+            <summary>
+            Дата и время без часового пояса (timestamp without time zone).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.DateTimeUtc">
+            <summary>
+            Дата и время в формате UTC (timestamp with time zone).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.DateOnly">
+            <summary>
+            Календарная дата без времени.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.TimeOnly">
+            <summary>
+            Время суток без даты.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Bool">
+            <summary>
+            Логическое значение.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Enum">
+            <summary>
+            Перечисление (целочисленный код).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Set">
+            <summary>
+            Набор строковых ключей с разделителем.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Reference">
+            <summary>
+            Внешний ключ на другую сущность.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Guid">
+            <summary>
+            Глобальный уникальный идентификатор (UUID).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Json">
+            <summary>
+            Структурированные данные JSON (jsonb).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyType.Text">
+            <summary>
+            Текст неограниченной длины.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaPropertyMode">
+            <summary>
+            Определяет режим обязательности и уникальности свойства сущности.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyMode.Normal">
+            <summary>
+            Обычное необязательное поле.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyMode.Required">
+            <summary>
+            Обязательное для заполнения поле.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyMode.Unique">
+            <summary>
+            Уникальное значение в пределах владельца (или всей таблицы для главной сущности).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaPropertyMode.AbsoluteUnique">
+            <summary>
+            Абсолютно уникальное значение по всей таблице.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Codegen.Schema.SchemaRegistryMode">
+            <summary>
+            Определяет режим визуального отображения реестра в интерфейсе.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaRegistryMode.Auto">
+            <summary>
+            Автоматический выбор компонента.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaRegistryMode.Inputs">
+            <summary>
+            Группа переключателей или флажков.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Codegen.Schema.SchemaRegistryMode.Select">
+            <summary>
+            Выпадающий список выбора.
+            </summary>
+        </member>
     </members>
 </doc>

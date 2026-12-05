@@ -1,0 +1,113 @@
+﻿// rev 2026-12-05
+
+using Ans.Net10.Common.Crud;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
+
+namespace Ans.Net10.Common.Attributes
+{
+
+    /// <summary>
+    /// Указывает прикладной тип CRUD-поля для свойства, поля или параметра,
+    /// используемый при автоматической генерации и валидации форм.
+    /// </summary>
+    /// <param name="type">Значение перечисления <see cref="CrudFieldTypeEnum"/>, определяющее тип поля.</param>
+    [AttributeUsage(
+        AttributeTargets.Property
+        | AttributeTargets.Field
+        | AttributeTargets.Parameter,
+        AllowMultiple = false)]
+    public class AnsFieldAttribute(
+        CrudFieldTypeEnum type)
+        : Attribute
+    {
+        /// <summary>
+        /// Возвращает прикладной тип CRUD-поля.
+        /// </summary>
+        public CrudFieldTypeEnum CrudType { get; } = type;
+    }
+
+
+
+    /// <summary>
+    /// Атрибут проверки обязательности заполнения поля с локализованным сообщением об ошибке
+    /// из ресурсов <see cref="Resources.Form.Text_ValueIsRequired"/>.
+    /// </summary>
+    public class AnsRequiredAttribute
+        : RequiredAttribute
+    {
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="AnsRequiredAttribute"/>.
+        /// </summary>
+        public AnsRequiredAttribute()
+        {
+            ErrorMessage = Resources.Form.Text_ValueIsRequired;
+        }
+    }
+
+
+
+    /// <summary>
+    /// Атрибут проверки максимально допустимой длины строки или коллекции с локализованным сообщением об ошибке
+    /// из шаблона <see cref="Resources.Form.Template_LengthMaxLimit"/>.
+    /// </summary>
+    public class AnsLengthMaxAttribute
+        : MaxLengthAttribute
+    {
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="AnsLengthMaxAttribute"/>.
+        /// </summary>
+        /// <param name="length">Максимально допустимая длина значения.</param>
+        public AnsLengthMaxAttribute(
+            int length)
+            : base(length)
+        {
+            ErrorMessage = string.Format(
+                Resources.Form.Template_LengthMaxLimit, length);
+        }
+    }
+
+
+
+    /// <summary>
+    /// Атрибут проверки минимально допустимой длины строки или коллекции с локализованным сообщением об ошибке
+    /// из шаблона <see cref="Resources.Form.Template_LengthMinLimit"/>.
+    /// </summary>
+    public class AnsLengthMinAttribute
+        : MinLengthAttribute
+    {
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="AnsLengthMinAttribute"/>.
+        /// </summary>
+        /// <param name="length">Минимально допустимая длина значения.</param>
+        public AnsLengthMinAttribute(
+            int length)
+            : base(length)
+        {
+            ErrorMessage = string.Format(
+                Resources.Form.Template_LengthMinLimit, length);
+        }
+    }
+
+
+
+    /// <summary>
+    /// Атрибут проверки соответствия строкового значения регулярному выражению с локализованным сообщением об ошибке
+    /// из ресурсов <see cref="Resources.Form.Text_ValueDoesNotFit"/>.
+    /// </summary>
+    public class AnsRegexAttribute
+        : RegularExpressionAttribute
+    {
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="AnsRegexAttribute"/>.
+        /// </summary>
+        /// <param name="pattern">Шаблон регулярного выражения для проверки значения.</param>
+        public AnsRegexAttribute(
+            [StringSyntax(StringSyntaxAttribute.Regex)] string pattern)
+            : base(pattern)
+        {
+            ErrorMessage = Resources.Form.Text_ValueDoesNotFit;
+        }
+    }
+
+}

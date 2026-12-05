@@ -6,8 +6,6 @@
 
     <ItemGroup>
 
-        <Folder Include="Schema\" />
-
         <Content Include="_Docs\Schema.xsd">
             <SubType>Designer</SubType>
         </Content>
