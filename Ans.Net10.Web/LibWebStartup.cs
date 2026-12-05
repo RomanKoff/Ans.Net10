@@ -1,9 +1,10 @@
-﻿// rev 2026-12-03
+﻿// rev 2026-12-04
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
 using Ans.Net10.Web.Api;
 using Ans.Net10.Web.Areas.Ans;
+using Ans.Net10.Web.Auth;
 using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Middlewares;
 using Ans.Net10.Web.Services;
@@ -18,6 +19,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.WebEncoders;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
 using System.Globalization;
@@ -312,6 +315,82 @@ namespace Ans.Net10.Web
         }
 
 
+        /// <summary>
+        /// Выполняет централизованную регистрацию сервисов библиотеки для динамических веб-приложений АРМ и Web API,
+        /// включая подсистемы аутентификации (API-ключи, OIDC), политики авторизации и документацию OpenAPI/Scalar.
+        /// </summary>
+        /// <param name="builder">Архитектурный строитель веб-приложения <see cref="WebApplicationBuilder"/>.</param>
+        /// <returns>Строитель <see cref="WebApplicationBuilder"/> для последующей кастомизации конвейера.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
+        /// </exception>
+        public static WebApplicationBuilder Add_AnsNet10WebArm(
+            this WebApplicationBuilder builder)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+
+            builder.Add_AnsNet10Web();
+
+            var options1 = AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
+
+            if (options1.ApiKey is not null)
+            {
+                builder.Services
+                    .AddAuthentication(o =>
+                    {
+                        o.DefaultAuthenticateScheme = ApiKeyDefaults.AuthenticationScheme;
+                        o.DefaultChallengeScheme = ApiKeyDefaults.AuthenticationScheme;
+                    })
+                    .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(
+                        ApiKeyDefaults.AuthenticationScheme,
+                        null);
+            }
+
+            builder.Services.AddAuthorization(o => o.AddAnsPolicies());
+
+            if (_isScalarActive(options1))
+            {
+                builder.Services.AddOpenApi(o =>
+                {
+                    if (options1.ApiKey is not null)
+                    {
+                        var headerName1 = string.IsNullOrWhiteSpace(options1.ApiKey.HeaderName)
+                            ? ApiKeyDefaults.DefaultHeaderName
+                            : options1.ApiKey.HeaderName.Trim();
+
+                        o.AddDocumentTransformer((document, context, cancellationToken) =>
+                        {
+                            var scheme1 = new OpenApiSecurityScheme
+                            {
+                                Type = SecuritySchemeType.ApiKey,
+                                Name = headerName1,
+                                In = ParameterLocation.Header,
+                                Description = $"API key authentication via '{headerName1}' header."
+                            };
+
+                            document.Components ??= new OpenApiComponents();
+                            document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+                            document.Components.SecuritySchemes[ApiKeyDefaults.AuthenticationScheme] = scheme1;
+
+                            document.Security ??= [];
+                            document.Security.Add(new OpenApiSecurityRequirement
+                            {
+                                [new OpenApiSecuritySchemeReference(ApiKeyDefaults.AuthenticationScheme, document)] = []
+                            });
+
+                            return Task.CompletedTask;
+                        });
+                    }
+                });
+            }
+
+            SuppConsole.WriteColor(ConsoleColor.Yellow, "\nAdd_AnsNet10WebArm() — OK");
+            SuppConsole.WriteColor(ConsoleColor.Yellow, "\n======================================\n\n");
+
+            return builder;
+        }
+
+
         /* methods */
 
 
@@ -432,7 +511,14 @@ namespace Ans.Net10.Web
             if (options1.UseSession)
                 app.UseSession();
 
-            //--- custom application pipeline (auth, rate limiting, etc.)
+            //--- authentication & authorization
+            if (options1.ApiKey is not null)
+            {
+                app.UseAuthentication();
+                app.UseAuthorization();
+            }
+
+            //--- custom application pipeline (rate limiting, extra middlewares, etc.)
             configurePipeline?.Invoke(app);
 
             //--- static assets
@@ -483,6 +569,69 @@ namespace Ans.Net10.Web
             }
 
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\nUse_AnsNet10WebAppAsync() — OK");
+            SuppConsole.WriteColor(ConsoleColor.Yellow, "\n======================================\n\n");
+        }
+
+
+        /// <summary>
+        /// Асинхронно конфигурирует конвейер обработки входящих HTTP-запросов для веб-приложений АРМ и Web API.
+        /// </summary>
+        /// <param name="app">Экземпляр выполняемого веб-приложения <see cref="WebApplication"/>.</param>
+        /// <param name="sitemapBuilder">Опциональный делегат для программного дополнения карты сайта при инициализации.</param>
+        /// <param name="configurePipeline">
+        /// Опциональный делегат для встраивания дополнительных прикладных middleware.
+        /// </param>
+        /// <param name="configureScalar">
+        /// Опциональный делегат для дополнительной настройки интерфейса документации <see cref="Scalar.AspNetCore.ScalarOptions"/>.
+        /// </param>
+        /// <returns>Задача, представляющая асинхронную операцию настройки конвейера.</returns>
+        /// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="app"/> равен <see langword="null"/>.</exception>
+        public static async Task Use_AnsNet10WebArmAsync(
+            this WebApplication app,
+            Action<SitemapBuilder>? sitemapBuilder = null,
+            Action<WebApplication>? configurePipeline = null,
+            Action<Scalar.AspNetCore.ScalarOptions>? configureScalar = null)
+        {
+            ArgumentNullException.ThrowIfNull(app);
+
+            var options1 = app.Services.GetRequiredService<LibWebOptions>();
+
+            await app
+                .Use_AnsNet10WebAsync(sitemapBuilder, configurePipeline)
+                .ConfigureAwait(false);
+
+            if (_isScalarActive(options1))
+            {
+                var scalarOpts1 = options1.Scalar!;
+                var title1 = scalarOpts1.Title
+                    ?? options1.AppTitle
+                    ?? options1.AppName
+                    ?? app.Environment.ApplicationName;
+                var prefix1 = string.IsNullOrWhiteSpace(scalarOpts1.RoutePrefix)
+                    ? "/scalar"
+                    : $"/{scalarOpts1.RoutePrefix.Trim().Trim('/')}";
+
+                app.MapOpenApi();
+                app.MapScalarApiReference(prefix1, o =>
+                {
+                    o.WithTitle(title1);
+                    o.WithTheme(ScalarTheme.Default);
+                    o.HiddenClients = true;
+                    o.HideDeveloperTools();
+                    o.HideDocumentDownload();
+                    o.OpenApiRoutePattern = "/openapi/{documentName}.json";
+
+                    if (scalarOpts1.ShowOperationId)
+                        o.ShowOperationId();
+
+                    if (options1.ApiKey is not null)
+                        o.AddPreferredSecuritySchemes(ApiKeyDefaults.AuthenticationScheme);
+
+                    configureScalar?.Invoke(o);
+                });
+            }
+
+            SuppConsole.WriteColor(ConsoleColor.Yellow, "\nUse_AnsNet10WebArmAsync() — OK");
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\n======================================\n\n");
         }
 
@@ -547,6 +696,14 @@ namespace Ans.Net10.Web
             catch
             {
             }
+        }
+
+
+        private static bool _isScalarActive(
+            LibWebOptions options)
+        {
+            return options.Scalar is { Enabled: true }
+                && (!options.Scalar.OnlyInDeveloperMode || options.UseDeveloperMode);
         }
 
     }

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-04
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -255,20 +255,8 @@ namespace Ans.Net10.Web.Services
         private bool _checkSubnet(
             string? allowedSubnet)
         {
-            if (string.IsNullOrWhiteSpace(allowedSubnet))
-                return false;
-
-            if (!_current.Options.UseDeveloperMode
-                && _current.Options.Proxy is not { UseForwardedHeaders: true })
-                return false;
-
-            return allowedSubnet.Trim().ToLowerInvariant() switch
-            {
-                "admin" => _current.Network.IsAdmin,
-                "safe" => _current.Network.IsSafe,
-                "allow" => _current.Network.IsAllow,
-                _ => false
-            };
+            return _current.Network.IsRelateZone(
+                allowedSubnet, requireTrustedProxyInProd: true);
         }
 
 

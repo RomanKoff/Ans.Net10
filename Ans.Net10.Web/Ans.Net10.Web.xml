@@ -18,13 +18,33 @@
             Методы расширения для подключения диагностических и административных API-обработчиков библиотеки в конечном приложении.
             </summary>
         </member>
+        <member name="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_ENDPOINT_PATTERN">
+            <summary>
+            Базовый префикс маршрутов по умолчанию для внутренних системных API библиотеки (<c>"/api-ans"</c>).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_CONSOLE_ENDPOINT_PATTERN">
+            <summary>
+            Префикс маршрута по умолчанию для API системной веб-консоли (<c>"/api-ans/console"</c>).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_COMPILE_ENDPOINT_PATTERN">
+            <summary>
+            Префикс маршрута по умолчанию для API динамической компиляции Razor-представлений (<c>"/api-ans/compile"</c>).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_ACCESS_ENDPOINT_PATTERN">
+            <summary>
+            Префикс маршрута по умолчанию для API управления системным доступом (<c>"/api-ans/access"</c>).
+            </summary>
+        </member>
         <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Console(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
             <summary>
             Регистрирует конечные точки получения новых записей журнала (<c>/updates</c>) и очистки буфера (<c>/clear</c>),
             защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
             </summary>
             <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <c>"/api/ans/console"</c>).</param>
+            <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_CONSOLE_ENDPOINT_PATTERN"/>).</param>
             <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_Compile(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
@@ -33,7 +53,7 @@
             защищенные фильтром <see cref="T:Ans.Net10.Web.Api.AnsSystemAccessEndpointFilter"/>.
             </summary>
             <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <c>"/api/ans/compile"</c>).</param>
+            <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_COMPILE_ENDPOINT_PATTERN"/>).</param>
             <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Api.Exts_AnsApi.AnsApi_SystemAccess(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
@@ -42,7 +62,7 @@
             по персональному ключу системного доступа.
             </summary>
             <param name="endpoints">Построитель маршрутов приложения.</param>
-            <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <c>"/api/ans/access"</c>).</param>
+            <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_ACCESS_ENDPOINT_PATTERN"/>).</param>
             <returns>Группа маршрутов <see cref="T:Microsoft.AspNetCore.Routing.RouteGroupBuilder"/> для дополнительной настройки.</returns>
         </member>
         <member name="T:Ans.Net10.Web.Api.AnsBatchViewsCompileResult">
@@ -203,6 +223,40 @@
             <inheritdoc />
         </member>
         <member name="M:Ans.Net10.Web.Attributes.SubnetAccessAttribute.CreateInstance(System.IServiceProvider)">
+            <inheritdoc />
+        </member>
+        <member name="T:Ans.Net10.Web.Auth.ApiKeyDefaults">
+            <summary>
+            Предоставляет константы для настройки схемы аутентификации по API-ключам.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Web.Auth.ApiKeyDefaults.AuthenticationScheme">
+            <summary>
+            Имя схемы аутентификации по API-ключам по умолчанию.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Web.Auth.ApiKeyDefaults.DefaultHeaderName">
+            <summary>
+            Имя HTTP-заголовка для передачи API-ключа по умолчанию.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Web.Auth.ApiKeyAuthenticationOptions">
+            <summary>
+            Параметры схемы аутентификации <see cref="T:Ans.Net10.Web.Auth.ApiKeyAuthenticationHandler"/>.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Web.Auth.ApiKeyAuthenticationHandler">
+            <summary>
+            Обработчик аутентификации ASP.NET Core, выполняющий проверку входящих HTTP-запросов 
+            на основе персональных API-ключей, заданных в конфигурации приложения.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Auth.ApiKeyAuthenticationHandler.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Ans.Net10.Web.Auth.ApiKeyAuthenticationOptions},Microsoft.Extensions.Logging.ILoggerFactory,System.Text.Encodings.Web.UrlEncoder,Ans.Net10.Web.LibWebOptions,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.Auth.ApiKeyAuthenticationHandler"/>.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Auth.ApiKeyAuthenticationHandler.HandleAuthenticateAsync">
             <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Web.Compilation.AnsMetadataReferenceProvider">
@@ -2553,11 +2607,6 @@
             Строковое имя файла шаблона или <see langword="null"/>, если системный шаблон разметки не используется.
             </value>
         </member>
-        <member name="P:Ans.Net10.Web.LibWebOptions.SystemToken">
-            <summary>
-            Получает или задает системный токен безопасности приложения.
-            </summary>
-        </member>
         <member name="P:Ans.Net10.Web.LibWebOptions.UseDeveloperMode">
             <summary>
             Получает или задает флаг режима разработки.
@@ -2594,6 +2643,11 @@
             </summary>
             <returns>Объект конфигурации логера <see cref="T:Ans.Net10.Web.SerilogOptions"/>.</returns>
         </member>
+        <member name="P:Ans.Net10.Web.LibWebOptions.Scalar">
+            <summary>
+            Получает или задает параметры конфигурации встроенной документации OpenAPI и UI Scalar.
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Web.LibWebOptions.DataProtection">
             <summary>
             Получает или задает параметры конфигурации подсистемы защиты данных (Data Protection).
@@ -2603,6 +2657,11 @@
         <member name="P:Ans.Net10.Web.LibWebOptions.Proxy">
             <summary>
             Получает или задает параметры обработки заголовков обратного прокси-сервера (Nginx/IIS).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.LibWebOptions.ApiKey">
+            <summary>
+            Получает или задает параметры аутентификации Web API на основе персональных API-ключей.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.LibWebOptions.Meta">
@@ -2776,7 +2835,7 @@
             маркеры выхода из каталога (например, "../logs")
             и абсолютные пути (например, "/var/log/my_apps" или "C:/Logs/MyProject").
             </summary>
-            <returns>Строка базового пути к каталогу логов (по умолчанию — "logs").</returns>
+            <returns>Строка базового пути к каталогу логов (по умолчанию — "../_LOGS").</returns>
         </member>
         <member name="P:Ans.Net10.Web.SerilogOptions.MinimumLevel">
             <summary>
@@ -2805,6 +2864,38 @@
             Получает или задает срок хранения файлов журналов в днях (по умолчанию <c>30</c>; <c>0</c> — хранить бессрочно).
             </summary>
         </member>
+        <member name="T:Ans.Net10.Web.ScalarOptions">
+            <summary>
+            Параметры конфигурации генерации спецификации OpenAPI и интерактивной документации Scalar.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ScalarOptions.Enabled">
+            <summary>
+            Получает или задает флаг активации OpenAPI и интерфейса Scalar (по умолчанию <see langword="true"/>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ScalarOptions.Title">
+            <summary>
+            Получает или задает заголовок страницы документации API.
+            Если равен <see langword="null"/>, используется <see cref="P:Ans.Net10.Web.LibWebOptions.AppTitle"/> или <see cref="P:Ans.Net10.Web.LibWebOptions.AppName"/>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ScalarOptions.RoutePrefix">
+            <summary>
+            Получает или задает базовый путь маршрута интерфейса Scalar (по умолчанию <c>"/scalar"</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ScalarOptions.OnlyInDeveloperMode">
+            <summary>
+            Получает или задает флаг ограничения работы OpenAPI и Scalar только средой разработки 
+            (<see cref="P:Ans.Net10.Web.LibWebOptions.UseDeveloperMode"/>). По умолчанию <see langword="false"/>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ScalarOptions.ShowOperationId">
+            <summary>
+            Получает или задает флаг отображения уникальных идентификаторов операций (<c>operationId</c>).
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Web.DataProtectionOptions">
             <summary>
             Настройки встроенной интеграции службы ASP.NET Core Data Protection.
@@ -2815,7 +2906,7 @@
             Получает или задает базовый путь для персистентного хранения ключей шифрования.
             Поддерживает относительные пути (например, "data-protection"), маркеры выхода (например, "../data-protection") и абсолютные пути.
             </summary>
-            <returns>Строка базового пути к каталогу ключей (по умолчанию — "data-protection").</returns>
+            <returns>Строка базового пути к каталогу ключей (по умолчанию — "../_DP").</returns>
         </member>
         <member name="P:Ans.Net10.Web.DataProtectionOptions.CertificatePath">
             <summary>
@@ -2852,6 +2943,50 @@
             <summary>
             Получает или задает максимальное количество промежуточных прокси-серверов в цепочке заголовков X-Forwarded-* (по умолчанию 1).
             Увеличьте до 2, если запрос проходит последовательно через два балансировщика (например, IIS/Nginx -> YARP -> приложение).
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Web.ApiKeyOptions">
+            <summary>
+            Параметры конфигурации аутентификации Web API по персональным API-ключам.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.HeaderName">
+            <summary>
+            Получает или задает имя HTTP-заголовка для передачи API-ключа (по умолчанию <c>"X-Api-Key"</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.Clients">
+            <summary>
+            Получает или задает словарь доверенных получателей (приложений или пользователей) 
+            и PBKDF2-хэшей их персональных API-ключей.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.AllowedSubnet">
+            <summary>
+            Получает или задает опциональное имя разрешенной группы подсетей из <see cref="T:Ans.Net10.Web.SubnetsOptions"/>
+            (<c>"Admin"</c>, <c>"Safe"</c> или <c>"Allow"</c>), из которой разрешены запросы по API-ключу.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.AllowInDeveloperMode">
+            <summary>
+            Получает или задает флаг отключения проверки подсети <see cref="P:Ans.Net10.Web.ApiKeyOptions.AllowedSubnet"/> 
+            в режиме разработки (<see cref="P:Ans.Net10.Web.LibWebOptions.UseDeveloperMode"/>). По умолчанию <see langword="false"/>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.MaxFailedAttemptsPerIp">
+            <summary>
+            Получает или задает максимальное количество неудачных попыток проверки ключа с одного IP-адреса
+            до временной блокировки (по умолчанию <c>10</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.BlockDurationMinutes">
+            <summary>
+            Получает или задает длительность временной блокировки IP-адреса при превышении лимита неудачных попыток в минутах (по умолчанию <c>10</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.ApiKeyOptions.CacheDurationMinutes">
+            <summary>
+            Получает или задает скользящее время жизни кэша успешных проверок API-ключей в минутах (по умолчанию <c>10</c>).
             </summary>
         </member>
         <member name="T:Ans.Net10.Web.MetaOptions">
@@ -3090,6 +3225,17 @@
             Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
             </exception>
         </member>
+        <member name="M:Ans.Net10.Web.LibWebStartup.Add_AnsNet10WebArm(Microsoft.AspNetCore.Builder.WebApplicationBuilder)">
+            <summary>
+            Выполняет централизованную регистрацию сервисов библиотеки для динамических веб-приложений АРМ и Web API,
+            включая подсистемы аутентификации (API-ключи, OIDC), политики авторизации и документацию OpenAPI/Scalar.
+            </summary>
+            <param name="builder">Архитектурный строитель веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/>.</param>
+            <returns>Строитель <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/> для последующей кастомизации конвейера.</returns>
+            <exception cref="T:System.ArgumentNullException">
+            Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
+            </exception>
+        </member>
         <member name="M:Ans.Net10.Web.LibWebStartup.Use_AnsNet10WebAsync(Microsoft.AspNetCore.Builder.WebApplication,System.Action{Ans.Net10.Web.SitemapBuilder},System.Action{Microsoft.AspNetCore.Builder.WebApplication})">
             <summary>
             Асинхронно конфигурирует конвейер обработки входящих HTTP-запросов (Middleware Pipeline).
@@ -3099,6 +3245,21 @@
             <param name="configurePipeline">
             Опциональный делегат для встраивания прикладных middleware (например, <c>UseAuthentication</c>, <c>UseAuthorization</c>, <c>UseRateLimiter</c>)
             после маршрутизации и CORS, но до маппинга конечных точек MVC и Razor Pages.
+            </param>
+            <returns>Задача, представляющая асинхронную операцию настройки конвейера.</returns>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если параметр <paramref name="app"/> равен <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Ans.Net10.Web.LibWebStartup.Use_AnsNet10WebArmAsync(Microsoft.AspNetCore.Builder.WebApplication,System.Action{Ans.Net10.Web.SitemapBuilder},System.Action{Microsoft.AspNetCore.Builder.WebApplication},System.Action{Scalar.AspNetCore.ScalarOptions})">
+            <summary>
+            Асинхронно конфигурирует конвейер обработки входящих HTTP-запросов для веб-приложений АРМ и Web API.
+            </summary>
+            <param name="app">Экземпляр выполняемого веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>.</param>
+            <param name="sitemapBuilder">Опциональный делегат для программного дополнения карты сайта при инициализации.</param>
+            <param name="configurePipeline">
+            Опциональный делегат для встраивания дополнительных прикладных middleware.
+            </param>
+            <param name="configureScalar">
+            Опциональный делегат для дополнительной настройки интерфейса документации <see cref="T:Scalar.AspNetCore.ScalarOptions"/>.
             </param>
             <returns>Задача, представляющая асинхронную операцию настройки конвейера.</returns>
             <exception cref="T:System.ArgumentNullException">Вызывается, если параметр <paramref name="app"/> равен <see langword="null"/>.</exception>
@@ -5906,37 +6067,6 @@
             логики инициализации страницы или обработки входящих параметров.
             </remarks>
         </member>
-        <member name="T:Ans.Net10.Web.AnsPageSystemModel">
-            <summary>
-            Специализированная базовая модель для служебных и системных страниц Razor, 
-            требующих обязательной валидации секретного токена безопасности приложения.
-            </summary>
-            <param name="current">Текущий оркестровый контекст обработки запроса.</param>
-        </member>
-        <member name="M:Ans.Net10.Web.AnsPageSystemModel.#ctor(Ans.Net10.Web.CurrentContext)">
-            <summary>
-            Специализированная базовая модель для служебных и системных страниц Razor, 
-            требующих обязательной валидации секретного токена безопасности приложения.
-            </summary>
-            <param name="current">Текущий оркестровый контекст обработки запроса.</param>
-        </member>
-        <member name="M:Ans.Net10.Web.AnsPageSystemModel.OnGet">
-            <summary>
-            Выполняет валидацию переданного токена безопасности в строке запроса 
-            перед рендерингом системной страницы.
-            </summary>
-            <remarks>
-            Если глобальный параметр <see cref="P:Ans.Net10.Web.LibWebOptions.SystemToken"/> не задан в конфигурации, 
-            метод генерирует исключение. Если токен в URL отсутствует или не совпадает — возвращает статус 404 (Not Found).
-            </remarks>
-            <returns>
-            Объект <see cref="T:Microsoft.AspNetCore.Mvc.IActionResult"/>: <see cref="T:Microsoft.AspNetCore.Mvc.RazorPages.PageResult"/> в случае успешной валидации токена, 
-            либо <see cref="T:Microsoft.AspNetCore.Mvc.NotFoundResult"/> при ошибке авторизации.
-            </returns>
-            <exception cref="T:System.Exception">
-            Вызывается, если в файле настроек <c>appsettings.json</c> не заполнен обязательный параметр <c>SystemToken</c>.
-            </exception>
-        </member>
         <member name="T:Ans.Net10.Web.ApiResultModel">
             <summary>
             Унифицированная модель результата выполнения операции Web API (DTO).
@@ -8317,18 +8447,19 @@
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.NetworkService"/> на основе первичного конструктора C#.
             Позволяет определять принадлежность клиента к административным, безопасным, разрешенным или заблокированным сетевым зонам.
             </remarks>
-            <param name="current">Текущий оркестровый контекст обработки запроса, содержащий настройки подсетей и HTTP-контекст.</param>
         </member>
         <member name="M:Ans.Net10.Web.NetworkService.#ctor(Ans.Net10.Web.CurrentContext)">
             <summary>
-            Служба сетевого анализа текущего подключения, обеспечивающая валидацию 
-            удаленного IP-адреса клиента на вхождение в сконфигурированные CIDR-подсети.
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.NetworkService"/> на основе контекста <see cref="T:Ans.Net10.Web.CurrentContext"/>.
             </summary>
-            <remarks>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.NetworkService"/> на основе первичного конструктора C#.
-            Позволяет определять принадлежность клиента к административным, безопасным, разрешенным или заблокированным сетевым зонам.
-            </remarks>
             <param name="current">Текущий оркестровый контекст обработки запроса, содержащий настройки подсетей и HTTP-контекст.</param>
+        </member>
+        <member name="M:Ans.Net10.Web.NetworkService.#ctor(Microsoft.AspNetCore.Http.HttpContext,Ans.Net10.Web.LibWebOptions)">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.NetworkService"/> напрямую на основе <see cref="T:Microsoft.AspNetCore.Http.HttpContext"/> и параметров библиотеки.
+            </summary>
+            <param name="httpContext">Текущий контекст HTTP-запроса.</param>
+            <param name="options">Параметры конфигурации веб-библиотеки.</param>
         </member>
         <member name="P:Ans.Net10.Web.NetworkService.RemoteIpAddress">
             <summary>
@@ -8387,6 +8518,18 @@
             <summary>
             Возвращает признак того, заблокирован ли доступ для текущего IP-адреса клиента.
             </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.NetworkService.IsRelateZone(System.String,System.Boolean)">
+            <summary>
+            Проверяет принадлежность IP-адреса клиента к именованной сетевой зоне из <see cref="T:Ans.Net10.Web.SubnetsOptions"/>
+            (<c>"Admin"</c>, <c>"Safe"</c> или <c>"Allow"</c>).
+            </summary>
+            <param name="zoneName">Имя сетевой зоны.</param>
+            <param name="requireTrustedProxyInProd">
+            Требовать включенный <see cref="P:Ans.Net10.Web.ProxyOptions.UseForwardedHeaders"/> вне режима разработки 
+            для защиты от подмены заголовков.
+            </param>
+            <returns><see langword="true"/>, если клиент принадлежит указанной зоне; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Web.NetworkService.IsRelate(Ans.Net10.Common.IPSubnetsList)">
             <summary>

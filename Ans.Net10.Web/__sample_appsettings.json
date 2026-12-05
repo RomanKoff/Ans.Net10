@@ -21,7 +21,6 @@
         "DefaultRegionPhoneCode": "7812",
 
         "SystemLayout": "/Areas/Ans/Layouts/System.cshtml",
-        "SystemToken": "secret-system-token-here",
 
         "UseDeveloperMode": false,
 
@@ -63,7 +62,8 @@
             "Path": "../logs",
             "MinimumLevel": "Warning",
             "MemoryBufferCapacity": 1000,
-            "ExcludePaths": [ "/Ans/System/Console" ]
+            "ExcludePaths": [ "/Ans/System/Console" ],
+            "RetainedDays": 30
         },
 
         "DataProtection": {
@@ -76,6 +76,23 @@
             "UseForwardedHeaders": true,
             "KnownProxies": "127.0.0.1",
             "ForwardLimit": 1
+        },
+        //"Proxy": {
+        //    "UseForwardedHeaders": true,
+        //    "KnownProxies": null
+        //},
+
+        "ApiKey": { // --- ОПЦИОНАЛЬНЫЙ ---
+            "HeaderName": "X-Api-Key",
+            "Clients": { // --- ОБЯЗАТЕЛЬНЫЙ, если есть "ApiKey" ---
+                "PortalClient": "соль.хэш_сгенерированный_в_KeyGen",
+                "UserIvanov": "соль.хэш_сгенерированный_в_KeyGen"
+            },
+            "AllowedSubnet": "Safe", // --- "Admin", "Safe", "Allow" или null ---
+            "AllowInDeveloperMode": false,
+            "MaxFailedAttemptsPerIp": 10,
+            "BlockDurationMinutes": 10,
+            "CacheDurationMinutes": 10
         },
 
         "Meta": {
@@ -101,7 +118,7 @@
             ],
             "TrustedOrigins": [
                 "https://example.ru",
-                "https://example.ru"
+                "https://example2.ru"
             ]
         },
 
@@ -126,6 +143,8 @@
 
         "PuppeteerSharpService": { // --- ОПЦИОНАЛЬНЫЙ ---
             "AppPath": "../chromium", // --- ОБЯЗАТЕЛЬНЫЙ, если есть "PuppeteerSharpService" ---
+            "ExecutablePath": null,
+            "NoSandbox": false,
             "MaxConcurrentPages": 4
         }
 

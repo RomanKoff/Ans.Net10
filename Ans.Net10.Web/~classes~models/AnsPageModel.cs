@@ -21,10 +21,7 @@ namespace Ans.Net10.Web
 		/// логики инициализации страницы или обработки входящих параметров.
 		/// </remarks>
 		public virtual void OnGet()
-		{
-			// ПРИМЕЧАНИЕ: Будущий функционал анализа маршрутов страниц:
-			// var path1 = Current.Request.RazorPage;
-			// _ = Current.Request.ParseRequest(path1);
+		{			
 		}
 
 	}

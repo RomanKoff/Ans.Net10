@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-04
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -75,6 +75,33 @@ namespace Ans.Net10.Web
                 throw new ArgumentOutOfRangeException(
                     nameof(Proxy.ForwardLimit),
                     "Proxy.ForwardLimit must be greater than or equal to 1.");
+
+            if (ApiKey is not null)
+            {
+                if (ApiKey.Clients is not { Count: > 0 })
+                    throw GetExceptionParamRequired("ApiKey.Clients");
+
+                if (!UseDeveloperMode
+                    && !string.IsNullOrWhiteSpace(ApiKey.AllowedSubnet)
+                    && Proxy is not { UseForwardedHeaders: true })
+                    throw new InvalidOperationException(
+                        "ApiKey.AllowedSubnet requires Proxy.UseForwardedHeaders to be enabled when UseDeveloperMode is false.");
+
+                if (ApiKey.MaxFailedAttemptsPerIp < 1)
+                    throw new ArgumentOutOfRangeException(
+                        nameof(ApiKey.MaxFailedAttemptsPerIp),
+                        "ApiKey.MaxFailedAttemptsPerIp must be greater than or equal to 1.");
+
+                if (ApiKey.BlockDurationMinutes < 1)
+                    throw new ArgumentOutOfRangeException(
+                        nameof(ApiKey.BlockDurationMinutes),
+                        "ApiKey.BlockDurationMinutes must be greater than or equal to 1.");
+
+                if (ApiKey.CacheDurationMinutes < 1)
+                    throw new ArgumentOutOfRangeException(
+                        nameof(ApiKey.CacheDurationMinutes),
+                        "ApiKey.CacheDurationMinutes must be greater than or equal to 1.");
+            }
 
             if (Cors is not null && !string.IsNullOrWhiteSpace(Cors.Profile))
             {
@@ -176,12 +203,6 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-        /// Получает или задает системный токен безопасности приложения.
-        /// </summary>
-        public string? SystemToken { get; set; } = null;
-
-
-        /// <summary>
         /// Получает или задает флаг режима разработки.
         /// </summary>
         public bool UseDeveloperMode { get; set; } = false;
@@ -225,6 +246,12 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
+        /// Получает или задает параметры конфигурации встроенной документации OpenAPI и UI Scalar.
+        /// </summary>
+        public ScalarOptions? Scalar { get; set; } = null;
+
+
+        /// <summary>
         /// Получает или задает параметры конфигурации подсистемы защиты данных (Data Protection).
         /// </summary>
         /// <returns>Объект конфигурации защиты данных <see cref="DataProtectionOptions"/>.</returns>
@@ -235,6 +262,12 @@ namespace Ans.Net10.Web
         /// Получает или задает параметры обработки заголовков обратного прокси-сервера (Nginx/IIS).
         /// </summary>
         public ProxyOptions? Proxy { get; set; } = null;
+
+
+        /// <summary>
+        /// Получает или задает параметры аутентификации Web API на основе персональных API-ключей.
+        /// </summary>
+        public ApiKeyOptions? ApiKey { get; set; } = null;
 
 
         /// <summary>
@@ -430,8 +463,8 @@ namespace Ans.Net10.Web
         /// маркеры выхода из каталога (например, "../logs")
         /// и абсолютные пути (например, "/var/log/my_apps" или "C:/Logs/MyProject").
         /// </summary>
-        /// <returns>Строка базового пути к каталогу логов (по умолчанию — "logs").</returns>
-        public string Path { get; set; } = "logs";
+        /// <returns>Строка базового пути к каталогу логов (по умолчанию — "../_LOGS").</returns>
+        public string Path { get; set; } = "../_LOGS";
 
         /// <summary>
         /// Получает или задает минимальный уровень логирования для всего приложения.
@@ -464,6 +497,41 @@ namespace Ans.Net10.Web
 
 
     /// <summary>
+    /// Параметры конфигурации генерации спецификации OpenAPI и интерактивной документации Scalar.
+    /// </summary>
+    public class ScalarOptions
+    {
+        /// <summary>
+        /// Получает или задает флаг активации OpenAPI и интерфейса Scalar (по умолчанию <see langword="true"/>).
+        /// </summary>
+        public bool Enabled { get; set; } = false;
+
+        /// <summary>
+        /// Получает или задает заголовок страницы документации API.
+        /// Если равен <see langword="null"/>, используется <see cref="LibWebOptions.AppTitle"/> или <see cref="LibWebOptions.AppName"/>.
+        /// </summary>
+        public string? Title { get; set; } = null;
+
+        /// <summary>
+        /// Получает или задает базовый путь маршрута интерфейса Scalar (по умолчанию <c>"/scalar"</c>).
+        /// </summary>
+        public string RoutePrefix { get; set; } = "/scalar";
+
+        /// <summary>
+        /// Получает или задает флаг ограничения работы OpenAPI и Scalar только средой разработки 
+        /// (<see cref="LibWebOptions.UseDeveloperMode"/>). По умолчанию <see langword="false"/>.
+        /// </summary>
+        public bool OnlyInDeveloperMode { get; set; } = false;
+
+        /// <summary>
+        /// Получает или задает флаг отображения уникальных идентификаторов операций (<c>operationId</c>).
+        /// </summary>
+        public bool ShowOperationId { get; set; } = true;
+    }
+
+
+
+    /// <summary>
     /// Настройки встроенной интеграции службы ASP.NET Core Data Protection.
     /// </summary>
     public sealed class DataProtectionOptions
@@ -480,8 +548,8 @@ namespace Ans.Net10.Web
         /// Получает или задает базовый путь для персистентного хранения ключей шифрования.
         /// Поддерживает относительные пути (например, "data-protection"), маркеры выхода (например, "../data-protection") и абсолютные пути.
         /// </summary>
-        /// <returns>Строка базового пути к каталогу ключей (по умолчанию — "data-protection").</returns>
-        public string Path { get; set; } = "data-protection";
+        /// <returns>Строка базового пути к каталогу ключей (по умолчанию — "../_DP").</returns>
+        public string Path { get; set; } = "../_DP";
 
         /// <summary>
         /// Получает или задает путь к файлу сертификата X.509 (.pfx) для шифрования ключей Data Protection на диске.
@@ -522,6 +590,53 @@ namespace Ans.Net10.Web
         /// Увеличьте до 2, если запрос проходит последовательно через два балансировщика (например, IIS/Nginx -> YARP -> приложение).
         /// </summary>
         public int ForwardLimit { get; set; } = 1;
+    }
+
+
+
+    /// <summary>
+    /// Параметры конфигурации аутентификации Web API по персональным API-ключам.
+    /// </summary>
+    public class ApiKeyOptions
+    {
+        /// <summary>
+        /// Получает или задает имя HTTP-заголовка для передачи API-ключа (по умолчанию <c>"X-Api-Key"</c>).
+        /// </summary>
+        public string HeaderName { get; set; } = Auth.ApiKeyDefaults.DefaultHeaderName;
+
+        /// <summary>
+        /// Получает или задает словарь доверенных получателей (приложений или пользователей) 
+        /// и PBKDF2-хэшей их персональных API-ключей.
+        /// </summary>
+        public Dictionary<string, string>? Clients { get; set; } = null;
+
+        /// <summary>
+        /// Получает или задает опциональное имя разрешенной группы подсетей из <see cref="SubnetsOptions"/>
+        /// (<c>"Admin"</c>, <c>"Safe"</c> или <c>"Allow"</c>), из которой разрешены запросы по API-ключу.
+        /// </summary>
+        public string? AllowedSubnet { get; set; } = null;
+
+        /// <summary>
+        /// Получает или задает флаг отключения проверки подсети <see cref="AllowedSubnet"/> 
+        /// в режиме разработки (<see cref="LibWebOptions.UseDeveloperMode"/>). По умолчанию <see langword="false"/>.
+        /// </summary>
+        public bool AllowInDeveloperMode { get; set; } = false;
+
+        /// <summary>
+        /// Получает или задает максимальное количество неудачных попыток проверки ключа с одного IP-адреса
+        /// до временной блокировки (по умолчанию <c>10</c>).
+        /// </summary>
+        public int MaxFailedAttemptsPerIp { get; set; } = 10;
+
+        /// <summary>
+        /// Получает или задает длительность временной блокировки IP-адреса при превышении лимита неудачных попыток в минутах (по умолчанию <c>10</c>).
+        /// </summary>
+        public int BlockDurationMinutes { get; set; } = 10;
+
+        /// <summary>
+        /// Получает или задает скользящее время жизни кэша успешных проверок API-ключей в минутах (по умолчанию <c>10</c>).
+        /// </summary>
+        public int CacheDurationMinutes { get; set; } = 10;
     }
 
 

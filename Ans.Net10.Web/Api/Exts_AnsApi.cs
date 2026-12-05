@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-04
 
 using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Services;
@@ -25,6 +25,30 @@ namespace Ans.Net10.Web.Api
         private static readonly SemaphoreSlim _keyGenSemaphore = new(2, 2);
 
 
+        /* consts */
+
+
+        /// <summary>
+        /// Базовый префикс маршрутов по умолчанию для внутренних системных API библиотеки (<c>"/api-ans"</c>).
+        /// </summary>
+        public const string DEFAULT_ENDPOINT_PATTERN = "/api-ans";
+
+        /// <summary>
+        /// Префикс маршрута по умолчанию для API системной веб-консоли (<c>"/api-ans/console"</c>).
+        /// </summary>
+        public const string DEFAULT_CONSOLE_ENDPOINT_PATTERN = $"{DEFAULT_ENDPOINT_PATTERN}/console";
+
+        /// <summary>
+        /// Префикс маршрута по умолчанию для API динамической компиляции Razor-представлений (<c>"/api-ans/compile"</c>).
+        /// </summary>
+        public const string DEFAULT_COMPILE_ENDPOINT_PATTERN = $"{DEFAULT_ENDPOINT_PATTERN}/compile";
+
+        /// <summary>
+        /// Префикс маршрута по умолчанию для API управления системным доступом (<c>"/api-ans/access"</c>).
+        /// </summary>
+        public const string DEFAULT_ACCESS_ENDPOINT_PATTERN = $"{DEFAULT_ENDPOINT_PATTERN}/access";
+
+
         /* methods */
 
 
@@ -33,13 +57,13 @@ namespace Ans.Net10.Web.Api
         /// защищенные фильтром <see cref="AnsSystemAccessEndpointFilter"/>.
         /// </summary>
         /// <param name="endpoints">Построитель маршрутов приложения.</param>
-        /// <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <c>"/api/ans/console"</c>).</param>
+        /// <param name="pattern">Базовый префикс маршрута API консоли (по умолчанию <see cref="DEFAULT_CONSOLE_ENDPOINT_PATTERN"/>).</param>
         /// <returns>Группа маршрутов <see cref="RouteGroupBuilder"/> для дополнительной настройки.</returns>
         public static RouteGroupBuilder AnsApi_Console(
             this IEndpointRouteBuilder endpoints,
-            string pattern = "/api/ans/console")
+            string pattern = DEFAULT_CONSOLE_ENDPOINT_PATTERN)
         {
-            var normalized1 = _normalizePattern(pattern, "/api/ans/console");
+            var normalized1 = _normalizePattern(pattern, DEFAULT_CONSOLE_ENDPOINT_PATTERN);
             var options1 = endpoints.ServiceProvider.GetService<LibWebOptions>();
             if (options1 is not null)
             {
@@ -48,8 +72,10 @@ namespace Ans.Net10.Web.Api
                     options1.Serilog.ExcludePaths = [.. options1.Serilog.ExcludePaths, normalized1];
             }
 
-            var group1 = endpoints.MapGroup(normalized1)
+            var group1 = endpoints
+                .MapGroup(normalized1)
                 .WithOrder(-100)
+                .ExcludeFromDescription()
                 .AddEndpointFilter<AnsSystemAccessEndpointFilter>();
 
             group1.MapGet("/updates", (
@@ -83,18 +109,20 @@ namespace Ans.Net10.Web.Api
         /// защищенные фильтром <see cref="AnsSystemAccessEndpointFilter"/>.
         /// </summary>
         /// <param name="endpoints">Построитель маршрутов приложения.</param>
-        /// <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <c>"/api/ans/compile"</c>).</param>
+        /// <param name="pattern">Базовый префикс маршрута API компиляции (по умолчанию <see cref="DEFAULT_COMPILE_ENDPOINT_PATTERN"/>).</param>
         /// <returns>Группа маршрутов <see cref="RouteGroupBuilder"/> для дополнительной настройки.</returns>
         public static RouteGroupBuilder AnsApi_Compile(
             this IEndpointRouteBuilder endpoints,
-            string pattern = "/api/ans/compile")
+            string pattern = DEFAULT_COMPILE_ENDPOINT_PATTERN)
         {
-            var normalized1 = _normalizePattern(pattern, "/api/ans/compile");
+            var normalized1 = _normalizePattern(pattern, DEFAULT_COMPILE_ENDPOINT_PATTERN);
             var options1 = endpoints.ServiceProvider.GetService<LibWebOptions>();
             options1?.SystemHelpers.CompileApiUrl = normalized1;
 
-            var group1 = endpoints.MapGroup(normalized1)
+            var group1 = endpoints
+                .MapGroup(normalized1)
                 .WithOrder(-100)
+                .ExcludeFromDescription()
                 .AddEndpointFilter<AnsSystemAccessEndpointFilter>();
 
             group1.MapPost("/reset", async (
@@ -144,17 +172,20 @@ namespace Ans.Net10.Web.Api
         /// по персональному ключу системного доступа.
         /// </summary>
         /// <param name="endpoints">Построитель маршрутов приложения.</param>
-        /// <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <c>"/api/ans/access"</c>).</param>
+        /// <param name="pattern">Базовый префикс маршрута API доступа (по умолчанию <see cref="DEFAULT_ACCESS_ENDPOINT_PATTERN"/>).</param>
         /// <returns>Группа маршрутов <see cref="RouteGroupBuilder"/> для дополнительной настройки.</returns>
         public static RouteGroupBuilder AnsApi_SystemAccess(
             this IEndpointRouteBuilder endpoints,
-            string pattern = "/api/ans/access")
+            string pattern = DEFAULT_ACCESS_ENDPOINT_PATTERN)
         {
-            var normalized1 = _normalizePattern(pattern, "/api/ans/access");
+            var normalized1 = _normalizePattern(pattern, DEFAULT_ACCESS_ENDPOINT_PATTERN);
             var options1 = endpoints.ServiceProvider.GetService<LibWebOptions>();
             options1?.SystemHelpers.SystemAccessApiUrl = normalized1;
 
-            var group1 = endpoints.MapGroup(normalized1).WithOrder(-100);
+            var group1 = endpoints
+                .MapGroup(normalized1)
+                .ExcludeFromDescription()
+                .WithOrder(-100);
 
             group1.MapPost("/login", async (
                 HttpContext ctx,

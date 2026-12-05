@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\Ans.Net10.Common\Ans.Net10.Common.csproj" />
+    </ItemGroup>
+
+</Project>

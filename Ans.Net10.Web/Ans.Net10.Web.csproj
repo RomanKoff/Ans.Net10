@@ -3,7 +3,7 @@
     <PropertyGroup>
         <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
 
-        <StaticWebAssetBasePath>_assets/Ans.Net10.Web</StaticWebAssetBasePath>
+        <StaticWebAssetBasePath>_ans/Ans.Net10.Web</StaticWebAssetBasePath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -14,6 +14,7 @@
         <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
         <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
         <PackageReference Include="PuppeteerSharp" />
+        <PackageReference Include="Scalar.AspNetCore" />
         <PackageReference Include="Serilog.AspNetCore" />
         <PackageReference Include="Serilog.Settings.Configuration" />
         <PackageReference Include="Serilog.Sinks.File" />
@@ -63,6 +64,12 @@
             <AutoGen>True</AutoGen>
             <DependentUpon>SystemHelpers.resx</DependentUpon>
         </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Update="Areas\Ans\Layouts\Print_A4.cshtml">
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
     </ItemGroup>
 
     <ItemGroup>

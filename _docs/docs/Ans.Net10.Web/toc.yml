@@ -9,3 +9,6 @@
 
 - name: Управление SEO-метаданными и Open Graph (`Current.Meta`)
   href: MetaData.md
+
+- name: Аутентификация Web API по персональным API-ключам
+  href: AuthWebApi.md

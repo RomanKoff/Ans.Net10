@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8" />
+	<title>@Current.BrowserTitleHtml</title>
+
+	<style>
+			html {
+				font-size: 14px;
+			}
+
+			body {
+				font-family: "Segoe UI", Arial, sans-serif;
+				color: #000;
+				line-height: 1.1;
+				margin: 0 auto;
+				padding: 0;
+				max-width: 1100px;
+			}
+
+			.fs-1 {
+				font-size: 1rem;
+			}
+
+			py-1 {
+				padding: .2rem 0;
+			}
+
+			.d-flex {
+				display: flex;
+			}
+
+			.align-items-end {
+				align-items: end;
+			}
+
+			.justify-content-between {
+				justify-content: space-between;
+			}
+
+			.text-right {
+				text-align: right;
+			}
+
+			.text-center {
+				text-align: center;
+			}
+
+			.text-mono {
+				font-family: monospace;
+			}
+
+			.print-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin: 1rem 0;
+				font-size: 11px;
+			}
+
+				.print-table thead th,
+				.print-table thead td {
+					border: 1px solid #666;
+				}
+
+				.print-table tbody th,
+				.print-table tbody td {
+					border: 1px solid #666;
+				}
+
+				.print-table tfoot th,
+				.print-table tfoot td {
+					border: 1px solid #666;
+				}
+
+				.print-table tbody.table-data {
+					border-top: 2px solid #333;
+					border-left: 2px solid #333;
+					border-right: 2px solid #333;
+				}
+
+				.print-table tbody.table-total {
+					border: none;
+				}
+
+					.print-table tbody.table-total th,
+					.print-table tbody.table-total td {
+						border: none;
+					}
+
+				.print-table tfoot.table-sign {
+					border: none;
+				}
+
+					.print-table tfoot.table-sign th,
+					.print-table tfoot.table-sign td {
+						border: none;
+					}
+
+				.print-table th,
+				.print-table td {
+					padding: .1rem .2rem;
+					vertical-align: top;
+				}
+
+				.print-table th {
+					text-align: center;
+					font-weight: normal;
+					font-size: 10px;
+					vertical-align: middle;
+				}
+
+			.print-zero {
+				height: 1px !important;
+			}
+
+				.print-zero td {
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+
+			.border-0 {
+				border: none !important;
+			}
+
+			.border-top-0 {
+				border-top: none !important;
+			}
+
+			.border-bottom-0 {
+				border-bottom: none !important;
+			}
+
+			.border-left-0 {
+				border-left: none !important;
+			}
+
+			.border-right-0 {
+				border-right: none !important;
+			}
+
+			.border-1 {
+				border: 1px solid #666 !important;
+			}
+
+			.border-top-1 {
+				border-top: 1px solid #666 !important;
+			}
+
+			.border-bottom-1 {
+				border-bottom: 1px solid #666 !important;
+			}
+
+			.border-left-1 {
+				border-left: 1px solid #666 !important;
+			}
+
+			.border-right-1 {
+				border-right: 1px solid #666 !important;
+			}
+
+			.border-2 {
+				border: 2px solid #333 !important;
+			}
+
+			.border-top-2 {
+				border-top: 2px solid #333 !important;
+			}
+
+			.border-bottom-2 {
+				border-bottom: 2px solid #333 !important;
+			}
+
+			.border-left-2 {
+				border-left: 2px solid #333 !important;
+			}
+
+			.border-right-2 {
+				border-right: 2px solid #333 !important;
+			}
+
+			@@media print {
+				@@page {
+					size: A4 landscape;
+					margin: 10mm;
+				}
+
+				body {
+					margin: 0;
+					padding: 0;
+					max-width: 100%;
+					background: #fff;
+					-webkit-print-color-adjust: exact !important;
+					print-color-adjust: exact !important;
+				}
+
+				.print-table {
+					page-break-inside: auto;
+					break-inside: auto;
+				}
+
+					.print-table tr {
+						page-break-inside: avoid;
+						break-inside: avoid;
+						page-break-after: auto;
+						break-after: auto;
+					}
+
+					.print-table thead {
+						display: table-header-group;
+					}
+
+					.print-table tfoot {
+						display: table-footer-group;
+					}
+			}
+	</style>
+
+</head>
+<body>
+	@RenderBody()
+</body>
+</html>
