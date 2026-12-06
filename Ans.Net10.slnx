@@ -58,6 +58,9 @@
       </Properties>
     </Project>
   </Folder>
+  <Folder Name="/^tools/">
+    <Project Path="_codegen/_codegen.csproj" Id="192b442e-1502-46a4-846f-fa8c98c4c525" />
+  </Folder>
   <Project Path="Ans.Net10.Codegen/Ans.Net10.Codegen.csproj" Id="62c5122b-55e7-4138-8148-9601eae4b6d5" />
   <Project Path="Ans.Net10.Common/Ans.Net10.Common.csproj" />
   <Project Path="Ans.Net10.Images/Ans.Net10.Images.csproj" Id="dbb5d3e5-7981-4857-a7d4-d3405c117cbd" />
