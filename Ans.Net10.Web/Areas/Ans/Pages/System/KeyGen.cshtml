@@ -19,7 +19,7 @@
     ViewData["Title"] = Current.Page.CustomBrowserTitle;
 
     var xsrfToken1 = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
-    var apiBase1 = Current.GetAnsApiBaseUrl(
+    var apiBase1 = Current.GetApiBaseUrl(
         Current.Options.SystemHelpers.SystemAccessApiUrl,
         "/api/ans/access");
     var i18nJson1 = JsonSerializer.Serialize(new

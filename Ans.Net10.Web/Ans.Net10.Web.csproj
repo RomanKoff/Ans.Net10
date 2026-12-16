@@ -67,12 +67,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Content Update="Areas\Ans\Layouts\Print_A4.cshtml">
-            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-        </Content>
-    </ItemGroup>
-
-    <ItemGroup>
         <EmbeddedResource Update="Resources\Common.resx">
             <Generator>PublicResXFileCodeGenerator</Generator>
             <LastGenOutput>Common.Designer.cs</LastGenOutput>

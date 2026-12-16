@@ -1,4 +1,6 @@
-﻿using Ans.Net10.Common;
+﻿// rev 2026-12-09
+
+using Ans.Net10.Common;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
@@ -12,38 +14,56 @@ namespace Ans.Net10.Codegen.Xml
     public static class SchemaXmlLoader
     {
 
+        /* Consts */
+
+
+        /// <summary>
+		/// Публичный URL эталонной XSD-схемы данных.
+		/// </summary>
+		public const string DEFAULT_SCHEMA_XSD_URL
+            = "https://raw.githubusercontent.com/RomanKoff/Ans.Net10/refs/heads/main/Ans.Net10.Codegen/_Docs/Schema.xsd";
+
+
         /* functions */
 
 
         /// <summary>
-        /// Асинхронно загружает, валидирует по XSD и десериализует XML-файл схемы данных.
-        /// </summary>
-        /// <param name="xmlPath">Путь к XML-файлу данных схемы.</param>
-        /// <param name="xsdPath">Путь к XSD-файлу проверки схемы.</param>
-        /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
-        /// <returns>Результат загрузки, содержащий модель <see cref="SchemaXml"/> и исходный <see cref="XDocument"/>.</returns>
-        /// <exception cref="ArgumentException">Выбрасывается, если путь к файлу пуст.</exception>
-        /// <exception cref="FileNotFoundException">Выбрасывается, если XML- или XSD-файл не найден.</exception>
-        /// <exception cref="InvalidOperationException">Выбрасывается при ошибках XSD-валидации или десериализации.</exception>
-        public static async Task<SchemaXmlLoadResult> LoadFromFileAsync(
+		/// Асинхронно загружает и валидирует XML-файл схемы с использованием встроенной XSD-схемы библиотеки.
+		/// </summary>
+		/// <param name="xmlPath">Путь к файлу XML-схемы данных.</param>
+		/// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+		/// <returns>Результат загрузки и десериализации XML-схемы.</returns>
+		public static async Task<SchemaXmlLoadResult> LoadFromFileAsync(
             string xmlPath,
-            string xsdPath,
             CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
-            ArgumentException.ThrowIfNullOrWhiteSpace(xsdPath);
 
             if (!File.Exists(xmlPath))
                 throw new FileNotFoundException(
                     $"Schema XML file not found: '{xmlPath}'.", xmlPath);
 
-            if (!File.Exists(xsdPath))
-                throw new FileNotFoundException(
-                    $"Schema XSD file not found: '{xsdPath}'.", xsdPath);
+            var asm1 = typeof(SchemaXmlLoader).Assembly;
+            var resName1 = asm1.GetManifestResourceNames()
+                .FirstOrDefault(x => x.EndsWith("Schema.xsd", StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("Embedded resource 'Schema.xsd' was not found in assembly.");
 
-            var schemas1 = await _loadSchemaSetAsync(xsdPath, cancellationToken);
+            await using var xsdStream1 = asm1.GetManifestResourceStream(resName1)!;
+            var schemas1 = await _loadSchemaSetFromStreamAsync(xsdStream1, cancellationToken);
+            return await _loadAndValidateCoreAsync(xmlPath, schemas1, cancellationToken);
+        }
+
+
+        /* privates */
+
+
+        private static async Task<SchemaXmlLoadResult> _loadAndValidateCoreAsync(
+            string xmlPath,
+            XmlSchemaSet schemas,
+            CancellationToken cancellationToken)
+        {
             var doc1 = await _loadXDocumentAsync(xmlPath, cancellationToken);
-            _validateDocument(doc1, schemas1, xmlPath);
+            _validateDocument(doc1, schemas, xmlPath);
 
             var schema1 = SuppXml.GetObjectFromXDocument<SchemaXml>(doc1, SchemaXml.XmlNamespace)
                 ?? throw new InvalidOperationException(
@@ -53,21 +73,16 @@ namespace Ans.Net10.Codegen.Xml
         }
 
 
-        /* privates */
-
-
-        private static async Task<XmlSchemaSet> _loadSchemaSetAsync(
-            string xsdPath,
+        private static Task<XmlSchemaSet> _loadSchemaSetFromStreamAsync(
+            Stream xsdStream,
             CancellationToken cancellationToken)
         {
-            await using var stream1 = new FileStream(
-                xsdPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            using var reader1 = XmlReader.Create(stream1, new XmlReaderSettings { Async = true });
+            using var reader1 = XmlReader.Create(xsdStream, new XmlReaderSettings { Async = true });
             var schemas1 = new XmlSchemaSet();
             schemas1.Add(SchemaXml.XmlNamespace, reader1);
             schemas1.Compile();
             cancellationToken.ThrowIfCancellationRequested();
-            return schemas1;
+            return Task.FromResult(schemas1);
         }
 
 

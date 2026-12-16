@@ -1,4 +1,6 @@
-﻿using Ans.Net10.Codegen.Xml;
+﻿// rev 2026-12-09
+
+using Ans.Net10.Codegen.Xml;
 using Ans.Net10.Common;
 
 namespace Ans.Net10.Codegen.Models
@@ -64,6 +66,7 @@ namespace Ans.Net10.Codegen.Models
             {
                 Catalogs = catalogs1,
                 EntitiesByFullName = allEntities1,
+                Faces = faces1,
                 Enums = enums1
             };
         }
@@ -72,13 +75,22 @@ namespace Ans.Net10.Codegen.Models
         /* privates */
 
 
-        private static Dictionary<string, FaceXml> _buildFaces(
+        private static Dictionary<string, FaceModel> _buildFaces(
             IEnumerable<FaceXml> facesXml)
         {
-            Dictionary<string, FaceXml> dict1 = new(StringComparer.Ordinal);
+            Dictionary<string, FaceModel> dict1 = new(StringComparer.Ordinal);
             foreach (var face1 in facesXml)
             {
-                if (!dict1.TryAdd(face1.Name, face1))
+                var title1 = string.IsNullOrWhiteSpace(face1.Title) ? face1.Name : face1.Title;
+                var short1 = string.IsNullOrWhiteSpace(face1.Short) ? title1 : face1.Short;
+                var model1 = new FaceModel(
+                    face1.Name,
+                    title1,
+                    short1,
+                    face1.Description,
+                    face1.Sample,
+                    face1.Link);
+                if (!dict1.TryAdd(face1.Name, model1))
                     throw new InvalidOperationException($"Duplicate global face name '{face1.Name}'.");
             }
             return dict1;
@@ -91,7 +103,7 @@ namespace Ans.Net10.Codegen.Models
             Dictionary<string, EnumModel> dict1 = new(StringComparer.Ordinal);
             foreach (var enum1 in enumsXml)
             {
-                var model1 = _parseEnum(enum1.Name, enum1.Data, enum1.Localization, isFlags: false);
+                var model1 = _parseEnum(enum1.Name, enum1.Data, enum1.Localization, isFlags: false, isGlobal: true);
                 if (!dict1.TryAdd(enum1.Name, model1))
                     throw new InvalidOperationException($"Duplicate global enum name '{enum1.Name}'.");
             }
@@ -103,7 +115,7 @@ namespace Ans.Net10.Codegen.Models
             EntityXml xml,
             CatalogModel catalog,
             EntityModel? parentEntity,
-            IReadOnlyDictionary<string, FaceXml> faces,
+            IReadOnlyDictionary<string, FaceModel> faces,
             IReadOnlyDictionary<string, EnumModel> globalEnums,
             Dictionary<string, EntityModel> allEntities,
             List<EntityModel> catAllEntities,
@@ -135,8 +147,8 @@ namespace Ans.Net10.Codegen.Models
                 FullPluralName = SuppLangEn.ToPluralStrict(fullName1),
                 Catalog = catalog,
                 ParentEntity = parentEntity,
-                ParentPtrName = parentEntity is not null ? $"{parentEntity.FullName}Ptr" : null,
-                ParentRefName = parentEntity is not null ? $"Ref_{parentEntity.FullName}" : null,
+                ParentPtrName = parentEntity is not null ? "MasterPtr" : null,
+                ParentRefName = parentEntity is not null ? "Ref_Master" : null,
                 ChildEntities = children1,
                 ManyRefs = manyRefs1,
                 Type = xml.Type,
@@ -147,7 +159,7 @@ namespace Ans.Net10.Codegen.Models
                 UseInfo = xml.UseInfo,
                 ItemsOnPage = xml.ItemsOnPage,
                 IsHidden = xml.Hidden,
-                Headers = _parseHeaders(xml.Headers, xml.Name),
+                Headers = _parseHeaders(xml.Headers, xml.Name, parentEntity?.Headers.Genitive),
                 Description = xml.Description,
                 Sorting = sorting1,
                 IsReadonly = xml.Readonly,
@@ -183,10 +195,10 @@ namespace Ans.Net10.Codegen.Models
         private static ManyRefModel _buildManyRef(
             ManyRefXml xml,
             EntityModel sourceEntity,
-            IReadOnlyDictionary<string, FaceXml> faces,
+            IReadOnlyDictionary<string, FaceModel> faces,
             IReadOnlyDictionary<string, EnumModel> globalEnums)
         {
-            var fullName1 = $"{sourceEntity.FullName}{xml.Target}";
+            var fullName1 = $"{sourceEntity.FullName}To{xml.Target}Ref";
             var props1 = _buildProperties(xml.Properties, fullName1, faces, globalEnums);
             var sorting1 = _parseSorting(xml.Sorting);
             var regSorting1 = string.IsNullOrWhiteSpace(xml.RegSorting)
@@ -228,7 +240,7 @@ namespace Ans.Net10.Codegen.Models
         private static List<PropertyModel> _buildProperties(
             IEnumerable<PropertyXml> propsXml,
             string ownerFullName,
-            IReadOnlyDictionary<string, FaceXml> faces,
+            IReadOnlyDictionary<string, FaceModel> faces,
             IReadOnlyDictionary<string, EnumModel> globalEnums)
         {
             List<PropertyModel> list1 = [];
@@ -247,7 +259,7 @@ namespace Ans.Net10.Codegen.Models
         private static PropertyModel _buildProperty(
             PropertyXml xml,
             string ownerFullName,
-            IReadOnlyDictionary<string, FaceXml> faces,
+            IReadOnlyDictionary<string, FaceModel> faces,
             IReadOnlyDictionary<string, EnumModel> globalEnums)
         {
             faces.TryGetValue(xml.Name, out var face1);
@@ -328,7 +340,7 @@ namespace Ans.Net10.Codegen.Models
             if (!string.IsNullOrWhiteSpace(xml.EnumData))
             {
                 var enumName1 = $"{ownerFullName}{xml.Name}";
-                return _parseEnum(enumName1, xml.EnumData, xml.EnumLocalization, isFlags1);
+                return _parseEnum(enumName1, xml.EnumData, xml.EnumLocalization, isFlags1, isGlobal: false);
             }
 
             if (globalEnums.TryGetValue(xml.Name, out var global1))
@@ -343,7 +355,8 @@ namespace Ans.Net10.Codegen.Models
             string name,
             string? data,
             string? localization,
-            bool isFlags)
+            bool isFlags,
+            bool isGlobal)
         {
             if (string.IsNullOrWhiteSpace(data))
                 throw new InvalidOperationException($"Enum '{name}' has empty data definition.");
@@ -364,7 +377,7 @@ namespace Ans.Net10.Codegen.Models
                 items1.Add(new EnumItemModel(val1, kv1.Value, title1));
             }
 
-            return new EnumModel(name, $"{name}Enum", isFlags, items1);
+            return new EnumModel(name, $"{name}Enum", isFlags, isGlobal, items1);
         }
 
 
@@ -518,16 +531,28 @@ namespace Ans.Net10.Codegen.Models
 
         private static EntityHeaders _parseHeaders(
             string? raw,
-            string fallbackName)
+            string fallbackName,
+            string? parentGenitive = null)
         {
+            var suffix1 = string.IsNullOrWhiteSpace(parentGenitive)
+                ? string.Empty
+                : $" {parentGenitive}";
+
             if (string.IsNullOrWhiteSpace(raw))
-                return new EntityHeaders(fallbackName, fallbackName, fallbackName);
+            {
+                var base1 = $"{fallbackName}{suffix1}";
+                return new EntityHeaders(base1, base1, base1);
+            }
 
             var parts1 = raw.Split('|', StringSplitOptions.TrimEntries);
             var singular1 = parts1.Length > 0 && !string.IsNullOrEmpty(parts1[0]) ? parts1[0] : fallbackName;
             var plural1 = parts1.Length > 1 && !string.IsNullOrEmpty(parts1[1]) ? parts1[1] : singular1;
             var genitive1 = parts1.Length > 2 && !string.IsNullOrEmpty(parts1[2]) ? parts1[2] : singular1;
-            return new EntityHeaders(singular1, plural1, genitive1);
+
+            return new EntityHeaders(
+                $"{singular1}{suffix1}",
+                $"{plural1}{suffix1}",
+                $"{genitive1}{suffix1}");
         }
 
 

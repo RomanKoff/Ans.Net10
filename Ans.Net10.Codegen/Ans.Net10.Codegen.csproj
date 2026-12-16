@@ -6,9 +6,9 @@
 
     <ItemGroup>
 
-        <Content Include="_Docs\Schema.xsd">
+        <EmbeddedResource Include="_Docs\Schema.xsd">
             <SubType>Designer</SubType>
-        </Content>
+        </EmbeddedResource>
 
     </ItemGroup>
 

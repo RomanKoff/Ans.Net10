@@ -46,7 +46,7 @@
     @{
         var viewCompiler1 = HttpContext.RequestServices.GetService<AnsRazorViewCompiler>();
         var info1 = new SystemDiagnosticInfo(WebHostEnvironment, viewCompiler1);
-        var apiBaseUrl1 = Current.GetAnsApiBaseUrl(
+        var apiBaseUrl1 = Current.GetApiBaseUrl(
             Options.SystemHelpers.SystemAccessApiUrl, "/api/ans/access");
         var xsrfToken1 = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
     }

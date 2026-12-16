@@ -101,6 +101,12 @@
                 <a href="~/" class="btn btn-primary px-4 py-2">
                     <i class="bi-house-door me-2"></i>@Ans.Net10.Web.Resources.Errors.Text_GoHome.ToHtml(true)
                 </a>
+                @if (Model.ShowInfo && Current.Options.Serilog is { Enabled: true, MemoryBufferCapacity: > 0 })
+                {
+                    <a href="@Current.GetSmartUrl("/ans/system/console")" target="_blank" rel="noopener" class="btn btn-outline-dark px-4 py-2">
+                        <i class="bi-terminal me-2"></i>@Ans.Net10.Web.Resources.SystemHelpers.Console_Title.ToHtml(true)
+                    </a>
+                }
             </div>
 
         </div>

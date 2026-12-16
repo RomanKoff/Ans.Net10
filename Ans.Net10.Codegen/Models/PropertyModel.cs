@@ -1,4 +1,6 @@
-﻿using Ans.Net10.Codegen.Xml;
+﻿// rev 2026-12-09
+
+using Ans.Net10.Codegen.Xml;
 
 namespace Ans.Net10.Codegen.Models
 {

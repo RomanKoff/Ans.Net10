@@ -7299,7 +7299,7 @@
             Преобразует строковое представление даты и времени в nullable-версию объекта <see cref="T:System.DateTime"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateTime(System.String,System.DateTime,System.IFormatProvider)">
@@ -7308,7 +7308,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateOnly(System.String,System.IFormatProvider)">
@@ -7316,7 +7316,7 @@
             Преобразует строковое представление даты в nullable-версию календарного объекта <see cref="T:System.DateOnly"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateOnly(System.String,System.DateOnly,System.IFormatProvider)">
@@ -7325,7 +7325,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToTimeOnly(System.String,System.IFormatProvider)">
@@ -7333,7 +7333,7 @@
             Преобразует строковое представление времени в nullable-версию объекта <see cref="T:System.TimeOnly"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.TimeOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToTimeOnly(System.String,System.TimeOnly,System.IFormatProvider)">
@@ -7342,7 +7342,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <returns>Объект <see cref="T:System.TimeOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToBool(System.String)">
@@ -7443,13 +7443,13 @@
             Вспомогательный класс для работы с консольным пользовательским интерфейсом (Console UI).
             </summary>
         </member>
-        <member name="M:Ans.Net10.Common.SuppConsole.AppStart(System.String)">
+        <member name="M:Ans.Net10.Common.SuppConsole.AppStart(System.String,System.String)">
             <summary>
             Выводит в консоль оформленный заголовок начала работы приложения с кастомным названием.
             </summary>
             <param name="title">Отображаемый заголовок приложения.</param>
         </member>
-        <member name="M:Ans.Net10.Common.SuppConsole.AppStart">
+        <member name="M:Ans.Net10.Common.SuppConsole.AppStart(System.String)">
             <summary>
             Выводит в консоль оформленный заголовок начала работы приложения, автоматически используя имя вызывающей сборки.
             </summary>
@@ -8734,11 +8734,13 @@
         </member>
         <member name="M:Ans.Net10.Common.SuppLangEn.ToPluralStrict(System.String)">
             <summary>
-            Переводит английское слово из единственного числа во множественное по строгим правилам кодогенерации,
-            гарантируя отличие результата от исходного слова даже для неисчисляемых и совпадающих форм (например, <c>"Media"</c> в <c>"Medias"</c>, <c>"Data"</c> в <c>"Datas"</c>).
+            Переводит английское идентификаторное слово из единственного числа во множественное по строгому
+            программистскому стандарту кодогенерации (без лингвистических исключений для <c>-f/-fe</c>,
+            латинских/греческих заимствований и неисчисляемых форм: <c>"Ref"</c> в <c>"Refs"</c>,
+            <c>"Media"</c> в <c>"Medias"</c>, <c>"Index"</c> в <c>"Indexes"</c>).
             </summary>
             <param name="word">Исходное слово в единственном числе.</param>
-            <returns>Слово во множественном числе с сохранением регистра символов, гарантированно отличное от <paramref name="word"/>.</returns>
+            <returns>Слово во множественном числе с сохранением регистра символов.</returns>
         </member>
         <member name="T:Ans.Net10.Common.WordCasesRuEnum">
             <summary>

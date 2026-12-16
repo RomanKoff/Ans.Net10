@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-15
 
 using Microsoft.Extensions.Caching.Hybrid;
 using System.Text;
@@ -30,7 +30,7 @@ namespace Ans.Net10.Common
         /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Объект ответа <see cref="WebApiResult{T}"/> с десериализованными данными из кэша или напрямую от API.</returns>
         /// <exception cref="ArgumentNullException">Вызывается, если <paramref name="client"/>, <paramref name="requestUri"/> или <paramref name="cache"/> равны <see langword="null"/>.</exception>
-        public static async Task<WebApiResult<T>> FetchJsonResultAsync<T>(
+        public static Task<WebApiResult<T>> FetchJsonResultAsync<T>(
             this HttpClient client,
             string requestUri,
             HybridCache cache,
@@ -44,45 +44,20 @@ namespace Ans.Net10.Common
             ArgumentNullException.ThrowIfNull(requestUri);
             ArgumentNullException.ThrowIfNull(cache);
 
-            string cacheKey1 = _getCacheKey("json", client.BaseAddress?.ToString(), requestUri);
-            return await cache.GetOrCreateAsync(
-                cacheKey1,
-                async token1 =>
-                {
-                    var result1 = new WebApiResult<T>();
-                    var rawResult1 = await _executeRequestAsync(
-                        client, requestUri, configureRequest, token1);
-                    result1.StatusCode = rawResult1.StatusCode;
-                    result1.Headers = rawResult1.Headers;
-                    result1.ErrorBody = rawResult1.ErrorBody;
-                    if (rawResult1.Content != null && rawResult1.Content.IsSuccessStatusCode)
-                    {
-                        try
-                        {
-                            using var stream1 = await rawResult1.Content.Content.ReadAsStreamAsync(token1);
-                            if (encoding == null || encoding.Equals(Encoding.UTF8))
-                                result1.Content = await SuppJson.GetObjectFromJsonStreamAsync<T>(
-                                    stream1, jsonOptions, token1);
-                            else
-                            {
-                                using var reader1 = new StreamReader(stream1, encoding);
-                                result1.Content = SuppJson.GetObjectFromJsonString<T>(
-                                    await reader1.ReadToEndAsync(token1), jsonOptions);
-                            }
-                        }
-                        catch (JsonException ex)
-                        {
-                            result1.IsDeserializationError = true;
-                            result1.DeserializationException = ex;
-                            result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                        }
-                    }
-                    else if (rawResult1.Content != null)
-                        result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                    return result1;
-                },
+            return _fetchCachedResultAsync(
+                client,
+                "json",
+                requestUri,
+                cache,
+                encoding,
                 cacheOptions,
-                cancellationToken: cancellationToken);
+                configureRequest,
+                (bytes, _) => ValueTask.FromResult(
+                    encoding is null || encoding.Equals(Encoding.UTF8)
+                        ? SuppJson.GetObjectFromJsonSpan<T>(bytes, jsonOptions)
+                        : SuppJson.GetObjectFromJsonString<T>(encoding.GetString(bytes), jsonOptions)),
+                ex => ex is JsonException,
+                cancellationToken);
         }
 
 
@@ -102,7 +77,7 @@ namespace Ans.Net10.Common
         /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Задача, результатом которой является объект ответа <see cref="WebApiResult{T}"/> с десериализованными данными из кэша или напрямую от API.</returns>
         /// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="client"/>, <paramref name="requestUri"/>, <paramref name="cache"/> или <paramref name="jsonTypeInfo"/> равен <see langword="null"/>.</exception>
-        public static async Task<WebApiResult<T>> FetchJsonGenResultAsync<T>(
+        public static Task<WebApiResult<T>> FetchJsonGenResultAsync<T>(
             this HttpClient client,
             string requestUri,
             HybridCache cache,
@@ -117,45 +92,20 @@ namespace Ans.Net10.Common
             ArgumentNullException.ThrowIfNull(cache);
             ArgumentNullException.ThrowIfNull(jsonTypeInfo);
 
-            string cacheKey1 = _getCacheKey("jsongen", client.BaseAddress?.ToString(), requestUri);
-            return await cache.GetOrCreateAsync(
-                cacheKey1,
-                async token1 =>
-                {
-                    var result1 = new WebApiResult<T>();
-                    var rawResult1 = await _executeRequestAsync(
-                        client, requestUri, configureRequest, token1);
-                    result1.StatusCode = rawResult1.StatusCode;
-                    result1.Headers = rawResult1.Headers;
-                    result1.ErrorBody = rawResult1.ErrorBody;
-                    if (rawResult1.Content != null && rawResult1.Content.IsSuccessStatusCode)
-                    {
-                        try
-                        {
-                            using var stream1 = await rawResult1.Content.Content.ReadAsStreamAsync(token1);
-                            if (encoding == null || encoding.Equals(Encoding.UTF8))
-                                result1.Content = await SuppJson.GetObjectFromJsonStreamGenAsync(
-                                    stream1, jsonTypeInfo, token1);
-                            else
-                            {
-                                using var reader1 = new StreamReader(stream1, encoding);
-                                result1.Content = SuppJson.GetObjectFromJsonStringGen(
-                                    await reader1.ReadToEndAsync(token1), jsonTypeInfo);
-                            }
-                        }
-                        catch (JsonException ex)
-                        {
-                            result1.IsDeserializationError = true;
-                            result1.DeserializationException = ex;
-                            result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                        }
-                    }
-                    else if (rawResult1.Content != null)
-                        result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                    return result1;
-                },
+            return _fetchCachedResultAsync(
+                client,
+                "jsongen",
+                requestUri,
+                cache,
+                encoding,
                 cacheOptions,
-                cancellationToken: cancellationToken);
+                configureRequest,
+                (bytes, _) => ValueTask.FromResult(
+                    encoding is null || encoding.Equals(Encoding.UTF8)
+                        ? SuppJson.GetObjectFromJsonSpanGen(bytes, jsonTypeInfo)
+                        : SuppJson.GetObjectFromJsonStringGen(encoding.GetString(bytes), jsonTypeInfo)),
+                ex => ex is JsonException,
+                cancellationToken);
         }
 
 
@@ -174,7 +124,7 @@ namespace Ans.Net10.Common
         /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Задача, результатом которой является объект ответа <see cref="WebApiResult{T}"/> с десериализованными XML-данными из кэша или напрямую от API.</returns>
         /// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="client"/>, <paramref name="requestUri"/> или <paramref name="cache"/> равен <see langword="null"/>.</exception>
-        public static async Task<WebApiResult<T>> FetchXmlResultAsync<T>(
+        public static Task<WebApiResult<T>> FetchXmlResultAsync<T>(
             this HttpClient client,
             string requestUri,
             HybridCache cache,
@@ -188,44 +138,26 @@ namespace Ans.Net10.Common
             ArgumentNullException.ThrowIfNull(requestUri);
             ArgumentNullException.ThrowIfNull(cache);
 
-            string cacheKey1 = _getCacheKey("xml", client.BaseAddress?.ToString(), requestUri);
-            return await cache.GetOrCreateAsync(
-                cacheKey1,
-                async token1 =>
-                {
-                    var result1 = new WebApiResult<T>();
-                    var rawResult1 = await _executeRequestAsync(
-                        client, requestUri, configureRequest, token1);
-                    result1.StatusCode = rawResult1.StatusCode;
-                    result1.Headers = rawResult1.Headers;
-                    result1.ErrorBody = rawResult1.ErrorBody;
-                    if (rawResult1.Content != null && rawResult1.Content.IsSuccessStatusCode)
-                    {
-                        try
-                        {
-                            using var stream1 = await rawResult1.Content.Content.ReadAsStreamAsync(token1);
-                            if (encoding == null)
-                                result1.Content = SuppXml.GetObjectFromXmlStream<T>(stream1, defaultNamespace);
-                            else
-                            {
-                                using var reader1 = new StreamReader(stream1, encoding);
-                                result1.Content = SuppXml.GetObjectFromXmlString<T>(
-                                    await reader1.ReadToEndAsync(token1), defaultNamespace);
-                            }
-                        }
-                        catch (InvalidOperationException ex)
-                        {
-                            result1.IsDeserializationError = true;
-                            result1.DeserializationException = ex;
-                            result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                        }
-                    }
-                    else if (rawResult1.Content != null)
-                        result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                    return result1;
-                },
+            return _fetchCachedResultAsync(
+                client,
+                "xml",
+                requestUri,
+                cache,
+                encoding,
                 cacheOptions,
-                cancellationToken: cancellationToken);
+                configureRequest,
+                (bytes, _) =>
+                {
+                    if (encoding is null)
+                    {
+                        using var stream1 = new MemoryStream(bytes, writable: false);
+                        return ValueTask.FromResult(SuppXml.GetObjectFromXmlStream<T>(stream1, defaultNamespace));
+                    }
+                    return ValueTask.FromResult(
+                        SuppXml.GetObjectFromXmlString<T>(encoding.GetString(bytes), defaultNamespace));
+                },
+                ex => ex is InvalidOperationException,
+                cancellationToken);
         }
 
 
@@ -246,7 +178,7 @@ namespace Ans.Net10.Common
         /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Объект ответа <see cref="WebApiResult{T}"/> с материализованной коллекцией данных из кэша или напрямую от API.</returns>
         /// <exception cref="ArgumentNullException">Вызывается, если <paramref name="client"/>, <paramref name="requestUri"/>, <paramref name="cache"/> или <paramref name="selector"/> равны <see langword="null"/>.</exception>
-        public static async Task<WebApiResult<IEnumerable<T>>> FetchGridResultAsync<T>(
+        public static Task<WebApiResult<IEnumerable<T>>> FetchGridResultAsync<T>(
             this HttpClient client,
             string requestUri,
             HybridCache cache,
@@ -262,41 +194,25 @@ namespace Ans.Net10.Common
             ArgumentNullException.ThrowIfNull(cache);
             ArgumentNullException.ThrowIfNull(selector);
 
-            string cacheKey1 = _getCacheKey("grid", client.BaseAddress?.ToString(), requestUri);
-            return await cache.GetOrCreateAsync(
-                cacheKey1,
-                async token1 =>
-                {
-                    var result1 = new WebApiResult<IEnumerable<T>>();
-                    var rawResult1 = await _executeRequestAsync(
-                        client, requestUri, configureRequest, token1);
-                    result1.StatusCode = rawResult1.StatusCode;
-                    result1.Headers = rawResult1.Headers;
-                    result1.ErrorBody = rawResult1.ErrorBody;
-                    if (rawResult1.Content != null && rawResult1.Content.IsSuccessStatusCode)
-                    {
-                        try
-                        {
-                            using var stream1 = await rawResult1.Content.Content.ReadAsStreamAsync(token1);
-                            var list1 = new List<T>();
-                            await foreach (var item1 in SuppGrid.GetItemsFromStreamAsync(
-                                stream1, selector, provider, encoding, token1).ConfigureAwait(false))
-                                list1.Add(item1);
-                            result1.Content = list1;
-                        }
-                        catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException)
-                        {
-                            result1.IsDeserializationError = true;
-                            result1.DeserializationException = ex;
-                            result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                        }
-                    }
-                    else if (rawResult1.Content != null)
-                        result1.ErrorBody = await rawResult1.Content.Content.ReadAsStringAsync(token1);
-                    return result1;
-                },
+            return _fetchCachedResultAsync<IEnumerable<T>>(
+                client,
+                "grid",
+                requestUri,
+                cache,
+                encoding,
                 cacheOptions,
-                cancellationToken: cancellationToken);
+                configureRequest,
+                async (bytes, ct) =>
+                {
+                    using var stream1 = new MemoryStream(bytes, writable: false);
+                    var list1 = new List<T>();
+                    await foreach (var item1 in SuppGrid.GetItemsFromStreamAsync(
+                        stream1, selector, provider, encoding, ct).ConfigureAwait(false))
+                        list1.Add(item1);
+                    return list1;
+                },
+                ex => ex is FormatException or IndexOutOfRangeException,
+                cancellationToken);
         }
 
 
@@ -331,6 +247,57 @@ namespace Ans.Net10.Common
         /* privates */
 
 
+        private static async Task<WebApiResult<T>> _fetchCachedResultAsync<T>(
+            HttpClient client,
+            string format,
+            string requestUri,
+            HybridCache cache,
+            Encoding? encoding,
+            HybridCacheEntryOptions? cacheOptions,
+            Action<HttpRequestMessage>? configureRequest,
+            Func<byte[], CancellationToken, ValueTask<T?>> deserializeAsync,
+            Func<Exception, bool> isDeserializationException,
+            CancellationToken cancellationToken)
+        {
+            var cacheKey1 = _getCacheKey(format, client.BaseAddress?.ToString(), requestUri);
+            return await cache.GetOrCreateAsync(
+                cacheKey1,
+                async token1 =>
+                {
+                    var result1 = new WebApiResult<T>();
+                    var rawResult1 = await _executeRequestAsync(
+                        client, requestUri, configureRequest, token1).ConfigureAwait(false);
+                    using var response1 = rawResult1.Content;
+                    result1.StatusCode = rawResult1.StatusCode;
+                    result1.Headers = rawResult1.Headers;
+                    result1.ErrorBody = rawResult1.ErrorBody;
+
+                    if (response1 is not null && response1.IsSuccessStatusCode)
+                    {
+                        var bytes1 = await response1.Content.ReadAsByteArrayAsync(token1).ConfigureAwait(false);
+                        try
+                        {
+                            result1.Content = await deserializeAsync(bytes1, token1).ConfigureAwait(false);
+                        }
+                        catch (Exception ex) when (isDeserializationException(ex))
+                        {
+                            result1.IsDeserializationError = true;
+                            result1.DeserializationException = ex;
+                            result1.ErrorBody = (encoding ?? Encoding.UTF8).GetString(bytes1);
+                        }
+                    }
+                    else if (response1 is not null)
+                    {
+                        result1.ErrorBody = await response1.Content.ReadAsStringAsync(token1).ConfigureAwait(false);
+                    }
+
+                    return result1;
+                },
+                cacheOptions,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+
+
         private static async Task<WebApiResult<HttpResponseMessage>> _executeRequestAsync(
             HttpClient client,
             string requestUri,
@@ -360,11 +327,13 @@ namespace Ans.Net10.Common
                         h => h.Key,
                         h => h.Value.ToArray(),
                         StringComparer.OrdinalIgnoreCase);
+                    response1.Dispose();
                 }
                 result1.ErrorBody = $"[Ans.Net10.Common] Сетевая ошибка HTTP (HttpRequestException): {ex.Message}";
             }
             catch (TaskCanceledException ex)
             {
+                response1?.Dispose();
                 result1.ErrorBody = cancellationToken.IsCancellationRequested
                     ? "[Ans.Net10.Common] Операция HTTP-запроса была отменена пользователем."
                     : $"[Ans.Net10.Common] Таймаут HTTP-запроса (Timeout): {ex.Message}";

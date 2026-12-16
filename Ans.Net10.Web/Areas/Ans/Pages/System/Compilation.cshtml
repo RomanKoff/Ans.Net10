@@ -40,7 +40,7 @@
 
     @{
         var viewCompiler1 = HttpContext.RequestServices.GetService<AnsRazorViewCompiler>();
-        var apiBaseUrl1 = Current.GetAnsApiBaseUrl(
+        var apiBaseUrl1 = Current.GetApiBaseUrl(
             Options.SystemHelpers.CompileApiUrl, "/api/ans/compile");
 
         var isEnabled1 = viewCompiler1 is not null;

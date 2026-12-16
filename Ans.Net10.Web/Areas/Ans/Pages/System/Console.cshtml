@@ -40,7 +40,7 @@
 
     @{
         var logStore1 = HttpContext.RequestServices.GetService<AnsMemoryLogStore>();
-        var apiBaseUrl1 = Current.GetAnsApiBaseUrl(
+        var apiBaseUrl1 = Current.GetApiBaseUrl(
             Options.SystemHelpers.ConsoleApiUrl, "/api/ans/console");
 
         var entries1 = logStore1?.GetEntries() ?? Array.Empty<AnsLogEntry>();

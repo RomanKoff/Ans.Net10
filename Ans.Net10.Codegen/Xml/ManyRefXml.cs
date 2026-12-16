@@ -1,4 +1,6 @@
-﻿using System.Xml.Serialization;
+﻿// rev 2026-12-09
+
+using System.Xml.Serialization;
 
 namespace Ans.Net10.Codegen.Xml
 {

@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-15
 
 using Ans.Net10.Common;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -9,22 +9,22 @@ using System.Text.Json.Serialization.Metadata;
 namespace Ans.Net10.Web
 {
 
-	/// <summary>
-	/// Служба для выполнения интеграционных запросов к внешним Web API 
-	/// с поддержкой гибридного кэширования ответов .NET 10.
-	/// </summary>
-	/// <remarks>
-	/// Инициализирует новый экземпляр класса <see cref="WebApiService"/> с использованием первичного конструктора C#.
-	/// </remarks>
-	/// <param name="current">Текущий оркестровый контекст обработки запроса.</param>
-	/// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="current"/> равен <see langword="null"/>.</exception>
-	public class WebApiService(
-		CurrentContext current)
-	{
+    /// <summary>
+    /// Служба для выполнения интеграционных запросов к внешним Web API 
+    /// с поддержкой гибридного кэширования ответов .NET 10.
+    /// </summary>
+    /// <remarks>
+    /// Инициализирует новый экземпляр класса <see cref="WebApiService"/> с использованием первичного конструктора C#.
+    /// </remarks>
+    /// <param name="current">Текущий оркестровый контекст обработки запроса.</param>
+    /// <exception cref="ArgumentNullException">Вызывается, если параметр <paramref name="current"/> равен <see langword="null"/>.</exception>
+    public class WebApiService(
+        CurrentContext current)
+    {
 
-		private readonly CurrentContext _current
-			= current
-				?? throw new ArgumentNullException(nameof(current));
+        private readonly CurrentContext _current
+            = current
+                ?? throw new ArgumentNullException(nameof(current));
 
 
         /* functions */
@@ -36,6 +36,7 @@ namespace Ans.Net10.Web
         /// </summary>
         /// <typeparam name="T">Тип модели данных, в которую десериализуется ответ.</typeparam>
         /// <param name="url">Абсолютный или относительный URL-адрес целевого API эндпоинта.</param>
+        /// <param name="apiKey">Опциональный ключ доступа, передаваемый в заголовке <c>X-Api-Key</c>.</param>
         /// <param name="cacheOptions">Опциональные параметры времени жизни и политик гибридного кэша.</param>
         /// <param name="jsonOptions">Опциональные параметры настройки десериализации JSON.</param>
         /// <param name="cancellationToken">Опциональный токен отмены. Если не задан, используется <see cref="Microsoft.AspNetCore.Http.HttpContext.RequestAborted"/>.</param>
@@ -43,6 +44,7 @@ namespace Ans.Net10.Web
         /// <exception cref="ArgumentException">Вызывается, если параметр <paramref name="url"/> пуст или равен <see langword="null"/>.</exception>
         public async Task<T?> GetJsonAsync<T>(
             string url,
+            string? apiKey = null,
             HybridCacheEntryOptions? cacheOptions = null,
             JsonSerializerOptions? jsonOptions = null,
             CancellationToken cancellationToken = default)
@@ -51,7 +53,7 @@ namespace Ans.Net10.Web
                 ? _current.HttpContext.RequestAborted
                 : cancellationToken;
             var result1 = await FetchJsonWebApiResultAsync<T>(
-                url, jsonOptions, cacheOptions, null, null, token1).ConfigureAwait(false);
+                url, jsonOptions, cacheOptions, null, _buildApiKeyConfigurator(apiKey), token1).ConfigureAwait(false);
             return result1.IsSuccess
                 ? result1.Content
                 : default;
@@ -65,6 +67,7 @@ namespace Ans.Net10.Web
         /// <typeparam name="T">Тип модели данных, в которую десериализуется ответ.</typeparam>
         /// <param name="url">Абсолютный или относительный URL-адрес целевого API эндпоинта.</param>
         /// <param name="jsonTypeInfo">Метаданные типа со сценарием Source Generation, сгенерированные компилятором.</param>
+        /// <param name="apiKey">Опциональный ключ доступа, передаваемый в заголовке <c>X-Api-Key</c>.</param>
         /// <param name="cacheOptions">Опциональные параметры времени жизни и политик гибридного кэша.</param>
         /// <param name="cancellationToken">Опциональный токен отмены. Если не задан, используется <see cref="Microsoft.AspNetCore.Http.HttpContext.RequestAborted"/>.</param>
         /// <returns>Десериализованный объект типа <typeparamref name="T"/> при успешном ответе (HTTP 2xx); иначе — <see langword="null"/>.</returns>
@@ -73,6 +76,7 @@ namespace Ans.Net10.Web
         public async Task<T?> GetJsonGenAsync<T>(
             string url,
             JsonTypeInfo<T> jsonTypeInfo,
+            string? apiKey = null,
             HybridCacheEntryOptions? cacheOptions = null,
             CancellationToken cancellationToken = default)
         {
@@ -80,7 +84,7 @@ namespace Ans.Net10.Web
                 ? _current.HttpContext.RequestAborted
                 : cancellationToken;
             var result1 = await FetchJsonGenWebApiResultAsync(
-                url, jsonTypeInfo, cacheOptions, null, null, token1).ConfigureAwait(false);
+                url, jsonTypeInfo, cacheOptions, null, _buildApiKeyConfigurator(apiKey), token1).ConfigureAwait(false);
             return result1.IsSuccess
                 ? result1.Content
                 : default;
@@ -93,6 +97,7 @@ namespace Ans.Net10.Web
         /// </summary>
         /// <typeparam name="T">Тип модели данных, в которую десериализуется ответ.</typeparam>
         /// <param name="url">Абсолютный или относительный URL-адрес целевого API эндпоинта.</param>
+        /// <param name="apiKey">Опциональный ключ доступа, передаваемый в заголовке <c>X-Api-Key</c>.</param>
         /// <param name="cacheOptions">Опциональные параметры времени жизни и политик гибридного кэша.</param>
         /// <param name="defaultNamespace">Опциональное пространство имен XML, применяемое при разборе схемы.</param>
         /// <param name="cancellationToken">Опциональный токен отмены. Если не задан, используется <see cref="Microsoft.AspNetCore.Http.HttpContext.RequestAborted"/>.</param>
@@ -100,6 +105,7 @@ namespace Ans.Net10.Web
         /// <exception cref="ArgumentException">Вызывается, если параметр <paramref name="url"/> пуст или равен <see langword="null"/>.</exception>
         public async Task<T?> GetXmlAsync<T>(
             string url,
+            string? apiKey = null,
             HybridCacheEntryOptions? cacheOptions = null,
             string? defaultNamespace = null,
             CancellationToken cancellationToken = default)
@@ -108,7 +114,7 @@ namespace Ans.Net10.Web
                 ? _current.HttpContext.RequestAborted
                 : cancellationToken;
             var result1 = await FetchXmlWebApiResultAsync<T>(
-                url, defaultNamespace, cacheOptions, null, null, token1).ConfigureAwait(false);
+                url, defaultNamespace, cacheOptions, null, _buildApiKeyConfigurator(apiKey), token1).ConfigureAwait(false);
             return result1.IsSuccess
                 ? result1.Content
                 : default;
@@ -122,6 +128,7 @@ namespace Ans.Net10.Web
         /// <typeparam name="T">Тип результирующего объекта маппинга строки.</typeparam>
         /// <param name="url">Абсолютный или относительный URL-адрес целевого API эндпоинта.</param>
         /// <param name="selector">Функция-предикат (лямбда) для пошагового маппинга полей строки в объект типа <typeparamref name="T"/>.</param>
+        /// <param name="apiKey">Опциональный ключ доступа, передаваемый в заголовке <c>X-Api-Key</c>.</param>
         /// <param name="cacheOptions">Опциональные параметры времени жизни и политик гибридного кэша.</param>
         /// <param name="cancellationToken">Опциональный токен отмены. Если не задан, используется <see cref="Microsoft.AspNetCore.Http.HttpContext.RequestAborted"/>.</param>
         /// <returns>Коллекция объектов типа <typeparamref name="T"/> при успешном ответе (HTTP 2xx); иначе — <see langword="null"/>.</returns>
@@ -130,6 +137,7 @@ namespace Ans.Net10.Web
         public async Task<IEnumerable<T>?> GetGridAsync<T>(
             string url,
             Func<GridRowParser, T> selector,
+            string? apiKey = null,
             HybridCacheEntryOptions? cacheOptions = null,
             CancellationToken cancellationToken = default)
         {
@@ -137,12 +145,11 @@ namespace Ans.Net10.Web
                 ? _current.HttpContext.RequestAborted
                 : cancellationToken;
             var result1 = await FetchGridWebApiResultAsync(
-                url, selector, null, null, cacheOptions, null, token1).ConfigureAwait(false);
+                url, selector, null, null, cacheOptions, _buildApiKeyConfigurator(apiKey), token1).ConfigureAwait(false);
             return result1.IsSuccess
                 ? result1.Content
                 : default;
         }
-
 
 
         /// <summary>
@@ -171,7 +178,7 @@ namespace Ans.Net10.Web
             ArgumentException.ThrowIfNullOrEmpty(url);
             var client1 = _current.HttpClientFactory.CreateClient();
             return client1.FetchJsonResultAsync<T>(
-                url, _current.HybridCache, jsonOptions, cacheOptions, encoding, configureRequest, cancellationToken);
+                _resolveUrl(url), _current.HybridCache, jsonOptions, cacheOptions, encoding, configureRequest, cancellationToken);
         }
 
 
@@ -203,7 +210,7 @@ namespace Ans.Net10.Web
             ArgumentNullException.ThrowIfNull(jsonTypeInfo);
             var client1 = _current.HttpClientFactory.CreateClient();
             return client1.FetchJsonGenResultAsync(
-                url, _current.HybridCache, jsonTypeInfo, cacheOptions, encoding, configureRequest, cancellationToken);
+                _resolveUrl(url), _current.HybridCache, jsonTypeInfo, cacheOptions, encoding, configureRequest, cancellationToken);
         }
 
 
@@ -233,7 +240,7 @@ namespace Ans.Net10.Web
             ArgumentException.ThrowIfNullOrEmpty(url);
             var client1 = _current.HttpClientFactory.CreateClient();
             return client1.FetchXmlResultAsync<T>(
-                url, _current.HybridCache, defaultNamespace, cacheOptions, encoding, configureRequest, cancellationToken);
+                _resolveUrl(url), _current.HybridCache, defaultNamespace, cacheOptions, encoding, configureRequest, cancellationToken);
         }
 
 
@@ -268,7 +275,34 @@ namespace Ans.Net10.Web
             ArgumentNullException.ThrowIfNull(selector);
             var client1 = _current.HttpClientFactory.CreateClient();
             return client1.FetchGridResultAsync(
-                url, _current.HybridCache, selector, provider, encoding, cacheOptions, configureRequest, cancellationToken);
+                _resolveUrl(url), _current.HybridCache, selector, provider, encoding, cacheOptions, configureRequest, cancellationToken);
+        }
+
+
+        /* privates */
+
+
+        private string _resolveUrl(
+            string url)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(url);
+            var resUrl1 = _current.GetResUrl(url);
+            if (resUrl1.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || resUrl1.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                return resUrl1;
+
+            return resUrl1.StartsWith('/')
+                ? $"{_current.Host.BaseUrl}{resUrl1}"
+                : $"{_current.Host.ApplicationUrl}/{resUrl1}";
+        }
+
+
+        private static Action<HttpRequestMessage>? _buildApiKeyConfigurator(string? apiKey)
+
+        {
+            if (string.IsNullOrWhiteSpace(apiKey))
+                return null;
+            return req => req.Headers.TryAddWithoutValidation("X-Api-Key", apiKey);
         }
 
     }

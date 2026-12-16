@@ -1,7 +1,6 @@
 ﻿// rev 2026-09-26
 
 using System.Globalization;
-using System.Text;
 
 namespace Ans.Net10.Common
 {

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-06
+﻿// rev 2026-12-10
 
 namespace Ans.Net10.Common
 {
@@ -139,11 +139,13 @@ namespace Ans.Net10.Common
 
 
         /// <summary>
-        /// Переводит английское слово из единственного числа во множественное по строгим правилам кодогенерации,
-        /// гарантируя отличие результата от исходного слова даже для неисчисляемых и совпадающих форм (например, <c>"Media"</c> в <c>"Medias"</c>, <c>"Data"</c> в <c>"Datas"</c>).
+        /// Переводит английское идентификаторное слово из единственного числа во множественное по строгому
+        /// программистскому стандарту кодогенерации (без лингвистических исключений для <c>-f/-fe</c>,
+        /// латинских/греческих заимствований и неисчисляемых форм: <c>"Ref"</c> в <c>"Refs"</c>,
+        /// <c>"Media"</c> в <c>"Medias"</c>, <c>"Index"</c> в <c>"Indexes"</c>).
         /// </summary>
         /// <param name="word">Исходное слово в единственном числе.</param>
-        /// <returns>Слово во множественном числе с сохранением регистра символов, гарантированно отличное от <paramref name="word"/>.</returns>
+        /// <returns>Слово во множественном числе с сохранением регистра символов.</returns>
         public static string ToPluralStrict(
             string word)
         {
@@ -157,18 +159,7 @@ namespace Ans.Net10.Common
                 return string.Join("-", parts1);
             }
 
-            var lower1 = word.ToLowerInvariant();
-            if (_UNCOUNTABLE_AND_MATCHING.Contains(lower1)
-                || _LATIN_UM_TO_A.ContainsValue(lower1)
-                || _GREEK_ON_TO_A.ContainsValue(lower1))
-            {
-                return _applyRegularPluralSuffix(word, lower1);
-            }
-
-            var res1 = ToPlural(word);
-            return string.Equals(res1, word, StringComparison.OrdinalIgnoreCase)
-                ? _applyRegularPluralSuffix(word, lower1)
-                : res1;
+            return _applyRegularPluralSuffix(word, word.ToLowerInvariant());
         }
 
 

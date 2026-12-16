@@ -1,4 +1,4 @@
-﻿// rev 2026-09-26
+﻿// rev 2026-12-15
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -41,8 +41,9 @@ namespace Ans.Net10.Common
 		{
 			DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault, // .WhenWritingNull
 			PropertyNameCaseInsensitive = true,
-			//WriteIndented = true, // красивая печать
-			Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            NumberHandling = JsonNumberHandling.AllowReadingFromString,
+            //WriteIndented = true, // красивая печать
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
 		};
 
 

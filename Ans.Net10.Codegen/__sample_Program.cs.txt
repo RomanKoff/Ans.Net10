@@ -1,0 +1,23 @@
+﻿using Ans.Net10.Codegen;
+using Ans.Net10.Common;
+
+SuppConsole.AppStart();
+
+try
+{
+    await Gen.GenerateAsync(new CodegenOptions
+    {
+        ProjectCommonName = "Common",
+        ProjectARMName = "WebApp",
+        ProjectApiName = "API"
+    });
+}
+catch (Exception ex1)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.Error.WriteLine(ex1.Message);
+    Console.ResetColor();
+    Environment.ExitCode = 1;
+}
+
+SuppConsole.AppEnd();

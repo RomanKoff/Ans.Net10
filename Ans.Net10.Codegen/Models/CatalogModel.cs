@@ -1,4 +1,6 @@
-﻿namespace Ans.Net10.Codegen.Models
+﻿// rev 2026-12-09
+
+namespace Ans.Net10.Codegen.Models
 {
 
     /// <summary>

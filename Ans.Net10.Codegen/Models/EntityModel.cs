@@ -1,4 +1,6 @@
-﻿using Ans.Net10.Codegen.Xml;
+﻿// rev 2026-12-09
+
+using Ans.Net10.Codegen.Xml;
 
 namespace Ans.Net10.Codegen.Models
 {
@@ -40,12 +42,12 @@ namespace Ans.Net10.Codegen.Models
         public EntityModel? ParentEntity { get; init; }
 
         /// <summary>
-        /// Имя колонки внешнего ключа на родительскую сущность (например, <c>IntCountryPtr</c>).
+        /// Имя колонки внешнего ключа на родительскую сущность (например, <c>MasterPtr</c>).
         /// </summary>
         public string? ParentPtrName { get; init; }
 
         /// <summary>
-        /// Имя навигационного свойства на родительскую сущность (например, <c>Ref_IntCountry</c>).
+        /// Имя навигационного свойства на родительскую сущность (например, <c>Ref_Master</c>).
         /// </summary>
         public string? ParentRefName { get; init; }
 

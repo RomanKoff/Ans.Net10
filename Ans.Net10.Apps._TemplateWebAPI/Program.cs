@@ -4,6 +4,7 @@
 
 var builder1 = WebApplication.CreateBuilder(args);
 builder1.Add_AnsNet10WebArm();
+builder1.Services.AddOpenApi();
 
 
 

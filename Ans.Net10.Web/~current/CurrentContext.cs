@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-15
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -403,6 +403,136 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
+        /// Формирует полный URL-адрес статического ресурса на основе переданной семантической строки назначения.
+        /// </summary>
+        /// <param name="target">Строка назначения ресурса (<c>site:</c>, <c>node:</c>, <c>page:</c>, путь от корня <c>/...</c> или прямой URL).</param>
+        /// <returns>Полный URL-адрес для вывода в тегах разметки (например, изображений, скриптов, стилей).</returns>
+        public string GetResUrl(
+            string? target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return string.Empty;
+            if (target[0] == '/')
+                return _combineUrl(Site.ResUrl, target);
+            if (target.StartsWith("site:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Site.ResUrl, target[5..]);
+            if (target.StartsWith("node:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Node.ResUrl, target[5..]);
+            if (target.StartsWith("page:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Page.ResUrl, target[5..]);
+            return target;
+        }
+
+
+        /// <summary>
+        /// Формирует интеллектуальный URL-адрес перехода на основе префиксов доменной области (<c>site:</c>, <c>node:</c>, <c>page:</c>)
+        /// или корневого пути <c>/...</c> с учетом виртуального каталога хоста.
+        /// </summary>
+        /// <param name="target">Строка целевого назначения ссылки или относительный ЧПУ-маршрут.</param>
+        /// <returns>Канонический виртуальный путь к контентному элементу веб-приложения.</returns>
+        public string GetSmartUrl(
+            string? target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return string.Empty;
+            if (target[0] == '/')
+                return _combineUrl(Host.VirtualPath, target);
+            if (target.StartsWith("site:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Site.Url, target[5..], fallbackRoot: true);
+            if (target.StartsWith("node:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Node.Url, target[5..], fallbackRoot: true);
+            if (target.StartsWith("page:", StringComparison.OrdinalIgnoreCase))
+                return _combineUrl(Page.Url, target[5..], fallbackRoot: true);
+            return target;
+        }
+
+
+        /// <summary>
+        /// Формирует полный базовый URL для клиентских запросов к API библиотеки 
+        /// с учетом виртуального каталога приложения (<see cref="HostData.VirtualPath"/>).
+        /// </summary>
+        /// <param name="model">Опциональный переопределенный путь маршрута (обычно передается из <c>Model</c> представления).</param>
+        /// <param name="defaultPattern">Базовый маршрут по умолчанию (например, <c>"/api/ans/console"</c>).</param>
+        /// <returns>Нормализованный относительный URL от корня домена (например, <c>"/test2/_system/console"</c>).</returns>
+        public string GetApiBaseUrl(
+            object? model,
+            string defaultPattern)
+        {
+            var routePath1 = model is string raw1 && !string.IsNullOrWhiteSpace(raw1)
+                ? raw1
+                : defaultPattern;
+            return _combineUrl(Host.VirtualPath, routePath1, fallbackRoot: true);
+        }
+
+
+        /*
+
+        /// <summary>
+        /// Формирует интеллектуальный URL-адрес перехода на основе префиксов доменной области (site:, node:, page:).
+        /// </summary>
+        /// <param name="target">Строка целевого назначения ссылки или относительный ЧПУ-маршрут.</param>
+        /// <returns>Канонический виртуальный путь к контентному элементу веб-приложения.</returns>
+        public string GetSmartUrl(
+            string? target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return string.Empty;
+            if (target[0] == '/')
+                return $"{Host.VirtualPath}{target}";
+            if (target.StartsWith("site:"))
+                return $"{Site.Url}/{target[5..]}";
+            if (target.StartsWith("node:"))
+                return $"{Node.Url}/{target[5..]}";
+            if (target.StartsWith("page:"))
+                return $"{Page.Url}/{target[5..]}";
+            return target;
+        }
+
+
+        /// <summary>
+        /// Формирует абсолютный URL-адрес для указанного относительного пути с учетом виртуального каталога хоста.
+        /// </summary>
+        /// <param name="target">Целевой относительный путь или URL.</param>
+        /// <returns>Полный абсолютный путь, готовый для использования в ссылках.</returns>
+        public string GetAbsoluteUrl(
+            string? target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return string.Empty;
+            if (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || target.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                return target;
+            var baseVirtual1 = Host.VirtualPath;
+            var cleanTarget1 = target.TrimStart('/');
+            return baseVirtual1 is { Length: > 0 }
+                ? $"{baseVirtual1}/{cleanTarget1}"
+                : $"/{cleanTarget1}";
+        }
+
+
+        /// <summary>
+        /// Формирует полный URL-адрес статического ресурса на основе переданной семантической строки назначения.
+        /// </summary>
+        /// <param name="target">Строка назначения ресурса или прямой URL.</param>
+        /// <returns>Полный URL-адрес для вывода в тегах разметки (например, изображений, скриптов, стилей).</returns>
+        public string GetResUrl(
+            string? target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return string.Empty;
+            if (target[0] == '/')
+                return $"{Site.ResUrl}{target}";
+            if (target.StartsWith("site:"))
+                return $"{Site.ResUrl}{target[5..].Make("/{0}")}";
+            if (target.StartsWith("node:"))
+                return $"{Node.ResUrl}{target[5..].Make("/{0}")}";
+            if (target.StartsWith("page:"))
+                return $"{Page.ResUrl}{target[5..].Make("/{0}")}";
+            return target;
+        }
+
+
+        /// <summary>
         /// Формирует полный базовый URL для клиентских запросов к API библиотеки 
         /// с учетом виртуального каталога приложения (<see cref="HostData.VirtualPath"/>).
         /// </summary>
@@ -419,6 +549,8 @@ namespace Ans.Net10.Web
                 : $"/{rawApi1.Trim().Trim('/')}";
             return $"{Host.VirtualPath}{routePath1}";
         }
+
+        */
 
 
         /// <summary>
@@ -541,77 +673,27 @@ namespace Ans.Net10.Web
         }
 
 
-        /// <summary>
-        /// Формирует абсолютный URL-адрес для указанного относительного пути с учетом виртуального каталога хоста.
-        /// </summary>
-        /// <param name="target">Целевой относительный путь или URL.</param>
-        /// <returns>Полный абсолютный путь, готовый для использования в ссылках.</returns>
-        public string GetAbsoluteUrl(
-            string? target)
-        {
-            if (string.IsNullOrWhiteSpace(target))
-                return string.Empty;
-            if (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                || target.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                return target;
-            var baseVirtual1 = Host.VirtualPath;
-            var cleanTarget1 = target.TrimStart('/');
-            return baseVirtual1 is { Length: > 0 }
-                ? $"{baseVirtual1}/{cleanTarget1}"
-                : $"/{cleanTarget1}";
-        }
-
-
-        /// <summary>
-        /// Формирует полный URL-адрес статического ресурса на основе переданной семантической строки назначения.
-        /// </summary>
-        /// <param name="target">Строка назначения ресурса или прямой URL.</param>
-        /// <returns>Полный URL-адрес для вывода в тегах разметки (например, изображений, скриптов, стилей).</returns>
-        public string GetResUrl(
-            string? target)
-        {
-            if (string.IsNullOrEmpty(target))
-                return string.Empty;
-            if (target[0] == '/')
-                return $"{Site.ResUrl}{target}";
-            if (target.StartsWith("site:"))
-                return $"{Site.ResUrl}{target[5..].Make("/{0}")}";
-            if (target.StartsWith("node:"))
-                return $"{Node.ResUrl}{target[5..].Make("/{0}")}";
-            if (target.StartsWith("page:"))
-                return $"{Page.ResUrl}{target[5..].Make("/{0}")}";
-            return target;
-        }
-
-
-        /// <summary>
-        /// Формирует интеллектуальный URL-адрес перехода на основе префиксов доменной области (site:, node:, page:).
-        /// </summary>
-        /// <param name="target">Строка целевого назначения ссылки или относительный ЧПУ-маршрут.</param>
-        /// <returns>Канонический виртуальный путь к контентному элементу веб-приложения.</returns>
-        public string GetSmartUrl(
-            string? target)
-        {
-            if (string.IsNullOrEmpty(target))
-                return string.Empty;
-            if (target[0] == '/')
-                return $"{Host.VirtualPath}{target}";
-            if (target.StartsWith("site:"))
-                return $"{Site.Url}/{target[5..]}";
-            if (target.StartsWith("node:"))
-                return $"{Node.Url}/{target[5..]}";
-            if (target.StartsWith("page:"))
-                return $"{Page.Url}/{target[5..]}";
-            return target;
-        }
-
-
         /* privates */
 
 
         internal void _ResetBreadcrumbsCache()
         {
             _breadcrumbsCache?.Clear();
+        }
+
+
+        private static string _combineUrl(
+            string? baseUrl,
+            string? path,
+            bool fallbackRoot = false)
+        {
+            var base1 = baseUrl?.Trim().TrimEnd('/') ?? string.Empty;
+            var path1 = path?.Trim().TrimStart('/') ?? string.Empty;
+
+            if (path1.Length == 0)
+                return base1.Length > 0 ? base1 : (fallbackRoot ? "/" : string.Empty);
+
+            return $"{base1}/{path1}";
         }
 
 

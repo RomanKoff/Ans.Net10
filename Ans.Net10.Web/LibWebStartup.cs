@@ -1,4 +1,4 @@
-﻿// rev 2026-12-04
+﻿// rev 2026-12-15
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -107,6 +107,7 @@ namespace Ans.Net10.Web
                     loggerConfiguration
                         .MinimumLevel.Is(rootLevel1)
                         .Enrich.FromLogContext()
+                        .Enrich.With<_LogSanitizerEnricher>()
                         .Filter.ByExcluding(x =>
                         {
                             if (x.Level > LogEventLevel.Information)
@@ -704,6 +705,82 @@ namespace Ans.Net10.Web
         {
             return options.Scalar is { Enabled: true }
                 && (!options.Scalar.OnlyInDeveloperMode || options.UseDeveloperMode);
+        }
+
+
+        /* internal classes */
+
+
+        private sealed class _LogSanitizerEnricher
+            : Serilog.Core.ILogEventEnricher
+        {
+
+            public void Enrich(
+                LogEvent logEvent,
+                Serilog.Core.ILogEventPropertyFactory propertyFactory)
+            {
+                if (logEvent.Properties.Count == 0)
+                    return;
+
+                List<LogEventProperty>? updates1 = null;
+
+                foreach (var kv1 in logEvent.Properties)
+                {
+                    if (kv1.Value is ScalarValue { Value: string raw1 }
+                        && _hasControlChars(raw1))
+                    {
+                        var clean1 = _sanitize(raw1);
+                        updates1 ??= [];
+                        updates1.Add(new LogEventProperty(kv1.Key, new ScalarValue(clean1)));
+                    }
+                }
+
+                if (updates1 is not null)
+                {
+                    foreach (var prop1 in updates1)
+                        logEvent.AddOrUpdateProperty(prop1);
+                }
+            }
+
+
+            private static bool _hasControlChars(
+                string value)
+            {
+                foreach (var ch1 in value)
+                {
+                    if (ch1 is '\r' or '\n' or '\t' || char.IsControl(ch1))
+                        return true;
+                }
+                return false;
+            }
+
+
+            private static string _sanitize(
+                string value)
+            {
+                var sb1 = new StringBuilder(value.Length);
+                foreach (var ch1 in value)
+                {
+                    switch (ch1)
+                    {
+                        case '\r':
+                            sb1.Append("\\r");
+                            break;
+                        case '\n':
+                            sb1.Append("\\n");
+                            break;
+                        case '\t':
+                            sb1.Append("\\t");
+                            break;
+                        default:
+                            if (!char.IsControl(ch1))
+                                sb1.Append(ch1);
+                            break;
+                    }
+                }
+                return sb1.ToString();
+            }
+
         }
 
     }
