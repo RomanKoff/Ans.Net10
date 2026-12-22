@@ -1,4 +1,4 @@
-﻿// rev 2026-12-15
+﻿// rev 2026-12-22
 
 using Microsoft.Extensions.Caching.Hybrid;
 using System.Text;
@@ -275,15 +275,18 @@ namespace Ans.Net10.Common
                     if (response1 is not null && response1.IsSuccessStatusCode)
                     {
                         var bytes1 = await response1.Content.ReadAsByteArrayAsync(token1).ConfigureAwait(false);
-                        try
+                        if (bytes1.Length > 0)
                         {
-                            result1.Content = await deserializeAsync(bytes1, token1).ConfigureAwait(false);
-                        }
-                        catch (Exception ex) when (isDeserializationException(ex))
-                        {
-                            result1.IsDeserializationError = true;
-                            result1.DeserializationException = ex;
-                            result1.ErrorBody = (encoding ?? Encoding.UTF8).GetString(bytes1);
+                            try
+                            {
+                                result1.Content = await deserializeAsync(bytes1, token1).ConfigureAwait(false);
+                            }
+                            catch (Exception ex) when (isDeserializationException(ex))
+                            {
+                                result1.IsDeserializationError = true;
+                                result1.DeserializationException = ex;
+                                result1.ErrorBody = (encoding ?? Encoding.UTF8).GetString(bytes1);
+                            }
                         }
                     }
                     else if (response1 is not null)
@@ -329,14 +332,14 @@ namespace Ans.Net10.Common
                         StringComparer.OrdinalIgnoreCase);
                     response1.Dispose();
                 }
-                result1.ErrorBody = $"[Ans.Net10.Common] Сетевая ошибка HTTP (HttpRequestException): {ex.Message}";
+                result1.ErrorBody = string.Format(Resources.Exceptions.WebApi_NetworkError, ex.Message);
             }
             catch (TaskCanceledException ex)
             {
                 response1?.Dispose();
                 result1.ErrorBody = cancellationToken.IsCancellationRequested
-                    ? "[Ans.Net10.Common] Операция HTTP-запроса была отменена пользователем."
-                    : $"[Ans.Net10.Common] Таймаут HTTP-запроса (Timeout): {ex.Message}";
+                    ? Resources.Exceptions.WebApi_RequestCanceled
+                    : string.Format(Resources.Exceptions.WebApi_RequestTimeout, ex.Message);
             }
             return result1;
         }

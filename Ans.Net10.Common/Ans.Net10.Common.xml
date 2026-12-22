@@ -550,7 +550,27 @@
         </member>
         <member name="T:Ans.Net10.Common.LibCommonInfo">
             <summary>
-            Предоставляет информацию о текущей вызывающей сборке библиотеки.
+            Предоставляет метаданные текущей сборки библиотеки <c>Ans.Net10.Common</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.LibCommonInfo.Name">
+            <summary>
+            Возвращает имя сборки библиотеки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.LibCommonInfo.Version">
+            <summary>
+            Возвращает версию сборки без метаданных коммита.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.LibCommonInfo.FullVersion">
+            <summary>
+            Возвращает полную информационную версию сборки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.LibCommonInfo.Description">
+            <summary>
+            Возвращает описание сборки из атрибута <see cref="T:System.Reflection.AssemblyDescriptionAttribute"/>.
             </summary>
         </member>
         <member name="T:Ans.Net10.Common.Resources.Common">
@@ -9002,8 +9022,9 @@
             Сумма автоматически округляется до копеек (2 знака после запятой) по банковскому правилу (округление к ближайшему четному). 
             Первая буква итоговой строки всегда переводится в верхний регистр для корректного отображения в финансовых документах и актах.
             </remarks>
-            <param name="amount">Исходная денежная сумма (тип <see cref="T:System.Decimal"/>).</param>
+            <param name="amount">Исходная денежная сумма (тип <see cref="T:System.Decimal"/>) в диапазоне <see cref="T:System.Int64"/>.</param>
             <returns>Форматированная бухгалтерская строка вида <c>"Сто двадцать пять руб. 56 коп."</c>.</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">Выбрасывается, если целая часть суммы выходит за пределы диапазона <see cref="T:System.Int64"/>.</exception>
         </member>
         <member name="T:Ans.Net10.Common.SuppLinq">
             <summary>

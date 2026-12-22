@@ -1,8 +1,9 @@
-name: Deploy DocFX Site to GitHub Pages
+﻿name: Deploy DocFX Site to GitHub Pages
 
 on:
   push:
     branches: [ "main", "master" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,30 +21,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Source Code
-      uses: actions/checkout@v4
+      - name: Checkout Source Code
+        uses: actions/checkout@v6
 
-    - name: Setup .NET 10 SDK
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 10.x
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
 
-    - name: Install DocFX Tool
-      run: dotnet tool update --global docfx
+      - name: Restore Dependencies
+        run: dotnet restore
 
-    - name: Build DocFX Site
-      
-      run: |
-        cd _docs
-        docfx metadata
-        docfx build
-      
-    - name: Upload Generated Website Artifact
-      uses: actions/upload-pages-artifact@v3
-      with:
-        
-        path: _docs/_site
+      - name: Install DocFX Tool
+        run: dotnet tool update --global docfx
 
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      - name: Build DocFX Site
+        run: docfx _Docs/docfx.json
+
+      - name: Upload Generated Website Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _Docs/_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

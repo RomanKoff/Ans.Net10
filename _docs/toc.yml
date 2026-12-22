@@ -1,5 +1,10 @@
-﻿- name: Документация
-  href: docs/
-
-- name: API
-  href: api/
+﻿- name: Обзор решения
+  href: index.md
+- name: Ans.Net10.Common
+  href: common/toc.yml
+- name: Ans.Net10.Images
+  href: images/toc.yml
+- name: Ans.Net10.Psql
+  href: psql/toc.yml
+- name: Ans.Net10.Web
+  href: web/toc.yml

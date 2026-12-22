@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-22
 
 using System.Collections.Frozen;
 using System.Security.Cryptography;
@@ -700,7 +700,7 @@ namespace Ans.Net10.Common
             var s2 = FixForbiddenFileName(s1);
             var s3 = SuppString.GetSafeFsString(s2);
             if (s3.Length > 80)
-                s3 = $"{s3[..38]}{SuppCrypto.ComputeSha256(s1)}";
+                s3 = $"{s3[..16]}{SuppCrypto.ComputeSha256(s1)}";
             return s3;
         }
 

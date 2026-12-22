@@ -1,52 +1,72 @@
-{
-	"$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
-	"metadata": [
-		{
-			"src": [
-				{
-					"src": "../",
-					"files": [
-						"Ans.Net10.Common/Ans.Net10.Common.csproj",
-						"Ans.Net10.Images/Ans.Net10.Images.csproj",
-						"Ans.Net10.Psql/Ans.Net10.Psql.csproj",
-						"Ans.Net10.Web/Ans.Net10.Web.csproj"
-					]
-				}
-			],
-			"dest": "api"
-		}
-	],
-	"build": {
-		"content": [
-			{
-				"files": [
-					"**/*.{md,yml}"
-				],
-				"exclude": [
-					"_site/**"
-				]
-			}
-		],
-		"resource": [
-			{
-				"files": [					
-					"images/**",
-					"styles/**/*.js",
-					"styles/**/*.css"
-				]
-			}
-		],
-		"output": "_site",
-		"template": [
-			"default",
-			"modern",
-			"templates/ans"
-		],
-		"globalMetadata": {
-			"_appName": "Ans.Net10 Docs",
-			"_appTitle": "Ans.Net10 Docs",
-			"_enableSearch": true,
-			"pdf": false
-		}
-	}
+﻿{
+    "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+    "metadata": [
+        {
+            "src": [
+                {
+                    "src": "../",
+                    "files": [
+                        "Ans.Net10.Common/Ans.Net10.Common.csproj",
+                        "Ans.Net10.Images/Ans.Net10.Images.csproj",
+                        "Ans.Net10.Psql/Ans.Net10.Psql.csproj",
+                        "Ans.Net10.Web/Ans.Net10.Web.csproj"
+                    ]
+                }
+            ],
+            "dest": "api"
+        }
+    ],
+    "build": {
+        "content": [
+            {
+                "files": [
+                    "**/*.{md,yml}"
+                ],
+                "exclude": [
+                    "_site/**"
+                ]
+            },
+            {
+                "src": "../Ans.Net10.Common/_Docs",
+                "files": [ "**" ],
+                "dest": "docs/common"
+            },
+            {
+                "src": "../Ans.Net10.Images/_Docs",
+                "files": [ "**" ],
+                "dest": "docs/images"
+            },
+            {
+                "src": "../Ans.Net10.Psql/_Docs",
+                "files": [ "**" ],
+                "dest": "docs/psql"
+            },
+            {
+                "src": "../Ans.Net10.Web/_Docs",
+                "files": [ "**" ],
+                "dest": "docs/web"
+            }
+        ],
+        "resource": [
+            {
+                "files": [
+                    "images/**",
+                    "styles/**/*.js",
+                    "styles/**/*.css"
+                ]
+            }
+        ],
+        "output": "_site",
+        "template": [
+            "default",
+            "modern",
+            "templates/ans"
+        ],
+        "globalMetadata": {
+            "_appName": "Ans.Net10 Docs",
+            "_appTitle": "Ans.Net10 Docs",
+            "_enableSearch": true,
+            "pdf": false
+        }
+    }
 }

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-22
 
 using System.Reflection;
 using System.Text;
@@ -215,6 +215,8 @@ namespace Ans.Net10.Common
         /// </summary>
         public static void ClearLine()
         {
+            if (Console.IsOutputRedirected)
+                return;
             CursorToBeginLine();
             int width = Console.BufferWidth;
             if (width <= 256)

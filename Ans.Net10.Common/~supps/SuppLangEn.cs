@@ -1,4 +1,6 @@
-﻿// rev 2026-12-10
+﻿// rev 2026-12-22
+
+using System.Collections.Frozen;
 
 namespace Ans.Net10.Common
 {
@@ -244,16 +246,16 @@ namespace Ans.Net10.Common
         /* privates data */
 
 
-        private static readonly HashSet<string> _UNCOUNTABLE_AND_MATCHING = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenSet<string> _UNCOUNTABLE_AND_MATCHING = new string[]
         {
             "fish", "deer", "sheep", "trout", "swine", "aircraft", "means",
             "advice", "education", "hair", "information", "knowledge", "luck",
             "luggage", "money", "music", "news", "progress", "seaside", "shopping",
             "traffic", "trouble", "weather", "work"
-        };
+        }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _IRREGULARS = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _IRREGULARS = new Dictionary<string, string>
         {
             { "man", "men" },
             { "woman", "women" },
@@ -265,10 +267,10 @@ namespace Ans.Net10.Common
             { "mouse", "mice" },
             { "louse", "lice" },
             { "brother", "brethren" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _SPECIAL_O_EXCEPTIONS = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _SPECIAL_O_EXCEPTIONS = new Dictionary<string, string>
         {
             { "piano", "pianos" },
             { "kilo", "kilos" },
@@ -276,10 +278,10 @@ namespace Ans.Net10.Common
             { "video", "videos" },
             { "flamingo", "flamingos" },
             { "volcano", "volcanos" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _SPECIAL_F_EXCEPTIONS = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _SPECIAL_F_EXCEPTIONS = new Dictionary<string, string>
         {
             { "chief", "chiefs" },
             { "roof", "roofs" },
@@ -290,10 +292,10 @@ namespace Ans.Net10.Common
             { "wharf", "wharfs" },
             { "dwarf", "dwarfs" },
             { "hoof", "hoofs" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _LATIN_US_TO_I = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _LATIN_US_TO_I = new Dictionary<string, string>
         {
             { "stimulus", "stimuli" },
             { "genius", "genii" },
@@ -301,18 +303,18 @@ namespace Ans.Net10.Common
             { "radius", "radii" },
             { "cactus", "cacti" },
             { "nucleus", "nuclei" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _LATIN_A_TO_AE = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _LATIN_A_TO_AE = new Dictionary<string, string>
         {
             { "larva", "larvae" },
             { "alumna", "alumnae" },
             { "formula", "formulae" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _LATIN_UM_TO_A = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _LATIN_UM_TO_A = new Dictionary<string, string>
         {
             { "datum", "data" },
             { "curriculum", "curricula" },
@@ -320,30 +322,30 @@ namespace Ans.Net10.Common
             { "symposium", "symposia" },
             { "memorandum", "memoranda" },
             { "medium", "media" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _LATIN_EXIX_TO_CES = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _LATIN_EXIX_TO_CES = new Dictionary<string, string>
         {
             { "index", "indices" },
             { "appendix", "appendices" },
             { "codex", "codices" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _GREEK_IS_TO_ES = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _GREEK_IS_TO_ES = new Dictionary<string, string>
         {
             { "thesis", "theses" },
             { "crisis", "crises" },
             { "analysis", "analyses" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
 
-        private static readonly Dictionary<string, string> _GREEK_ON_TO_A = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly FrozenDictionary<string, string> _GREEK_ON_TO_A = new Dictionary<string, string>
         {
             { "criterion", "criteria" },
             { "phenomenon", "phenomena" }
-        };
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     }
 

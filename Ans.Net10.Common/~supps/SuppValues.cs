@@ -1,4 +1,4 @@
-﻿// rev 2026-10-24
+﻿// rev 2026-12-22
 
 using System.Buffers;
 using System.Numerics;
@@ -376,7 +376,7 @@ namespace Ans.Net10.Common
             if (digits11.Length != 11)
             {
                 throw new ArgumentException(
-                    "[Ans.Net10.Common] Номер телефона для форматирования должен состоять строго из 11 цифр.",
+                    "[Ans.Net10.Common] Phone number for formatting must consist of strictly 11 digits.",
                     nameof(digits11));
             }
             return string.Create(16, digits11, (span1, state1) =>
