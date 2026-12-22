@@ -6,7 +6,27 @@
     <members>
         <member name="T:Ans.Net10.Psql.LibPsqlInfo">
             <summary>
-            Предоставляет информацию о текущей вызывающей сборке библиотеки.
+            Предоставляет метаданные текущей сборки библиотеки <c>Ans.Net10.Psql</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Psql.LibPsqlInfo.Name">
+            <summary>
+            Возвращает имя сборки библиотеки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Psql.LibPsqlInfo.Version">
+            <summary>
+            Возвращает версию сборки без метаданных коммита.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Psql.LibPsqlInfo.FullVersion">
+            <summary>
+            Возвращает полную информационную версию сборки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Psql.LibPsqlInfo.Description">
+            <summary>
+            Возвращает описание сборки из атрибута <see cref="T:System.Reflection.AssemblyDescriptionAttribute"/>.
             </summary>
         </member>
         <member name="T:Ans.Net10.Psql.Services.IBackupService">
@@ -14,7 +34,7 @@
             Определяет контракт службы создания резервных копий баз данных PostgreSQL.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Psql.Services.IBackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
+        <member name="M:Ans.Net10.Psql.Services.IBackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Инициализирует и запускает асинхронный процесс резервного копирования базы данных PostgreSQL.
             </summary>
@@ -24,6 +44,7 @@
             <param name="password">Пароль пользователя для аутентификации.</param>
             <param name="port">Сетевой порт PostgreSQL сервера.</param>
             <param name="outputDirectory">Каталог для сохранения итогового ZIP-архива (по умолчанию временный каталог системы).</param>
+            <param name="schema">Целевая схема базы данных (по умолчанию <c>"public"</c>). Если указано <see langword="null"/> или пустая строка — выгружается вся база данных.</param>
             <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Полный путь к сформированному ZIP-архиву резервной копии.</returns>
         </member>
@@ -34,7 +55,7 @@
             и последующим архивированием в формат ZIP.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Psql.Services.BackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
+        <member name="M:Ans.Net10.Psql.Services.BackupService.CreateBackupAsync(System.String,System.String,System.String,System.String,System.Int32,System.String,System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Psql.Exts_DbContext">
@@ -59,6 +80,23 @@
             <param name="table">Имя целевой таблицы базы данных.</param>
             <param name="owner">Имя новой роли-владельца таблицы.</param>
         </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlTruncateTable(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Boolean)">
+            <summary>
+            Выполняет быструю очистку таблицы командой <c>TRUNCATE TABLE ... RESTART IDENTITY</c> со сбросом счетчиков последовательностей.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="table">Имя очищаемой таблицы базы данных.</param>
+            <param name="cascade">Если <see langword="true"/>, автоматически очищает связанные по внешним ключам таблицы (<c>CASCADE</c>).</param>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlTruncateTableAsync(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно выполняет быструю очистку таблицы командой <c>TRUNCATE TABLE ... RESTART IDENTITY</c>.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="table">Имя очищаемой таблицы базы данных.</param>
+            <param name="cascade">Если <see langword="true"/>, автоматически очищает связанные по внешним ключам таблицы (<c>CASCADE</c>).</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+        </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlClearTable(Microsoft.EntityFrameworkCore.DbContext,System.String)">
             <summary>
             Полностью очищает указанную таблицу с помощью команды <c>DELETE</c> и принудительно 
@@ -66,6 +104,15 @@
             </summary>
             <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
             <param name="table">Имя очищаемой таблицы базы данных.</param>
+            <returns>Количество удаленных записей в таблице.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlClearTableAsync(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно очищает указанную таблицу командой <c>DELETE</c> и сбрасывает автоинкремент первичного ключа <c>Id</c>.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="table">Имя очищаемой таблицы базы данных.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Количество удаленных записей в таблице.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.GetTableNameAndContext``1(Microsoft.EntityFrameworkCore.DbSet{``0})">
@@ -86,6 +133,24 @@
             <param name="dbSet">Текущий экземпляр набора данных.</param>
             <returns>Результат выполнения операции очистки контекста, либо <c>-1</c>, если метаданные таблицы не найдены.</returns>
         </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlClearTableAsync``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно очищает таблицу, связанную с типизированным набором <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/>, со сбросом автоинкремента.
+            </summary>
+            <typeparam name="T">Тип доменной сущности.</typeparam>
+            <param name="dbSet">Текущий экземпляр набора данных.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Количество удаленных записей, либо <c>-1</c>, если метаданные таблицы не найдены.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SqlTruncateTable``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.Boolean)">
+            <summary>
+            Выполняет быструю очистку таблицы набора <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/> командой <c>TRUNCATE TABLE ... RESTART IDENTITY</c>.
+            </summary>
+            <typeparam name="T">Тип доменной сущности.</typeparam>
+            <param name="dbSet">Текущий экземпляр набора данных.</param>
+            <param name="cascade">Если <see langword="true"/>, автоматически очищает связанные таблицы (<c>CASCADE</c>).</param>
+            <returns><see langword="true"/>, если метаданные таблицы найдены и команда выполнена; иначе — <see langword="false"/>.</returns>
+        </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.SerialSequenceSetMax``1(Microsoft.EntityFrameworkCore.DbSet{``0})">
             <summary>
             Вычисляет максимальное текущее значение первичного ключа <c>Id</c> в таблице типизированного набора 
@@ -95,10 +160,19 @@
             <param name="dbSet">Текущий экземпляр набора данных.</param>
             <returns>Количество затронутых строк СУБД, либо <c>-1</c>, если контекст или имя таблицы равны <see langword="null"/>.</returns>
         </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SerialSequenceSetMaxAsync``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно синхронизирует автоинкрементный счетчик последовательности PostgreSQL с максимальным значением <c>Id</c> в таблице набора <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/>.
+            </summary>
+            <typeparam name="T">Тип доменной сущности.</typeparam>
+            <param name="dbSet">Текущий экземпляр набора данных.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Количество затронутых строк СУБД, либо <c>-1</c>, если метаданные таблицы не найдены.</returns>
+        </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.Migration``2(Microsoft.EntityFrameworkCore.DbSet{``1},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Int32,System.Func{``0,System.String})">
             <summary>
             Выполняет порционную высокопроизводительную миграцию данных из внешнего источника в целевой набор <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/> 
-            с периодическим сохранением транзакций в базу данных PostgreSQL.
+            с периодическим сохранением транзакций в базу данных PostgreSQL и очисткой трекера изменений.
             </summary>
             <typeparam name="TSource">Тип объектов источника данных.</typeparam>
             <typeparam name="TTarget">Тип доменных сущностей назначения.</typeparam>
@@ -108,6 +182,20 @@
             <param name="bufferCount">Размер порции (батча) записей, после достижения которого вызывается сохранение изменений на диске. По умолчанию: <c>999</c>.</param>
             <param name="funcDebug">Опциональный делегат для генерации и вывода отладочной информации по каждому обрабатываемому элементу.</param>
             <returns>Общее количество успешно мигрированных и сохраненных записей в базе данных.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.MigrationAsync``2(Microsoft.EntityFrameworkCore.DbSet{``1},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно выполняет порционную миграцию данных в целевой набор <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/> 
+            с периодическим сохранением в базу данных PostgreSQL и очисткой трекера изменений.
+            </summary>
+            <typeparam name="TSource">Тип объектов источника данных.</typeparam>
+            <typeparam name="TTarget">Тип доменных сущностей назначения.</typeparam>
+            <param name="target">Целевой набор данных <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/>.</param>
+            <param name="source">Исходная коллекция элементов для миграции.</param>
+            <param name="newItem">Делегат функции маппинга.</param>
+            <param name="bufferCount">Размер порции (батча) записей. По умолчанию: <c>999</c>.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Общее количество успешно мигрированных и сохраненных записей.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.MigrationIfNotAny``2(Microsoft.EntityFrameworkCore.DbSet{``1},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Int32)">
             <summary>
@@ -122,12 +210,34 @@
             <param name="bufferCount">Размер батча сохраняемых записей. По умолчанию: <c>999</c>.</param>
             <returns>Количество сохраненных записей либо <c>0</c>, если таблица уже содержала данные.</returns>
         </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.MigrationIfNotAnyAsync``2(Microsoft.EntityFrameworkCore.DbSet{``1},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно выполняет миграцию данных методом <see cref="M:Ans.Net10.Psql.Exts_DbContext.MigrationAsync``2(Microsoft.EntityFrameworkCore.DbSet{``1},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Int32,System.Threading.CancellationToken)"/> только если целевая таблица пуста.
+            </summary>
+            <typeparam name="TSource">Тип объектов источника данных.</typeparam>
+            <typeparam name="TTarget">Тип доменных сущностей назначения.</typeparam>
+            <param name="target">Целевой набор данных <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/>.</param>
+            <param name="source">Исходная коллекция элементов для миграции.</param>
+            <param name="newItem">Делегат функции маппинга объектов.</param>
+            <param name="bufferCount">Размер батча сохраняемых записей. По умолчанию: <c>999</c>.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Количество сохраненных записей либо <c>0</c>, если таблица уже содержала данные.</returns>
+        </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.ExecuteSqlRawIfPresent(Microsoft.EntityFrameworkCore.DbContext,System.String)">
             <summary>
             Выполняет сырой SQL-запрос, если переданная строка команды не является пустой или равной <see langword="null"/>.
             </summary>
             <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
             <param name="sql">Строка сырого SQL-запроса.</param>
+            <returns>Количество обработанных строк СУБД либо <c>0</c>, если запрос был пуст.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.ExecuteSqlRawIfPresentAsync(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно выполняет сырой SQL-запрос, если переданная строка команды не является пустой.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="sql">Строка сырого SQL-запроса.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Количество обработанных строк СУБД либо <c>0</c>, если запрос был пуст.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.SerialSequenceSetMax(Microsoft.EntityFrameworkCore.DbContext,System.String)">
@@ -138,6 +248,26 @@
             <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
             <param name="table">Имя целевой таблицы.</param>
             <returns>Количество затронутых строк СУБД.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.SerialSequenceSetMaxAsync(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно синхронизирует связанный автоинкрементный счетчик последовательности PostgreSQL
+            с максимальным текущим значением столбца <c>Id</c>.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="table">Имя целевой таблицы.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns>Количество затронутых строк СУБД.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.Exts_DbContext.TableExistsAsync(Microsoft.EntityFrameworkCore.DbContext,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Асинхронно проверяет существование указанной таблицы в схеме PostgreSQL через <c>information_schema.tables</c>.
+            </summary>
+            <param name="context">Текущий контекст базы данных Entity Framework Core.</param>
+            <param name="table">Имя проверяемой таблицы.</param>
+            <param name="schema">Имя схемы базы данных (по умолчанию <c>"public"</c>).</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
+            <returns><see langword="true"/>, если таблица существует в указанной схеме; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.Exts_DbContext.CreateFunction_DateUpdate(Microsoft.EntityFrameworkCore.DbContext)">
             <summary>
@@ -192,6 +322,21 @@
             </summary>
             <param name="value">Преобразуемый объект.</param>
             <returns>Результат обработки значения методом <see cref="M:Ans.Net10.Psql.SuppSql.GetValue(System.String)"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.SuppSql.GetValue(System.Guid)">
+            <summary>
+            Преобразует значение <see cref="T:System.Guid"/> в строковый литерал PostgreSQL.
+            </summary>
+            <param name="value">Значение глобального уникального идентификатора.</param>
+            <returns>Строковый литерал UUID в одинарных кавычках.</returns>
+        </member>
+        <member name="M:Ans.Net10.Psql.SuppSql.GetValue(System.Nullable{System.Guid})">
+            <summary>
+            Преобразует nullable значение <see cref="T:System.Guid"/> в строковый литерал PostgreSQL.
+            Возвращает <c>"NULL"</c>, если значение отсутствует.
+            </summary>
+            <param name="value">Значение глобального уникального идентификатора, допускающее <see langword="null"/>.</param>
+            <returns>Строковый литерал UUID в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
         </member>
         <member name="M:Ans.Net10.Psql.SuppSql.GetValue(System.Int32)">
             <summary>
@@ -261,7 +406,7 @@
             отформатированное по стандартам инвариантной культуры для безопасной подстановки в SQL PostgreSQL.
             </summary>
             <param name="value">Числовое значение типа <see cref="T:System.Single"/>.</param>
-            <returns>Строка с числовым значением, где разделителем является точка.</returns>
+            <returns>Строка с числовым значением, где разделителем является точка, либо литерал специального значения (<c>'NaN'</c>, <c>'Infinity'</c>, <c>'-Infinity'</c>).</returns>
         </member>
         <member name="M:Ans.Net10.Psql.SuppSql.GetValue(System.Nullable{System.Single})">
             <summary>
@@ -293,7 +438,7 @@
             отформатированное по стандартам инвариантной культуры для безопасной подстановки в SQL PostgreSQL.
             </summary>
             <param name="value">Числовое значение типа <see cref="T:System.Double"/>.</param>
-            <returns>Строка с числовым значением, где разделителем является точка.</returns>
+            <returns>Строка с числовым значением, где разделителем является точка, либо литерал специального значения (<c>'NaN'</c>, <c>'Infinity'</c>, <c>'-Infinity'</c>).</returns>
         </member>
         <member name="M:Ans.Net10.Psql.SuppSql.GetValue(System.Nullable{System.Double})">
             <summary>

@@ -6,7 +6,27 @@
     <members>
         <member name="T:Ans.Net10.Images.LibImagesInfo">
             <summary>
-            Предоставляет информацию о текущей вызывающей сборке библиотеки.
+            Предоставляет метаданные текущей сборки библиотеки <c>Ans.Net10.Images</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Images.LibImagesInfo.Name">
+            <summary>
+            Возвращает имя сборки библиотеки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Images.LibImagesInfo.Version">
+            <summary>
+            Возвращает версию сборки без метаданных коммита.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Images.LibImagesInfo.FullVersion">
+            <summary>
+            Возвращает полную информационную версию сборки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Images.LibImagesInfo.Description">
+            <summary>
+            Возвращает описание сборки из атрибута <see cref="T:System.Reflection.AssemblyDescriptionAttribute"/>.
             </summary>
         </member>
         <member name="T:Ans.Net10.Images.ImageHelper">

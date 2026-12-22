@@ -9,4 +9,8 @@
         <ProjectReference Include="..\Ans.Net10.Common\Ans.Net10.Common.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="_Docs\" />
+    </ItemGroup>
+
 </Project>

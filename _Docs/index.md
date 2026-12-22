@@ -5,6 +5,8 @@ title: Ans.Net10 — Фреймворк и библиотеки для .NET 10
 
 # Ans.Net10
 
+https://github.com/RomanKoff/Ans.Net10
+
 Набор модульных библиотек на базе **.NET 10** и **C# 14** для создания высокопроизводительных веб-приложений, REST API и сервисов на платформе ASP.NET Core и PostgreSQL.
 
 * **[Документация и руководства →](docs/index.md)**

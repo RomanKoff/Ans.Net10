@@ -4,13 +4,13 @@
 - name: Библиотеки
   items:
     - name: Ans.Net10.Common
-      href: Ans.Net10.Common/index.md
+      href: Ans.Net10.Common/
     - name: Ans.Net10.Images
-      href: Ans.Net10.Images/index.md
+      href: Ans.Net10.Images/
     - name: Ans.Net10.Psql
-      href: Ans.Net10.Psql/index.md
+      href: Ans.Net10.Psql/
     - name: Ans.Net10.Web
-      href: Ans.Net10.Web/index.md
+      href: Ans.Net10.Web/
 
 - name: Статьи
   href: Articles/

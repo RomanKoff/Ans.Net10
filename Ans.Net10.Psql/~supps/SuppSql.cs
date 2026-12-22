@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-22
 
 using Ans.Net10.Common;
 using System.Globalization;
@@ -14,11 +14,11 @@ namespace Ans.Net10.Psql
     {
 
         /// <summary>
-		/// Безопасно экранирует имя идентификатора PostgreSQL (таблицы, столбца, роли) и заключает его в двойные кавычки.
-		/// </summary>
-		/// <param name="identifier">Имя идентификатора в базе данных.</param>
-		/// <returns>Экранированный идентификатор в двойных кавычках.</returns>
-		public static string QuoteIdentifier(
+        /// Безопасно экранирует имя идентификатора PostgreSQL (таблицы, столбца, роли) и заключает его в двойные кавычки.
+        /// </summary>
+        /// <param name="identifier">Имя идентификатора в базе данных.</param>
+        /// <returns>Экранированный идентификатор в двойных кавычках.</returns>
+        public static string QuoteIdentifier(
             string identifier)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
@@ -27,13 +27,13 @@ namespace Ans.Net10.Psql
 
 
         /// <summary>
-		/// Формирует SQL-скрипт для синхронизации и сброса счетчика автоинкрементной последовательности (SERIAL/BIGSERIAL) 
-		/// таблицы PostgreSQL на основе текущего максимального значения её первичного ключа.
-		/// </summary>
-		/// <param name="table">Имя целевой таблицы базы данных.</param>
-		/// <param name="key">Имя столбца первичного ключа (идентификатора).</param>
-		/// <returns>Строка SQL-запроса с вызовом функции <c>setval</c>.</returns>
-		public static string GetPsqlSerialSequence(
+        /// Формирует SQL-скрипт для синхронизации и сброса счетчика автоинкрементной последовательности (SERIAL/BIGSERIAL) 
+        /// таблицы PostgreSQL на основе текущего максимального значения её первичного ключа.
+        /// </summary>
+        /// <param name="table">Имя целевой таблицы базы данных.</param>
+        /// <param name="key">Имя столбца первичного ключа (идентификатора).</param>
+        /// <returns>Строка SQL-запроса с вызовом функции <c>setval</c>.</returns>
+        public static string GetPsqlSerialSequence(
             string table,
             string key)
         {
@@ -45,9 +45,9 @@ namespace Ans.Net10.Psql
             var literalKey1 = key.Replace("'", "''");
             return $@"
 SELECT setval(
-	pg_get_serial_sequence('{literalTable1}', '{literalKey1}'),
-	COALESCE((SELECT MAX({quotedKey1}) FROM public.{quotedTable1}), 1),
-	(SELECT MAX({quotedKey1}) IS NOT NULL FROM public.{quotedTable1})
+    pg_get_serial_sequence('{literalTable1}', '{literalKey1}'),
+    COALESCE((SELECT MAX({quotedKey1}) FROM public.{quotedTable1}), 1),
+    (SELECT MAX({quotedKey1}) IS NOT NULL FROM public.{quotedTable1})
 );";
         }
 
@@ -62,7 +62,7 @@ SELECT setval(
         /// <param name="value">Исходное строковое значение.</param>
         /// <returns>Строковый литерал в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
         public static string GetValue(
-            string value)
+            string? value)
         {
             if (string.IsNullOrEmpty(value))
                 return "NULL";
@@ -75,11 +75,40 @@ SELECT setval(
         /// Безопасно преобразует произвольный объект в строковый литерал PostgreSQL, вызывая метод <see cref="object.ToString"/>.
         /// </summary>
         /// <param name="value">Преобразуемый объект.</param>
-        /// <returns>Результат обработки значения методом <see cref="GetValue(string)"/>.</returns>
+        /// <returns>Результат обработки значения методом <see cref="GetValue(string?)"/>.</returns>
         public static string GetValueAsString(
-            object value)
+            object? value)
         {
-            return GetValue(value?.ToString() ?? string.Empty);
+            return GetValue(value?.ToString());
+        }
+
+
+        /*--- Guid ---*/
+
+
+        /// <summary>
+        /// Преобразует значение <see cref="Guid"/> в строковый литерал PostgreSQL.
+        /// </summary>
+        /// <param name="value">Значение глобального уникального идентификатора.</param>
+        /// <returns>Строковый литерал UUID в одинарных кавычках.</returns>
+        public static string GetValue(
+            Guid value)
+        {
+            return $"'{value:D}'";
+        }
+
+
+        /// <summary>
+        /// Преобразует nullable значение <see cref="Guid"/> в строковый литерал PostgreSQL.
+        /// Возвращает <c>"NULL"</c>, если значение отсутствует.
+        /// </summary>
+        /// <param name="value">Значение глобального уникального идентификатора, допускающее <see langword="null"/>.</param>
+        /// <returns>Строковый литерал UUID в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
+        public static string GetValue(
+            Guid? value)
+        {
+            return value == null
+                ? "NULL" : GetValue(value.Value);
         }
 
 
@@ -94,7 +123,7 @@ SELECT setval(
         public static string GetValue(
             int value)
         {
-            return value.ToString();
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
 
@@ -119,7 +148,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление полученного числа либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsIntOrNULL(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToInt());
         }
@@ -132,7 +161,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление числа либо строка <c>"0"</c>.</returns>
         public static string GetValueAsIntOr0(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToInt() ?? 0);
         }
@@ -149,7 +178,7 @@ SELECT setval(
         public static string GetValue(
             long value)
         {
-            return value.ToString();
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
 
@@ -174,7 +203,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление полученного числа либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsLongOrNULL(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToLong());
         }
@@ -187,7 +216,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление числа либо строка <c>"0"</c>.</returns>
         public static string GetValueAsLongOr0(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToLong() ?? 0);
         }
@@ -201,10 +230,16 @@ SELECT setval(
         /// отформатированное по стандартам инвариантной культуры для безопасной подстановки в SQL PostgreSQL.
         /// </summary>
         /// <param name="value">Числовое значение типа <see cref="float"/>.</param>
-        /// <returns>Строка с числовым значением, где разделителем является точка.</returns>
+        /// <returns>Строка с числовым значением, где разделителем является точка, либо литерал специального значения (<c>'NaN'</c>, <c>'Infinity'</c>, <c>'-Infinity'</c>).</returns>
         public static string GetValue(
             float value)
         {
+            if (float.IsNaN(value))
+                return "'NaN'";
+            if (float.IsPositiveInfinity(value))
+                return "'Infinity'";
+            if (float.IsNegativeInfinity(value))
+                return "'-Infinity'";
             return value.ToString(CultureInfo.InvariantCulture);
         }
 
@@ -230,7 +265,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление полученного числа либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsFloatOrNULL(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToFloat());
         }
@@ -243,7 +278,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление числа либо строка <c>"0"</c>.</returns>
         public static string GetValueAsFloatOr0(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToFloat() ?? 0f);
         }
@@ -257,10 +292,16 @@ SELECT setval(
         /// отформатированное по стандартам инвариантной культуры для безопасной подстановки в SQL PostgreSQL.
         /// </summary>
         /// <param name="value">Числовое значение типа <see cref="double"/>.</param>
-        /// <returns>Строка с числовым значением, где разделителем является точка.</returns>
+        /// <returns>Строка с числовым значением, где разделителем является точка, либо литерал специального значения (<c>'NaN'</c>, <c>'Infinity'</c>, <c>'-Infinity'</c>).</returns>
         public static string GetValue(
             double value)
         {
+            if (double.IsNaN(value))
+                return "'NaN'";
+            if (double.IsPositiveInfinity(value))
+                return "'Infinity'";
+            if (double.IsNegativeInfinity(value))
+                return "'-Infinity'";
             return value.ToString(CultureInfo.InvariantCulture);
         }
 
@@ -286,7 +327,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление полученного числа либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsDoubleOrNULL(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToDouble());
         }
@@ -299,7 +340,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление числа либо строка <c>"0"</c>.</returns>
         public static string GetValueAsDoubleOr0(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToDouble(0) ?? 0.0d);
         }
@@ -342,7 +383,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление полученного числа либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsDecimalOrNULL(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToDecimal());
         }
@@ -355,7 +396,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковое представление числа либо строка <c>"0"</c>.</returns>
         public static string GetValueAsDecimalOr0(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToDecimal(0) ?? 0m);
         }
@@ -398,7 +439,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковый литерал даты и времени в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsDateTimeOrNULL(
-            object value)
+            object? value)
         {
             if (value == null)
                 return "NULL";
@@ -445,7 +486,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковый литерал даты в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsDateOnlyOrNULL(
-            object value)
+            object? value)
         {
             if (value == null)
                 return "NULL";
@@ -492,7 +533,7 @@ SELECT setval(
         /// <param name="value">Объект для парсинга.</param>
         /// <returns>Строковый литерал времени суток в одинарных кавычках либо строка <c>"NULL"</c>.</returns>
         public static string GetValueAsTimeOnlyOrNULL(
-            object value)
+            object? value)
         {
             if (value == null)
                 return "NULL";
@@ -523,7 +564,7 @@ SELECT setval(
         /// <param name="value">Объект для анализа.</param>
         /// <returns>Результат обработки значения методом <see cref="GetValue(bool)"/>.</returns>
         public static string GetValueAsBool(
-            object value)
+            object? value)
         {
             return GetValue(value?.ToString().ToBool() ?? false);
         }

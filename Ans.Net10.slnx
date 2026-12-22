@@ -63,4 +63,5 @@
   <Project Path="Ans.Net10.Images/Ans.Net10.Images.csproj" Id="dbb5d3e5-7981-4857-a7d4-d3405c117cbd" />
   <Project Path="Ans.Net10.Psql/Ans.Net10.Psql.csproj" Id="946904c0-933e-41ed-92ef-3dada53de89e" />
   <Project Path="Ans.Net10.Web/Ans.Net10.Web.csproj" Id="cb9e22c5-b7db-413b-bec5-177a04f95673" />
+  <Project Path="Ans.Net10._Tests/Ans.Net10._Tests.csproj" Id="c0da06ef-9f78-4ce2-b12d-3b3da79aa8d1" />
 </Solution>

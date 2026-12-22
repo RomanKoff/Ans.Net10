@@ -121,7 +121,7 @@ namespace Ans.Net10.Common
         /// <param name="cancellationToken">Токен отмены операции DNS-разрешения.</param>
         /// <returns><see langword="true"/>, если URL использует схему <c>http</c>/<c>https</c> и указывает исключительно на публичные IP-адреса; иначе — <see langword="false"/>.</returns>
         public static async ValueTask<bool> IsSafePublicHttpUrlAsync(
-            string? url,
+            this string? url,
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(url)

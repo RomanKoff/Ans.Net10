@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-22
 
 using Ans.Net10.Common;
 using System.Diagnostics;
@@ -22,6 +22,7 @@ namespace Ans.Net10.Psql.Services
         /// <param name="password">Пароль пользователя для аутентификации.</param>
         /// <param name="port">Сетевой порт PostgreSQL сервера.</param>
         /// <param name="outputDirectory">Каталог для сохранения итогового ZIP-архива (по умолчанию временный каталог системы).</param>
+        /// <param name="schema">Целевая схема базы данных (по умолчанию <c>"public"</c>). Если указано <see langword="null"/> или пустая строка — выгружается вся база данных.</param>
         /// <param name="cancellationToken">Токен отмены асинхронной операции.</param>
         /// <returns>Полный путь к сформированному ZIP-архиву резервной копии.</returns>
         ValueTask<string> CreateBackupAsync(
@@ -31,6 +32,7 @@ namespace Ans.Net10.Psql.Services
             string password,
             int port = 5432,
             string? outputDirectory = null,
+            string? schema = "public",
             CancellationToken cancellationToken = default);
     }
 
@@ -53,6 +55,7 @@ namespace Ans.Net10.Psql.Services
             string password,
             int port = 5432,
             string? outputDirectory = null,
+            string? schema = "public",
             CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(host);
@@ -83,8 +86,11 @@ namespace Ans.Net10.Psql.Services
                 };
                 psi1.ArgumentList.Add($"--file={tempFile1}");
                 psi1.ArgumentList.Add("--format=t");
-                psi1.ArgumentList.Add("-n");
-                psi1.ArgumentList.Add("public");
+                if (!string.IsNullOrWhiteSpace(schema))
+                {
+                    psi1.ArgumentList.Add("-n");
+                    psi1.ArgumentList.Add(schema);
+                }
                 psi1.ArgumentList.Add("--verbose");
                 psi1.ArgumentList.Add($"--host={host}");
                 psi1.ArgumentList.Add($"--port={port}");
