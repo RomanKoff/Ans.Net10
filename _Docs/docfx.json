@@ -19,41 +19,38 @@
     "build": {
         "content": [
             {
-                "files": [
-                    "**/*.{md,yml}"
-                ],
-                "exclude": [
-                    "_site/**"
-                ]
+                "files": [ "**/*.{md,yml}" ],
+                "exclude": [ "_site/**" ]
             },
             {
                 "src": "../Ans.Net10.Common/_Docs",
-                "files": [ "**" ],
+                "files": [ "**/*.{md,yml}" ],
                 "dest": "docs/common"
             },
             {
                 "src": "../Ans.Net10.Images/_Docs",
-                "files": [ "**" ],
+                "files": [ "**/*.{md,yml}" ],
                 "dest": "docs/images"
             },
             {
                 "src": "../Ans.Net10.Psql/_Docs",
-                "files": [ "**" ],
+                "files": [ "**/*.{md,yml}" ],
                 "dest": "docs/psql"
             },
             {
                 "src": "../Ans.Net10.Web/_Docs",
-                "files": [ "**" ],
+                "files": [ "**/*.{md,yml}" ],
                 "dest": "docs/web"
             }
         ],
         "resource": [
             {
-                "files": [
-                    "images/**",
-                    "styles/**/*.js",
-                    "styles/**/*.css"
-                ]
+                "files": [ "styles/**", "images/**" ]
+            },
+            {
+                "src": "../Ans.Net10.Web/_Docs",
+                "files": [ "**/*.{xsd,xml}" ],
+                "dest": "docs/web"
             }
         ],
         "output": "_site",

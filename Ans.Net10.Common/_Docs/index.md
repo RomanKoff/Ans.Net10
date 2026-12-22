@@ -50,7 +50,7 @@
 
 ### Базовый CRUD-слой (EF Core)
 * **Иерархия сущностей (<xref:Ans.Net10.Common.Crud.IMasterEntity>, <xref:Ans.Net10.Common.Crud.ISlaveEntity>):** разделение корневых и подчиненных сущностей.
-* **Репозитории (<xref:Ans.Net10.Common.Crud.__CrudRepository_Base`1>):** унифицированные операции выборки, добавления, обновления и удаления с поддержкой <xref:Ans.Net10.Common.Crud.CrudFace> для генерации метаданных форм.
+* **Репозитории (<xref:Ans.Net10.Common.Crud.__CrudRepository_Base`1>):** унифицированные операции выборки, добавления, обновления и удаления с поддержкой <xref:Ans.Net10.Common.CrudFace> для генерации метаданных форм.
 
 ### Сервисы (Почта)
 * **Отправка писем (<xref:Ans.Net10.Common.Services.IMailerService>, <xref:Ans.Net10.Common.Services.Ans_MailerService>):** асинхронная отправка HTML-сообщений через SMTP (SSL/StartTLS) с поддержкой скрытых копий отладки (`DebugCc`) и логированием отклоненных адресов. Для сред разработки предусмотрена заглушка <xref:Ans.Net10.Common.Services.Fake_MailerService>.

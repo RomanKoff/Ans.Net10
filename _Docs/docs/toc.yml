@@ -1,8 +1,14 @@
 ﻿- name: Статьи
   href: Articles/
 
-- name: Библиотека Ans.Net10.Images
-  href: Ans.Net10.Images/
+- name: Ans.Net10.Common
+  href: common/toc.yml
 
-- name: Библиотека Ans.Net10.Web
-  href: Ans.Net10.Web/
+- name: Ans.Net10.Images
+  href: images/toc.yml
+
+- name: Ans.Net10.Psql
+  href: psql/toc.yml
+
+- name: Ans.Net10.Web
+  href: web/toc.yml
