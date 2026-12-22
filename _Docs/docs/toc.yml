@@ -2,13 +2,10 @@
   href: Articles/
 
 - name: Ans.Net10.Common
-  href: common/toc.yml
+  href: docs/common/toc.yml
 
 - name: Ans.Net10.Images
-  href: images/toc.yml
-
-- name: Ans.Net10.Psql
-  href: psql/toc.yml
+  href: Ans.Net10.Images/toc.yml
 
 - name: Ans.Net10.Web
-  href: web/toc.yml
+  href: Ans.Net10.Web/toc.yml
