@@ -25,22 +25,22 @@
             {
                 "src": "../Ans.Net10.Common/_Docs",
                 "files": [ "**/*.{md,yml}" ],
-                "dest": "docs/common"
+                "dest": "docs/Ans.Net10.Common"
             },
             {
                 "src": "../Ans.Net10.Images/_Docs",
                 "files": [ "**/*.{md,yml}" ],
-                "dest": "docs/images"
+                "dest": "docs/Ans.Net10.Images"
             },
             {
                 "src": "../Ans.Net10.Psql/_Docs",
                 "files": [ "**/*.{md,yml}" ],
-                "dest": "docs/psql"
+                "dest": "docs/Ans.Net10.Psql"
             },
             {
                 "src": "../Ans.Net10.Web/_Docs",
                 "files": [ "**/*.{md,yml}" ],
-                "dest": "docs/web"
+                "dest": "docs/Ans.Net10.Web"
             }
         ],
         "resource": [

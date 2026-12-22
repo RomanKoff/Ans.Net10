@@ -1,11 +1,16 @@
-﻿- name: Статьи
+﻿- name: Обзор решения
+  href: index.md
+
+- name: Библиотеки
+  items:
+    - name: Ans.Net10.Common
+      href: Ans.Net10.Common/index.md
+    - name: Ans.Net10.Images
+      href: Ans.Net10.Images/index.md
+    - name: Ans.Net10.Psql
+      href: Ans.Net10.Psql/index.md
+    - name: Ans.Net10.Web
+      href: Ans.Net10.Web/index.md
+
+- name: Статьи
   href: Articles/
-
-- name: Ans.Net10.Common
-  href: common/
-
-- name: Ans.Net10.Images
-  href: Ans.Net10.Images/toc.yml
-
-- name: Ans.Net10.Web
-  href: Ans.Net10.Web/toc.yml
