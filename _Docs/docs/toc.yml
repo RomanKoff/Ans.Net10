@@ -2,7 +2,7 @@
   href: Articles/
 
 - name: Ans.Net10.Common
-  href: docs/common/toc.yml
+  href: common/toc.yml
 
 - name: Ans.Net10.Images
   href: Ans.Net10.Images/toc.yml
