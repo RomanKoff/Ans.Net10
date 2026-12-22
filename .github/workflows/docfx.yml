@@ -30,7 +30,11 @@ jobs:
           dotnet-version: 10.x
 
       - name: Restore Dependencies
-        run: dotnet restore
+        run: |
+          dotnet restore Ans.Net10.Common/Ans.Net10.Common.csproj
+          dotnet restore Ans.Net10.Images/Ans.Net10.Images.csproj
+          dotnet restore Ans.Net10.Psql/Ans.Net10.Psql.csproj
+          dotnet restore Ans.Net10.Web/Ans.Net10.Web.csproj
 
       - name: Install DocFX Tool
         run: dotnet tool update --global docfx
