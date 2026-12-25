@@ -88,10 +88,10 @@ Current.Meta.CanonicalOff();
 | `Og_Description` | `og:description` | Наследует значение `Description`. |
 | `Og_Url` | `og:url` | Наследует вычисленный `CanonicalUrl`, иначе берет `Current.Request.AbsoluteUrl`. |
 | `Og_Type` | `og:type` | По умолчанию `"website"`. |
-| `Og_Image` | `og:image` | Поддерживает семантические префиксы (`site:`, `node:`, `page:`). Если не задан, используется `Current.Site.DefaultOgImage`. |
-| `Og_ImageWidth` | `og:image:width` | Ширина изображения в пикселях (для изображения по умолчанию — `1200`). |
-| `Og_ImageHeight` | `og:image:height` | Высота изображения в пикселях (для изображения по умолчанию — `630`). |
-| `Vk_Image` | `vk:image` | Специализированное превью для ВКонтакте (пропорция ~2.2:1, например, 1074×480). Поддерживает префиксы ресурсов и фолбэк на `Current.Site.DefaultVkImage`. |
+| `Og_Image` | `og:image` | Поддерживает семантические префиксы (`site:`, `node:`, `page:`). Если не задан, используется `Meta.DefaultOgImage` из `appsettings.json`. |
+| `Og_ImageWidth` | `og:image:width` | Ширина изображения в пикселях (по умолчанию `Meta.DefaultOgImageWidth` — `1200`). |
+| `Og_ImageHeight` | `og:image:height` | Высота изображения в пикселях (по умолчанию `Meta.DefaultOgImageHeight` — `630`). |
+| `Vk_Image` | `vk:image` | Специализированное превью для ВКонтакте (пропорция ~2.2:1, например, 1074×480). Поддерживает префиксы ресурсов и фолбэк на `Meta.DefaultVkImage`. |
 
 > **Примечание по изображениям:** Все относительные пути и семантические префиксы (`site:images/cover.jpg`, `node:banner.png`, `page:photo.jpg`) автоматически преобразуются в полные абсолютные URL с указанием схемы и домена, как того требуют спецификации Open Graph и ВКонтакте.
 
@@ -121,11 +121,19 @@ Current.Meta.SetArticle(
 
 ---
 
-## Глобальные изображения по умолчанию (`Current.Site`)
+## Глобальная конфигурация (`appsettings.json`)
 
-Изображения Open Graph и ВКонтакте по умолчанию для всего сайта задаются на уровне профиля сайта (`Current.Site`, например в `_ViewStart.cshtml` или мастер-шаблоне):
+Изображения по умолчанию для Open Graph и ВКонтакте настраиваются в секции `Ans.Net10.Web:Meta`:
 
-```csharp
-Current.Site.DefaultOgImage = "site:images/og-default.jpg";
-Current.Site.DefaultVkImage = "site:images/vk-default.jpg";
+```json
+{
+  "Ans.Net10.Web": {
+    "Meta": {
+      "DefaultOgImage": "site:images/og-default.jpg",
+      "DefaultOgImageWidth": 1200,
+      "DefaultOgImageHeight": 630,
+      "DefaultVkImage": "site:images/vk-default.jpg"
+    }
+  }
+}
 ```

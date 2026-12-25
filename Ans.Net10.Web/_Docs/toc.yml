@@ -1,8 +1,11 @@
 ﻿- name: Обзор и быстрый старт
   href: index.md
 
-- name: Конфигурация и CurrentContext
+- name: Контекст запроса (CurrentContext)
   href: GettingStarted.md
+
+- name: Полный справочник конфигурации
+  href: Configuration.md
 
 - name: Карта сайта и навигация (Sitemap)
   href: Sitemap.md

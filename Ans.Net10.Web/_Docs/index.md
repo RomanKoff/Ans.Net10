@@ -58,7 +58,8 @@ await app1.RunAsync();
 
 | Раздел | Описание |
 | :--- | :--- |
-| **[Конфигурация и CurrentContext](GettingStarted.md)** | Секция `LibWebOptions`, конвейер middleware и единый контекст запроса `Current` (`Site`, `Node`, `Page`, `Meta`, `Network`, `QueryString`, `Cache`). |
+| **[Контекст запроса и архитектура](GettingStarted.md)** | Валидация старта, конвейер middleware и единый контекст запроса `Current` (`Site`, `Node`, `Page`, `Meta`, `Network`, `QueryString`, `Cache`). |
+| **[Полный справочник конфигурации](Configuration.md)** | Эталонный `appsettings.json` и описание всех 17 секций `LibWebOptions`. |
 | **[Карта сайта и навигация](Sitemap.md)** | Декларативное описание разделов (`MapNodes.xsd`, `MapPages.xsd`), программные инъекции, теги видимости и хлебные крошки. |
 | **[Tag Helpers и HTML-билдеры](TagHelpersAndHtml.md)** | Пагинация `<ans-pagination>`, умные ссылки `<a>` и `<img>`, контейнеры с проверкой подсетей, `TagBuilderExt` и `TagStyler`. |
 | **[Формы, валидация и CRUD](FormsAndCrud.md)** | Автоматическая валидация моделей (`AnsFormsValidationFilter`), базовые CRUD-контроллеры и постраничная выборка. |
