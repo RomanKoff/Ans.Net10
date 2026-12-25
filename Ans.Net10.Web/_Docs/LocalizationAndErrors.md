@@ -56,19 +56,3 @@ Middleware `AnsLocalizationMiddleware` определяет язык текущ�
 | **`/Ans/System/Compilation`** | Диагностика динамической компиляции `App_Code` и Razor-представлений (статус сборок и ошибки Roslyn). |
 | **`/Ans/System/KeyGen`** | Генератор пар «открытый ключ + PBKDF2-хэш» для настройки `SystemHelpers.AccessList` и `ApiKey.Clients`. |
 | **`/Ans/System/TestPages`** | Набор тестовых страниц для проверки типографики, адаптивной сетки и компонентов интерфейса. |
-
----
-
-## 4. Чек-лист переноса 5 существующих статей в `Ans.Net10.Web\_Docs`
-
-После того как вы скопируете 5 готовых файлов из `_Docs\docs\Ans.Net10.Web\` в `Ans.Net10.Web\_Docs\` (и удалите старую папку `_Docs\docs\Ans.Net10.Web\`, чтобы избежать дублирования путей в DocFX):
-
-1. **`MetaData.md`**:
-   * В таблице Open Graph в строках `Og_Image` и `Vk_Image` замените упоминание `Meta.DefaultOgImage` / `Meta.DefaultVkImage` из `appsettings.json` на `Current.Site.DefaultOgImage` / `Current.Site.DefaultVkImage` (и удалите последний блок про секцию `Ans.Net10.Web:Meta` в `appsettings.json`, так как эти свойства задаются на `Current.Site`).
-   * В примере `Current.Meta.SetCanonical("page=2");` дополните комментарий до полного URL: `https://example.com`.
-2. **`Cors.md`**:
-   * В JSON-примере `TrustedOrigins` замените дублирующуюся вторую строку `"https://example.ru"` на `"https://example.ru"`.
-3. **`NetAccess.md`**:
-   * В JSON-примере `SystemHelpers.RequiredPolicy` замените `"ANS_AUTHPOL_ADMINS"` на имя вашей политики авторизации ASP.NET Core (например, `"AdminOnly"`).
-4. **`DynamicCompilation.md`** и **`AuthWebApi.md`**:
-   * Готовы к переносу без изменений.
