@@ -1,8 +1,8 @@
-﻿## Управление SEO-метаданными и Open Graph (`Current.Meta`)
+﻿# Управление SEO-метаданными и Open Graph (`Current.Meta`)
 
 Контейнер `Current.Meta` (класс `MetaData`) предоставляет централизованный API для управления SEO-тегами, директивами поисковых роботов, каноническими ссылками и разметкой социальных сетей (Open Graph, ВКонтакте) в рамках текущего HTTP-запроса.
 
-### Подключение в мастер-шаблоне (Layout)
+## Подключение в мастер-шаблоне (Layout)
 
 Для вывода всех сформированных метатегов в секции `<head>` достаточно вызвать метод `Render()`, который возвращает безопасный `HtmlString` с автоматическим HTML-экранированием значений:
 
@@ -16,7 +16,7 @@
 
 ---
 
-### Основные SEO-свойства
+## Основные SEO-свойства
 
 | Свойство | Генерируемый тег | Описание |
 | :--- | :--- | :--- |
@@ -27,12 +27,12 @@
 | `FormatDetection` | `<meta name="format-detection" ...>` | Политика распознавания форматов данных мобильными браузерами (например, `"telephone=no"`). |
 | `Referrer` | `<meta name="referrer" ...>` | Политика передачи HTTP-заголовка `Referer` при переходах со страницы. |
 
-#### Вспомогательные методы
+### Вспомогательные методы
 * `DisableTelephoneDetection()` — устанавливает `FormatDetection = "telephone=no"`, предотвращая превращение артикулов, кодов и индексов в кликабельные телефонные номера на мобильных устройствах.
 
 ---
 
-### Управление индексацией (`Robots` и `IsRobotsOff`)
+## Управление индексацией (`Robots` и `IsRobotsOff`)
 
 Управление директивой `<meta name="robots">` строится вокруг булева свойства `IsRobotsOff` и строкового свойства `Robots` по принципу приоритета последнего присваивания:
 
@@ -54,14 +54,14 @@ Current.Meta.Robots = "noindex, follow";
 
 ---
 
-### Канонические ссылки (`Canonical`)
+## Канонические ссылки (`Canonical`)
 
 По умолчанию `MetaData` автоматически генерирует тег `<link rel="canonical">` на основе чистого URL текущего запроса (без query-параметров), если выполняются все три условия:
 1. `UseAutoCanonical == true` (значение по умолчанию);
 2. Страница открыта для индексации (`IsRobotsOff == false`);
 3. HTTP-статус ответа равен `200 OK`.
 
-#### Свойства и методы управления
+### Свойства и методы управления
 * **`UseAutoCanonical`** (`bool`): включает или отключает автоматическую генерацию канонического тега.
 * **`CanonicalUrl`** (`string?`): явный канонический URL-адрес (имеет приоритет над автогенерацией).
 * **`SetCanonical(string? queryString = null)`**: формирует `CanonicalUrl` на базе текущего пути с сохранением значимых параметров пагинации или фильтрации.
@@ -77,34 +77,34 @@ Current.Meta.CanonicalOff();
 
 ---
 
-### Open Graph и ВКонтакте
+## Open Graph и ВКонтакте
 
 Большинство тегов Open Graph имеют интеллектуальные значения по умолчанию, поэтому базовую разметку для соцсетей и мессенджеров библиотека формирует автоматически:
 
 | Свойство | Тег | Поведение по умолчанию |
 | :--- | :--- | :--- |
 | `Og_SiteName` | `og:site_name` | Берется из заголовка сайта (`Current.Site.Title`). |
-| `Og_Title` | `og:title` | Вычисляется по цепочке: `Current.Page.Title` $\rightarrow$ `Current.Node.Title` $\rightarrow$ `Current.Site.Title`. |
+| `Og_Title` | `og:title` | Вычисляется по цепочке: `Current.Page.Title` → `Current.Node.Title` → `Current.Site.Title`. |
 | `Og_Description` | `og:description` | Наследует значение `Description`. |
 | `Og_Url` | `og:url` | Наследует вычисленный `CanonicalUrl`, иначе берет `Current.Request.AbsoluteUrl`. |
 | `Og_Type` | `og:type` | По умолчанию `"website"`. |
-| `Og_Image` | `og:image` | Поддерживает семантические префиксы (`site:`, `node:`, `page:`). Если не задан, используется `Meta.DefaultOgImage` из конфигурации `appsettings.json`. |
-| `Og_ImageWidth` | `og:image:width` | Ширина изображения в пикселях. Для изображения по умолчанию берется `Meta.DefaultOgImageWidth` (по умолчанию `1200`). |
-| `Og_ImageHeight` | `og:image:height` | Высота изображения в пикселях. Для изображения по умолчанию берется `Meta.DefaultOgImageHeight` (по умолчанию `630`). |
-| `Vk_Image` | `vk:image` | Специализированное превью для ВКонтакте (пропорция ~2.2:1, например, 1074×480). Поддерживает префиксы ресурсов и фолбэк на `Meta.DefaultVkImage`. |
+| `Og_Image` | `og:image` | Поддерживает семантические префиксы (`site:`, `node:`, `page:`). Если не задан, используется `Current.Site.DefaultOgImage`. |
+| `Og_ImageWidth` | `og:image:width` | Ширина изображения в пикселях (для изображения по умолчанию — `1200`). |
+| `Og_ImageHeight` | `og:image:height` | Высота изображения в пикселях (для изображения по умолчанию — `630`). |
+| `Vk_Image` | `vk:image` | Специализированное превью для ВКонтакте (пропорция ~2.2:1, например, 1074×480). Поддерживает префиксы ресурсов и фолбэк на `Current.Site.DefaultVkImage`. |
 
 > **Примечание по изображениям:** Все относительные пути и семантические префиксы (`site:images/cover.jpg`, `node:banner.png`, `page:photo.jpg`) автоматически преобразуются в полные абсолютные URL с указанием схемы и домена, как того требуют спецификации Open Graph и ВКонтакте.
 
 ---
 
-### Метаданные статей (`Article`)
+## Метаданные статей (`Article`)
 
 Для новостных публикаций, блогов и аналитических материалов предусмотрен набор свойств протокола `article:*` и удобный метод инициализации `SetArticle(...)`:
 
-* **`Article_PublishedTime`** (`DateTimeOffset?`) $\rightarrow$ `article:published_time` (в формате ISO 8601)
-* **`Article_ModifiedTime`** (`DateTimeOffset?`) $\rightarrow$ `article:modified_time` (в формате ISO 8601)
-* **`Article_Section`** (`string?`) $\rightarrow$ `article:section` (рубрика или раздел)
-* **`Article_Tags`** (`string[]?`) $\rightarrow$ набор тегов `article:tag`
+* **`Article_PublishedTime`** (`DateTimeOffset?`) → `article:published_time` (в формате ISO 8601)
+* **`Article_ModifiedTime`** (`DateTimeOffset?`) → `article:modified_time` (в формате ISO 8601)
+* **`Article_Section`** (`string?`) → `article:section` (рубрика или раздел)
+* **`Article_Tags`** (`string[]?`) → набор тегов `article:tag`
 
 ```csharp
 Current.Meta.Description = "Обзор ключевых возможностей новой версии платформы.";
@@ -121,19 +121,11 @@ Current.Meta.SetArticle(
 
 ---
 
-### Глобальная конфигурация (`appsettings.json`)
+## Глобальные изображения по умолчанию (`Current.Site`)
 
-Изображения по умолчанию для всего сайта задаются в секции `Ans.Net10.Web:Meta`:
+Изображения Open Graph и ВКонтакте по умолчанию для всего сайта задаются на уровне профиля сайта (`Current.Site`, например в `_ViewStart.cshtml` или мастер-шаблоне):
 
-```json
-{
-  "Ans.Net10.Web": {
-    "Meta": {
-      "DefaultOgImage": "site:images/og-default.jpg",
-      "DefaultOgImageWidth": 1200,
-      "DefaultOgImageHeight": 630,
-      "DefaultVkImage": "site:images/vk-default.jpg"
-    }
-  }
-}
+```csharp
+Current.Site.DefaultOgImage = "site:images/og-default.jpg";
+Current.Site.DefaultVkImage = "site:images/vk-default.jpg";
 ```

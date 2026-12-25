@@ -1,12 +1,12 @@
-﻿// rev 2026-12-04
+﻿// rev 2026-12-24
 
+using Ans.Net10.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
 namespace Ans.Net10.Web.Services
@@ -149,7 +149,7 @@ namespace Ans.Net10.Web.Services
 
             var ip1 = ctx1.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var ipCacheKey1 = $"ans_sys_fail:{ip1}";
-            if (_getFailCount(ipCacheKey1) >= maxIpFails1)
+            if (SuppRateLimit.GetCount(_cache, ipCacheKey1) >= maxIpFails1)
             {
                 _log.BlockedByRateLimit(_logger, ip1);
                 return SystemAccessLoginResult.TooManyAttempts;
@@ -157,13 +157,13 @@ namespace Ans.Net10.Web.Services
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(key))
             {
-                _incrementFailCount(ipCacheKey1, blockDuration1);
+                SuppRateLimit.Increment(_cache, ipCacheKey1, blockDuration1);
                 return SystemAccessLoginResult.InvalidCredentials;
             }
 
             var trimmedUser1 = username.Trim();
             var userCacheKey1 = $"ans_sys_fail_user:{trimmedUser1.ToLowerInvariant()}";
-            if (_getFailCount(userCacheKey1) >= maxUserFails1)
+            if (SuppRateLimit.GetCount(_cache, userCacheKey1) >= maxUserFails1)
             {
                 _log.BlockedUserByRateLimit(_logger, trimmedUser1, ip1);
                 return SystemAccessLoginResult.TooManyAttempts;
@@ -174,8 +174,8 @@ namespace Ans.Net10.Web.Services
 
             try
             {
-                if (_getFailCount(ipCacheKey1) >= maxIpFails1
-                    || _getFailCount(userCacheKey1) >= maxUserFails1)
+                if (SuppRateLimit.GetCount(_cache, ipCacheKey1) >= maxIpFails1
+                    || SuppRateLimit.GetCount(_cache, userCacheKey1) >= maxUserFails1)
                     return SystemAccessLoginResult.TooManyAttempts;
 
                 string? matchedUser1 = null;
@@ -194,14 +194,14 @@ namespace Ans.Net10.Web.Services
                 var isValidKey1 = SuppSystemAccess.VerifyKey(key, storedHash1 ?? DUMMY_HASH);
                 if (!isValidKey1 || matchedUser1 is null)
                 {
-                    _incrementFailCount(ipCacheKey1, blockDuration1);
-                    _incrementFailCount(userCacheKey1, blockDuration1);
+                    SuppRateLimit.Increment(_cache, ipCacheKey1, blockDuration1);
+                    SuppRateLimit.Increment(_cache, userCacheKey1, blockDuration1);
                     _log.FailedLogin(_logger, trimmedUser1, ip1);
                     return SystemAccessLoginResult.InvalidCredentials;
                 }
 
-                _cache.Remove(ipCacheKey1);
-                _cache.Remove(userCacheKey1);
+                SuppRateLimit.Reset(_cache, ipCacheKey1);
+                SuppRateLimit.Reset(_cache, userCacheKey1);
 
                 var lifetimeHours1 = Math.Clamp(sys1.CookieLifetimeHours, 1, 168);
                 var expiresUtc1 = DateTimeOffset.UtcNow.AddHours(lifetimeHours1);
@@ -295,28 +295,6 @@ namespace Ans.Net10.Web.Services
             {
                 return null;
             }
-        }
-
-
-        private int _getFailCount(
-            string cacheKey)
-        {
-            return _cache.TryGetValue<StrongBox<int>>(cacheKey, out var box1) && box1 is not null
-                ? Volatile.Read(ref box1.Value)
-                : 0;
-        }
-
-
-        private void _incrementFailCount(
-            string cacheKey,
-            TimeSpan blockDuration)
-        {
-            var box1 = _cache.GetOrCreate(cacheKey, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = blockDuration;
-                return new StrongBox<int>(0);
-            })!;
-            Interlocked.Increment(ref box1.Value);
         }
 
 

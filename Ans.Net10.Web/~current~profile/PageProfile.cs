@@ -1,6 +1,4 @@
-﻿// rev 2026-11-24
-
-using Ans.Net10.Common;
+﻿// rev 2026-12-24
 
 namespace Ans.Net10.Web
 {
@@ -12,6 +10,10 @@ namespace Ans.Net10.Web
         CurrentContext current)
         : _Profile_Proto(current)
     {
+
+        private string? _urlCache;
+        private bool _urlCalculated;
+
 
         /* overrides */
 
@@ -28,14 +30,24 @@ namespace Ans.Net10.Web
         /// <inheritdoc />
         /// <returns>Полный виртуальный URL-адрес текущей страницы либо <see langword="null"/>.</returns>
         public override string? Url
-            => field ??= MapItem?.GetUrl(_Current.HttpContext);
+        {
+            get
+            {
+                if (!_urlCalculated)
+                {
+                    _urlCache = MapItem?.GetUrl(_Current.HttpContext);
+                    _urlCalculated = true;
+                }
+                return _urlCache;
+            }
+        }
 
 
         /// <inheritdoc />
         /// <returns>URL-адрес каталога ресурсов, выделенного для данной контентной страницы.</returns>
         public override string? ResUrl
         {
-            get => field ??= $"{_Current.Node.ResUrl}{ResPath.Make("/{0}")}";
+            get => field ??= CurrentContext._combineUrl(_Current.Node.ResUrl, ResPath);
             set;
         }
 
@@ -83,6 +95,11 @@ namespace Ans.Net10.Web
             set
             {
                 field = value;
+                _urlCache = null;
+                _urlCalculated = false;
+                ResUrl = null;
+                Parents = [];
+                _ResetParentsCache();
                 if (value is not null)
                 {
                     Title = value.Title;

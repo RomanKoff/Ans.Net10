@@ -1,4 +1,4 @@
-﻿// rev 2026-12-04
+﻿// rev 2026-12-24
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -329,22 +329,32 @@ namespace Ans.Net10.Web
     public class SystemHelpersOptions
     {
         /// <summary>
-        /// Возвращает зарегистрированный базовый маршрут API системной консоли.
-        /// Заполняется автоматически при вызове <c>AnsApi_Console</c>.
+        /// Получает или задает базовый маршрут API системной веб-консоли
+        /// (по умолчанию <see cref="Api.Exts_AnsApi.DEFAULT_CONSOLE_ENDPOINT_PATTERN"/> — <c>"/api-ans/console"</c>).
         /// </summary>
-        public string? ConsoleApiUrl { get; internal set; } = null;
+        /// <remarks>
+        /// Чтобы полностью отключить регистрацию конечных точек API консоли, укажите в конфигурации пустую строку (<c>""</c>).
+        /// </remarks>
+        public string? ConsoleApiUrl { get; set; } = Api.Exts_AnsApi.DEFAULT_CONSOLE_ENDPOINT_PATTERN;
 
         /// <summary>
-        /// Возвращает зарегистрированный базовый маршрут API динамической компиляции.
-        /// Заполняется автоматически при вызове <c>AnsApi_Compile</c>.
+        /// Получает или задает базовый маршрут API динамической компиляции Razor-представлений
+        /// (по умолчанию <see cref="Api.Exts_AnsApi.DEFAULT_COMPILE_ENDPOINT_PATTERN"/> — <c>"/api-ans/compile"</c>).
         /// </summary>
-        public string? CompileApiUrl { get; internal set; } = null;
+        /// <remarks>
+        /// Чтобы полностью отключить регистрацию конечных точек API компиляции, укажите в конфигурации пустую строку (<c>""</c>).
+        /// </remarks>
+        public string? CompileApiUrl { get; set; } = Api.Exts_AnsApi.DEFAULT_COMPILE_ENDPOINT_PATTERN;
 
         /// <summary>
-        /// Возвращает зарегистрированный базовый маршрут API управления системным доступом.
-        /// Заполняется автоматически при вызове <c>AnsApi_SystemAccess</c>.
+        /// Получает или задает базовый маршрут API управления системным доступом
+        /// (по умолчанию <see cref="Api.Exts_AnsApi.DEFAULT_ACCESS_ENDPOINT_PATTERN"/> — <c>"/api-ans/access"</c>).
         /// </summary>
-        public string? SystemAccessApiUrl { get; internal set; } = null;
+        /// <remarks>
+        /// Чтобы полностью отключить регистрацию конечных точек API управления доступом (<c>/login</c>, <c>/logout</c>, <c>/restart</c>, <c>/keygen</c>),
+        /// укажите в конфигурации пустую строку (<c>""</c>).
+        /// </remarks>
+        public string? SystemAccessApiUrl { get; set; } = Api.Exts_AnsApi.DEFAULT_ACCESS_ENDPOINT_PATTERN;
 
         /// <summary>
         /// Получает или задает имя разрешенной группы подсетей из <see cref="SubnetsOptions"/>

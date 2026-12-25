@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-12-03
+    rev 2026-12-24
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -276,7 +276,14 @@
 
             EnvVars = Environment.GetEnvironmentVariables()
                 .Cast<System.Collections.DictionaryEntry>()
-                .Select(e => new KeyValuePair<string, string>(e.Key?.ToString() ?? string.Empty, e.Value?.ToString() ?? string.Empty))
+                .Select(e =>
+                {
+                    var key1 = e.Key?.ToString() ?? string.Empty;
+                    var val1 = e.Value?.ToString() ?? string.Empty;
+                    if (_isSensitiveKey(key1) && val1.Length > 0)
+                        val1 = "********";
+                    return new KeyValuePair<string, string>(key1, val1);
+                })
                 .Where(kv => kv.Key.StartsWith("ASPNETCORE_", StringComparison.OrdinalIgnoreCase)
                     || kv.Key.StartsWith("DOTNET_", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(kv => kv.Key)
@@ -293,6 +300,17 @@
 
         public int ActiveAppAssembliesCount
             => AppAssemblies.Count - UnloadingAssembliesCount;
+
+        private static bool _isSensitiveKey(
+            string key)
+        {
+            return key.Contains("PASSWORD", StringComparison.OrdinalIgnoreCase)
+                || key.Contains("SECRET", StringComparison.OrdinalIgnoreCase)
+                || key.Contains("TOKEN", StringComparison.OrdinalIgnoreCase)
+                || key.Contains("KEY", StringComparison.OrdinalIgnoreCase)
+                || key.Contains("CONNECTIONSTRING", StringComparison.OrdinalIgnoreCase)
+                || key.Contains("CREDENTIAL", StringComparison.OrdinalIgnoreCase);
+        }
     }
 
 

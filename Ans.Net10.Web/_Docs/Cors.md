@@ -43,8 +43,8 @@
         "http://localhost:5173"
       ],
       "TrustedOrigins": [
-        "https://example.ru",
-        "https://example.ru"
+        "https://example1.ru",
+        "https://example2.ru"
       ]
     }
   }

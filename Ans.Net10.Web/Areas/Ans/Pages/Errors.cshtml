@@ -98,7 +98,7 @@
                 <a href="javascript:history.back()" class="btn btn-outline-secondary px-4 py-2">
                     <i class="bi-arrow-left me-2"></i>@Ans.Net10.Web.Resources.Errors.Text_GoBack.ToHtml(true)
                 </a>
-                <a href="~/" class="btn btn-primary px-4 py-2">
+                <a href="@(Current.Site.CustomHomeUrl ?? Current.Host.VirtualPath ?? "/")" class="btn btn-primary px-4 py-2">
                     <i class="bi-house-door me-2"></i>@Ans.Net10.Web.Resources.Errors.Text_GoHome.ToHtml(true)
                 </a>
                 @if (Model.ShowInfo && Current.Options.Serilog is { Enabled: true, MemoryBufferCapacity: > 0 })

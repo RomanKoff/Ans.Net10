@@ -1,4 +1,4 @@
-﻿// rev 2026-11-12
+﻿// rev 2026-12-24
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
@@ -18,71 +18,65 @@ namespace Ans.Net10.Web
 	public static partial class Exts_HttpContext
 	{
 
-		/// <summary>
-		/// Возвращает базовый URL-адрес веб-приложения (протокол, хост и порт, если он нестандартный) 
-		/// на основе данных текущего HTTP-запроса.
-		/// </summary>
-		/// <remarks>
-		/// Если приложение работает за прокси-сервером (Nginx/IIS), в приложении должен быть 
-		/// включен компонент <c>UseForwardedHeaders</c> для корректного определения внешнего хоста и порта.
-		/// </remarks>
-		/// <param name="context">Текущий контекст HTTP-запроса.</param>
-		/// <returns>Строка вида <c>"https://mysite.com"</c> или <c>"http://localhost:5173"</c>.</returns>
-		public static string GetBaseUrl(
-			this HttpContext context)
-		{
-			return _baseUrl ??= $"{context.Request.Scheme}://{context.Request.Host.Value}";
-		}
-		private static string? _baseUrl;
+        /// <summary>
+        /// Возвращает базовый URL-адрес веб-приложения (протокол, хост и порт, если он нестандартный) 
+        /// на основе данных текущего HTTP-запроса.
+        /// </summary>
+        /// <remarks>
+        /// Если приложение работает за прокси-сервером (Nginx/IIS), в приложении должен быть 
+        /// включен компонент <c>UseForwardedHeaders</c> для корректного определения внешнего хоста и порта.
+        /// </remarks>
+        /// <param name="context">Текущий контекст HTTP-запроса.</param>
+        /// <returns>Строка вида <c>"https://mysite.com"</c> или <c>"http://localhost:5173"</c>.</returns>
+        public static string GetBaseUrl(
+            this HttpContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            return $"{context.Request.Scheme}://{context.Request.Host.Value}";
+        }
 
 
-		/// <summary>
-		/// Возвращает базовый виртуальный путь (PathBase) веб-приложения, если оно развернуто в подкаталоге IIS/Nginx.
-		/// </summary>
-		/// <param name="context">Текущий контекст HTTP-запроса <see cref="HttpContext"/>.</param>
-		/// <returns>Строка виртуального пути вида <c>"/app_name"</c>, или <see langword="null"/>, если приложение запущено в корне.</returns>
-		public static string? GetVirtualPath(
-			this HttpContext context)
-		{
-			if (!_isVirtualPathInitialized)
-			{
-				var s1 = context.Request.PathBase.Value;
-				_virtualPath = s1 is { Length: > 0 } ? s1 : null;
-				_isVirtualPathInitialized = true;
-			}
-			return _virtualPath;
-		}
-		private static string? _virtualPath;
-		private static bool _isVirtualPathInitialized;
+        /// <summary>
+        /// Возвращает базовый виртуальный путь (PathBase) веб-приложения, если оно развернуто в подкаталоге IIS/Nginx.
+        /// </summary>
+        /// <param name="context">Текущий контекст HTTP-запроса <see cref="HttpContext"/>.</param>
+        /// <returns>Строка виртуального пути вида <c>"/app_name"</c>, или <see langword="null"/>, если приложение запущено в корне.</returns>
+        public static string? GetVirtualPath(
+            this HttpContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            var s1 = context.Request.PathBase.Value;
+            return s1 is { Length: > 0 } ? s1 : null;
+        }
 
 
-		/// <summary>
-		/// Возвращает полный абсолютный URL-адрес корня веб-приложения, включая виртуальный путь подкаталога.
-		/// </summary>
-		/// <param name="context">Текущий контекст HTTP-запроса.</param>
-		/// <returns>
-		/// Строка вида
-		/// <c>"https://mysite.com"</c>,
-		/// <c>"https://mysite.com/app_name"</c>,
-		/// <c>"http://localhost:5173"</c> или
-		/// <c>"http://localhost:5173/app_name"</c>.
-		/// </returns>
-		public static string GetApplicationUrl(
-			this HttpContext context)
-		{
-			return _applicationUrl ??= $"{context.GetBaseUrl()}{context.GetVirtualPath()}";
-		}
-		private static string? _applicationUrl;
+        /// <summary>
+        /// Возвращает полный абсолютный URL-адрес корня веб-приложения, включая виртуальный путь подкаталога.
+        /// </summary>
+        /// <param name="context">Текущий контекст HTTP-запроса.</param>
+        /// <returns>
+        /// Строка вида
+        /// <c>"https://mysite.com"</c>,
+        /// <c>"https://mysite.com"</c>,
+        /// <c>"http://localhost:5173"</c> или
+        /// <c>"http://localhost:5173/app_name"</c>.
+        /// </returns>
+        public static string GetApplicationUrl(
+            this HttpContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            return $"{context.GetBaseUrl()}{context.GetVirtualPath()}";
+        }
 
 
-		/// <summary>
-		/// Материализует изолированный HTML-контент Razor (лямбда-выражение) в стандартную строку C#.
-		/// </summary>
-		/// <param name="context">Текущий контекст HTTP-запроса.</param>
-		/// <param name="html">Делегат, представляющий Razor-разметку или HTML-компонент.</param>
-		/// <returns>Строка, содержащая отрендеренный HTML-код.</returns>
-		/// <exception cref="ArgumentNullException">Вызывается, если передан пустой делегат разметки.</exception>
-		public static string GetStringFromRazor(
+        /// <summary>
+        /// Материализует изолированный HTML-контент Razor (лямбда-выражение) в стандартную строку C#.
+        /// </summary>
+        /// <param name="context">Текущий контекст HTTP-запроса.</param>
+        /// <param name="html">Делегат, представляющий Razor-разметку или HTML-компонент.</param>
+        /// <returns>Строка, содержащая отрендеренный HTML-код.</returns>
+        /// <exception cref="ArgumentNullException">Вызывается, если передан пустой делегат разметки.</exception>
+        public static string GetStringFromRazor(
 			this HttpContext context,
 			Func<dynamic, IHtmlContent> html)
 		{

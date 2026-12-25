@@ -365,11 +365,19 @@
             <summary>
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Web.Compilation.AnsRazorViewCompiler"/>.
             </summary>
+            <param name="env">Среда выполнения веб-приложения.</param>
+            <param name="options">Конфигурация веб-библиотеки.</param>
+            <param name="referenceProvider">Провайдер базовых ссылок на метаданные сборок Roslyn.</param>
+            <param name="partManager">Менеджер прикладных частей MVC (для индексации предкомпилированных представлений и TagHelper).</param>
+            <param name="services">Провайдер служб приложения.</param>
+            <param name="logger">Экземпляр логгера.</param>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CompileAsync(System.String)">
             <summary>
             Асинхронно компилирует или извлекает из кэша дескриптор Razor-представления по его виртуальному пути.
             </summary>
+            <param name="relativePath">Виртуальный путь к представлению (например, <c>"/Views/Home/Index.cshtml"</c>).</param>
+            <returns>Скомпилированный дескриптор представления <see cref="T:Microsoft.AspNetCore.Mvc.Razor.Compilation.CompiledViewDescriptor"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.ResetCache">
             <summary>
@@ -383,22 +391,31 @@
             <summary>
             Выполняет пакетную компиляцию набора Razor-представлений в единую общую сборку.
             </summary>
+            <param name="relativePaths">Коллекция виртуальных путей к компилируемым представлениям.</param>
+            <param name="cancellationToken">Токен отмены операции.</param>
+            <returns>Кортеж с количеством успешно скомпилированных файлов, количеством ошибок и списком диагностик.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CollectApplicationViewPaths">
             <summary>
             Собирает отсортированный список виртуальных путей ко всем компилируемым Razor-представлениям
             в каталогах <c>Views</c> и <c>Pages</c> приложения.
             </summary>
+            <returns>Отсортированный список виртуальных путей.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.DefragmentAsync(System.TimeSpan,System.Threading.CancellationToken)">
             <summary>
             Проверяет наличие фрагментированных точечных сборок и пересобирает все представления приложения в единую пакетную сборку в простое.
             </summary>
+            <param name="idleThreshold">Минимальная длительность простоя с момента последней точечной компиляции.</param>
+            <param name="cancellationToken">Токен отмены операции.</param>
+            <returns>Кортеж с признаком запуска дефрагментации, числом успешных/ошибочных представлений и списком ошибок.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.IsActiveAssembly(System.Reflection.Assembly)">
             <summary>
             Определяет, принадлежит ли указанная сборка текущему активному контексту скомпилированных представлений.
             </summary>
+            <param name="assembly">Проверяемая сборка.</param>
+            <returns><see langword="true"/>, если сборка загружена в актуальный контекст компилятора; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="T:Ans.Net10.Web.Compilation.AnsRazorViewCompilerProvider">
             <summary>
@@ -574,6 +591,11 @@
             </summary>
             <returns>Запрос <see cref="T:System.Linq.IQueryable`1"/> без отслеживания изменений, готовый к дальнейшему секционированию.</returns>
         </member>
+        <member name="M:Ans.Net10.Web.Crud._CrudMasterController_Proto`1.GetListView(Microsoft.AspNetCore.Mvc.IActionResult)">
+            <summary>
+            Выполняет инициализацию окружения и подготавливает Razor-представление для табличного списка главных сущностей.
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Web.Crud.ICrudSlaveController`1">
             <summary>
             Интерфейс асинхронного CRUD-контроллера для управления жизненным циклом подчиненных (Slave) сущностей.
@@ -701,7 +723,7 @@
         </member>
         <member name="M:Ans.Net10.Web.Crud._CrudSlaveController_Proto`1.GetListView(Microsoft.AspNetCore.Mvc.IActionResult,System.Int32)">
             <summary>
-            Выполняет инициализацию окружения и генерирует Razor-представление для табличного списка подчиненных сущностей.
+            Выполняет инициализацию окружения и подготавливает Razor-представление для табличного списка подчиненных сущностей.
             </summary>
         </member>
         <member name="T:Ans.Net10.Web.Crud.CrudViewEnum">
@@ -791,6 +813,11 @@
         <member name="M:Ans.Net10.Web.Crud.__CrudController_Base`1.InitController">
             <summary>
             Виртуальный метод для первичной настройки контроллера на этапе выполнения конструктора.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Web.Crud.__CrudController_Base`1.AllowAdd">
+            <summary>
+            Проверяет, разрешено ли создание новых сущностей в текущем контексте.
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.Crud.__CrudController_Base`1.AllowDetails(`0)">
@@ -945,8 +972,8 @@
         </member>
         <member name="P:Ans.Net10.Web.Crud.__CrudController_Base`1.ViewAfterAdd">
             <summary>
-            Определяет целевую страницу перехода после успешного добавления сущности
-            .</summary>
+            Определяет целевую страницу перехода после успешного добавления сущности.
+            </summary>
         </member>
         <member name="P:Ans.Net10.Web.Crud.__CrudController_Base`1.CustomListViewName">
             <summary>
@@ -2707,21 +2734,31 @@
         </member>
         <member name="P:Ans.Net10.Web.SystemHelpersOptions.ConsoleApiUrl">
             <summary>
-            Возвращает зарегистрированный базовый маршрут API системной консоли.
-            Заполняется автоматически при вызове <c>AnsApi_Console</c>.
+            Получает или задает базовый маршрут API системной веб-консоли
+            (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_CONSOLE_ENDPOINT_PATTERN"/> — <c>"/api-ans/console"</c>).
             </summary>
+            <remarks>
+            Чтобы полностью отключить регистрацию конечных точек API консоли, укажите в конфигурации пустую строку (<c>""</c>).
+            </remarks>
         </member>
         <member name="P:Ans.Net10.Web.SystemHelpersOptions.CompileApiUrl">
             <summary>
-            Возвращает зарегистрированный базовый маршрут API динамической компиляции.
-            Заполняется автоматически при вызове <c>AnsApi_Compile</c>.
+            Получает или задает базовый маршрут API динамической компиляции Razor-представлений
+            (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_COMPILE_ENDPOINT_PATTERN"/> — <c>"/api-ans/compile"</c>).
             </summary>
+            <remarks>
+            Чтобы полностью отключить регистрацию конечных точек API компиляции, укажите в конфигурации пустую строку (<c>""</c>).
+            </remarks>
         </member>
         <member name="P:Ans.Net10.Web.SystemHelpersOptions.SystemAccessApiUrl">
             <summary>
-            Возвращает зарегистрированный базовый маршрут API управления системным доступом.
-            Заполняется автоматически при вызове <c>AnsApi_SystemAccess</c>.
+            Получает или задает базовый маршрут API управления системным доступом
+            (по умолчанию <see cref="F:Ans.Net10.Web.Api.Exts_AnsApi.DEFAULT_ACCESS_ENDPOINT_PATTERN"/> — <c>"/api-ans/access"</c>).
             </summary>
+            <remarks>
+            Чтобы полностью отключить регистрацию конечных точек API управления доступом (<c>/login</c>, <c>/logout</c>, <c>/restart</c>, <c>/keygen</c>),
+            укажите в конфигурации пустую строку (<c>""</c>).
+            </remarks>
         </member>
         <member name="P:Ans.Net10.Web.SystemHelpersOptions.AllowedSubnet">
             <summary>
@@ -3215,22 +3252,31 @@
             инициализации и настройки инфраструктуры веб-библиотеки Ans в конвейере приложения.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Web.LibWebStartup.Add_AnsNet10Web(Microsoft.AspNetCore.Builder.WebApplicationBuilder)">
+        <member name="M:Ans.Net10.Web.LibWebStartup.Add_AnsNet10Web(Microsoft.AspNetCore.Builder.WebApplicationBuilder,Ans.Net10.Web.LibWebOptions)">
             <summary>
             Выполняет централизованную регистрацию сервисов библиотеки.
             </summary>
             <param name="builder">Архитектурный строитель веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/>.</param>
+            <param name="options">
+            Опциональный экземпляр конфигурации <see cref="T:Ans.Net10.Web.LibWebOptions"/>.
+            Если равен <see langword="null"/>, параметры автоматически считываются и валидируются из секции <c>Ans.Net10.Web</c> конфигурации приложения.
+            Если передан явно, выполняется его валидация методом <see cref="M:Ans.Net10.Web.LibWebOptions.Test"/>.
+            </param>
             <returns>Строитель <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/> для последующей кастомизации конвейера MVC фреймворка.</returns>
             <exception cref="T:System.ArgumentNullException">
             Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
             </exception>
         </member>
-        <member name="M:Ans.Net10.Web.LibWebStartup.Add_AnsNet10WebArm(Microsoft.AspNetCore.Builder.WebApplicationBuilder)">
+        <member name="M:Ans.Net10.Web.LibWebStartup.Add_AnsNet10WebArm(Microsoft.AspNetCore.Builder.WebApplicationBuilder,Ans.Net10.Web.LibWebOptions)">
             <summary>
             Выполняет централизованную регистрацию сервисов библиотеки для динамических веб-приложений АРМ и Web API,
             включая подсистемы аутентификации (API-ключи, OIDC), политики авторизации и документацию OpenAPI/Scalar.
             </summary>
             <param name="builder">Архитектурный строитель веб-приложения <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/>.</param>
+            <param name="options">
+            Опциональный экземпляр конфигурации <see cref="T:Ans.Net10.Web.LibWebOptions"/>.
+            Если равен <see langword="null"/>, параметры автоматически считываются из конфигурации приложения.
+            </param>
             <returns>Строитель <see cref="T:Microsoft.AspNetCore.Builder.WebApplicationBuilder"/> для последующей кастомизации конвейера.</returns>
             <exception cref="T:System.ArgumentNullException">
             Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
@@ -4196,7 +4242,8 @@
         </member>
         <member name="M:Ans.Net10.Web.Services.IViewRenderService.GetActionContext">
             <summary>
-            Создает и возвращает базовый автономный контекст действия MVC.
+            Создает и возвращает контекст действия MVC на базе активного HTTP-запроса
+            или автономного контекста при вызове из фоновой службы.
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.Services.IViewRenderService.GetViewEngineResult(Microsoft.AspNetCore.Mvc.ActionContext,System.String)">
@@ -4206,7 +4253,7 @@
         </member>
         <member name="M:Ans.Net10.Web.Services.IViewRenderService.GetViewEngineResult(System.String)">
             <summary>
-            Ищет полное представление Razor, используя автономный контекст по умолчанию.
+            Ищет полное представление Razor, используя контекст действия по умолчанию.
             </summary>
         </member>
         <member name="M:Ans.Net10.Web.Services.IViewRenderService.GetPartialEngineResult(System.String)">
@@ -4229,17 +4276,19 @@
             Реализация сервиса компиляции и рендеринга Razor-шаблонов в текстовые строки.
             </summary>
             <remarks>
-            Рекомендуется регистрировать в контейнере зависимостей как Scoped:
-            <c>builder.Services.AddScoped&lt;IViewRenderService, AnsViewRenderService&gt;();</c>
+            При вызове внутри HTTP-запроса автоматически использует активный <see cref="T:Microsoft.AspNetCore.Http.HttpContext"/> и его данные маршрутизации <see cref="T:Microsoft.AspNetCore.Routing.RouteData"/>,
+            обеспечивая корректную работу генерации URL, тег-хелперов и <see cref="T:Ans.Net10.Web.CurrentContext"/>.
+            При вызове вне HTTP-запроса (например, из фоновой службы) создает изолированный <see cref="T:Microsoft.AspNetCore.Http.DefaultHttpContext"/>.
             </remarks>
         </member>
-        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.#ctor(Microsoft.AspNetCore.Mvc.Razor.IRazorViewEngine,Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider,System.IServiceProvider)">
+        <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.#ctor(Microsoft.AspNetCore.Mvc.Razor.IRazorViewEngine,Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider,System.IServiceProvider,Microsoft.AspNetCore.Http.IHttpContextAccessor)">
             <summary>
             Реализация сервиса компиляции и рендеринга Razor-шаблонов в текстовые строки.
             </summary>
             <remarks>
-            Рекомендуется регистрировать в контейнере зависимостей как Scoped:
-            <c>builder.Services.AddScoped&lt;IViewRenderService, AnsViewRenderService&gt;();</c>
+            При вызове внутри HTTP-запроса автоматически использует активный <see cref="T:Microsoft.AspNetCore.Http.HttpContext"/> и его данные маршрутизации <see cref="T:Microsoft.AspNetCore.Routing.RouteData"/>,
+            обеспечивая корректную работу генерации URL, тег-хелперов и <see cref="T:Ans.Net10.Web.CurrentContext"/>.
+            При вызове вне HTTP-запроса (например, из фоновой службы) создает изолированный <see cref="T:Microsoft.AspNetCore.Http.DefaultHttpContext"/>.
             </remarks>
         </member>
         <member name="M:Ans.Net10.Web.Services.AnsViewRenderService.GetActionContext">
@@ -8846,17 +8895,13 @@
             внедряет вычисленные метаданные пагинации во <see cref="P:Microsoft.AspNetCore.Mvc.Controller.ViewData"/> 
             и возвращает соответствующее Razor-представление.
             </summary>
-            <remarks>
-            Метод использует высокопроизводительный асинхронный хелпер <see cref="T:Ans.Net10.Common.PaginatedQueryableHelper`1"/>,
-            исключая блокировку потоков сервера при вычислении общего количества записей и извлечении среза данных.
-            </remarks>
             <typeparam name="TEntity">Тип доменной сущности, обрабатываемой в наборе данных. Должен быть ссылочным типом.</typeparam>
             <param name="controller">Текущий экземпляр MVC-контроллера страниц.</param>
             <param name="dbSet">Набор сущностей Entity Framework для построения запроса.</param>
             <param name="filter">Опциональное предикатное выражение для предварительной фильтрации данных перед пагинацией.</param>
             <param name="order">Строка определения полей и направлений многокритериальной сортировки (например, "LastName,-Age").</param>
             <param name="page">Номер запрашиваемой страницы (индексация начинается с 1).</param>
-            <param name="itemsOnPage">Запрашиваемое количество элементов на одной странице. Если меньше 1, сбрасывается в 1.</param>
+            <param name="itemsOnPage">Запрашиваемое количество элементов на одной странице. Если меньше 1, сбрасывается в значение по умолчанию или максимальный вывод.</param>
             <param name="defaultItemsOnPage">Количество элементов на странице по умолчанию, используемое в качестве fallback-значения.</param>
             <param name="maxItemsOnPages">Максимально допустимый лимит элементов на одной странице для защиты от DoS-аллокаций.</param>
             <param name="viewName">Опциональное имя или полный виртуальный путь к Razor-представлению. Если равен <see langword="null"/>, используется дефолтное представление экшена.</param>
@@ -9073,7 +9118,7 @@
             <returns>
             Строка вида
             <c>"https://mysite.com"</c>,
-            <c>"https://mysite.com/app_name"</c>,
+            <c>"https://mysite.com"</c>,
             <c>"http://localhost:5173"</c> или
             <c>"http://localhost:5173/app_name"</c>.
             </returns>

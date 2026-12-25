@@ -682,7 +682,7 @@ namespace Ans.Net10.Web
         }
 
 
-        private static string _combineUrl(
+        internal static string _combineUrl(
             string? baseUrl,
             string? path,
             bool fallbackRoot = false)

@@ -77,7 +77,7 @@
   "Ans.Net10.Web": {
     "SystemHelpers": {
       "AllowedSubnet": "Admin",
-      "RequiredPolicy": "ANS_AUTHPOL_ADMINS",
+      "RequiredPolicy": "AdminOnly",
       "AccessList": {
         "admin": "соль.хэш_сгенерированный_в_KeyGen"
       },

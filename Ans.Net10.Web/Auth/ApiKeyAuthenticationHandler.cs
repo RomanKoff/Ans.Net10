@@ -1,11 +1,10 @@
-﻿// rev 2026-12-04
+﻿// rev 2026-12-24
 
 using Ans.Net10.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 
@@ -120,7 +119,7 @@ namespace Ans.Net10.Web.Auth
             var blockDuration1 = TimeSpan.FromMinutes(apiKeyOptions1.BlockDurationMinutes);
             var ipFailCacheKey1 = $"ans_apikey_fail:{ip1}";
 
-            if (_getFailCount(ipFailCacheKey1) >= maxFails1)
+            if (SuppRateLimit.GetCount(_cache, ipFailCacheKey1) >= maxFails1)
             {
                 _log.BlockedByRateLimit(_logger, ip1);
                 return Task.FromResult(AuthenticateResult.Fail("Too many failed API key attempts."));
@@ -129,12 +128,12 @@ namespace Ans.Net10.Web.Auth
             var clientName1 = _resolveClientName(incomingKey1, apiKeyOptions1);
             if (clientName1 is null)
             {
-                _incrementFailCount(ipFailCacheKey1, blockDuration1);
+                SuppRateLimit.Increment(_cache, ipFailCacheKey1, blockDuration1);
                 _log.InvalidApiKey(_logger, ip1);
                 return Task.FromResult(AuthenticateResult.Fail("Invalid API key."));
             }
 
-            _cache.Remove(ipFailCacheKey1);
+            SuppRateLimit.Reset(_cache, ipFailCacheKey1);
 
             var claims1 = new[]
             {
@@ -160,14 +159,16 @@ namespace Ans.Net10.Web.Auth
             var keySha256_1 = SuppCrypto.ComputeSha256(incomingKey);
             var validCacheKey1 = $"ans_apikey_ok:{keySha256_1}";
 
-            if (_cache.TryGetValue<string>(validCacheKey1, out var cachedClient1)
-                && cachedClient1 is not null
-                && clients1.ContainsKey(cachedClient1))
+            if (_cache.TryGetValue<CachedApiKeyEntry>(validCacheKey1, out var cachedEntry1)
+                && cachedEntry1 is not null
+                && clients1.TryGetValue(cachedEntry1.ClientName, out var currentStoredHash1)
+                && string.Equals(currentStoredHash1, cachedEntry1.StoredHash, StringComparison.Ordinal))
             {
-                return cachedClient1;
+                return cachedEntry1.ClientName;
             }
 
             string? matchedClient1 = null;
+            string? matchedHash1 = null;
             foreach (var kv1 in clients1)
             {
                 if (matchedClient1 is null
@@ -175,10 +176,11 @@ namespace Ans.Net10.Web.Auth
                     && SuppSystemAccess.VerifyKey(incomingKey, kv1.Value))
                 {
                     matchedClient1 = kv1.Key;
+                    matchedHash1 = kv1.Value;
                 }
             }
 
-            if (matchedClient1 is null)
+            if (matchedClient1 is null || matchedHash1 is null)
             {
                 _ = SuppSystemAccess.VerifyKey(incomingKey, DUMMY_HASH);
                 return null;
@@ -187,7 +189,7 @@ namespace Ans.Net10.Web.Auth
             var cacheMinutes1 = Math.Clamp(apiKeyOptions.CacheDurationMinutes, 1, 1440);
             _cache.Set(
                 validCacheKey1,
-                matchedClient1,
+                new CachedApiKeyEntry(matchedClient1, matchedHash1),
                 new MemoryCacheEntryOptions
                 {
                     SlidingExpiration = TimeSpan.FromMinutes(cacheMinutes1)
@@ -197,26 +199,12 @@ namespace Ans.Net10.Web.Auth
         }
 
 
-        private int _getFailCount(
-            string cacheKey)
-        {
-            return _cache.TryGetValue<StrongBox<int>>(cacheKey, out var box1) && box1 is not null
-                ? Volatile.Read(ref box1.Value)
-                : 0;
-        }
+        /* private records */
 
 
-        private void _incrementFailCount(
-            string cacheKey,
-            TimeSpan blockDuration)
-        {
-            var box1 = _cache.GetOrCreate(cacheKey, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = blockDuration;
-                return new StrongBox<int>(0);
-            })!;
-            Interlocked.Increment(ref box1.Value);
-        }
+        private sealed record CachedApiKeyEntry(
+            string ClientName,
+            string StoredHash);
 
 
         /* logs */

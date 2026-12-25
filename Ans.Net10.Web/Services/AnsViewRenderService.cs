@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-24
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,8 @@ namespace Ans.Net10.Web.Services
     public interface IViewRenderService
     {
         /// <summary>
-        /// Создает и возвращает базовый автономный контекст действия MVC.
+        /// Создает и возвращает контекст действия MVC на базе активного HTTP-запроса
+        /// или автономного контекста при вызове из фоновой службы.
         /// </summary>
         ActionContext GetActionContext();
 
@@ -30,7 +31,7 @@ namespace Ans.Net10.Web.Services
         ViewEngineResult GetViewEngineResult(ActionContext actionContext, string viewName);
 
         /// <summary>
-        /// Ищет полное представление Razor, используя автономный контекст по умолчанию.
+        /// Ищет полное представление Razor, используя контекст действия по умолчанию.
         /// </summary>
         ViewEngineResult GetViewEngineResult(string viewName);
 
@@ -62,13 +63,15 @@ namespace Ans.Net10.Web.Services
     /// Реализация сервиса компиляции и рендеринга Razor-шаблонов в текстовые строки.
     /// </summary>
     /// <remarks>
-    /// Рекомендуется регистрировать в контейнере зависимостей как Scoped:
-    /// <c>builder.Services.AddScoped&lt;IViewRenderService, AnsViewRenderService&gt;();</c>
+    /// При вызове внутри HTTP-запроса автоматически использует активный <see cref="HttpContext"/> и его данные маршрутизации <see cref="RouteData"/>,
+    /// обеспечивая корректную работу генерации URL, тег-хелперов и <see cref="CurrentContext"/>.
+    /// При вызове вне HTTP-запроса (например, из фоновой службы) создает изолированный <see cref="DefaultHttpContext"/>.
     /// </remarks>
     public class AnsViewRenderService(
         IRazorViewEngine razorViewEngine,
         ITempDataProvider tempDataProvider,
-        IServiceProvider serviceProvider)
+        IServiceProvider serviceProvider,
+        IHttpContextAccessor? httpContextAccessor = null)
         : IViewRenderService
     {
 
@@ -78,6 +81,16 @@ namespace Ans.Net10.Web.Services
         /// <inheritdoc />
         public ActionContext GetActionContext()
         {
+            var activeHttpContext1 = httpContextAccessor?.HttpContext;
+            if (activeHttpContext1 is not null)
+            {
+                var routeData1 = activeHttpContext1.GetRouteData() ?? new RouteData();
+                return new ActionContext(
+                    activeHttpContext1,
+                    routeData1,
+                    new ActionDescriptor());
+            }
+
             return new ActionContext(
                 new DefaultHttpContext { RequestServices = serviceProvider },
                 new RouteData(),

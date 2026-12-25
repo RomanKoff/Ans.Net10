@@ -1,6 +1,4 @@
-﻿// rev 2026-11-26
-
-using Ans.Net10.Common;
+﻿// rev 2026-12-24
 
 namespace Ans.Net10.Web
 {
@@ -13,12 +11,16 @@ namespace Ans.Net10.Web
         : _Profile_Proto(current)
     {
 
+        private string? _urlCache;
+        private bool _urlCalculated;
+
+
         /* overrides */
 
 
         /// <inheritdoc />
-		/// <returns>Строка CSS-классов контейнера, специфичных для текущего узла или унаследованных от сайта.</returns>
-		public override string ContainerClasses
+        /// <returns>Строка CSS-классов контейнера, специфичных для текущего узла или унаследованных от сайта.</returns>
+        public override string ContainerClasses
         {
             get => field ??= _Current.Site.ContainerClasses;
             set;
@@ -26,16 +28,26 @@ namespace Ans.Net10.Web
 
 
         /// <inheritdoc />
-		/// <returns>Полный виртуальный URL-адрес текущего узла либо <see langword="null"/>.</returns>
-		public override string? Url
-            => field ??= MapItem?.GetUrl(_Current.HttpContext);
+        /// <returns>Полный виртуальный URL-адрес текущего узла либо <see langword="null"/>.</returns>
+        public override string? Url
+        {
+            get
+            {
+                if (!_urlCalculated)
+                {
+                    _urlCache = MapItem?.GetUrl(_Current.HttpContext);
+                    _urlCalculated = true;
+                }
+                return _urlCache;
+            }
+        }
 
 
         /// <inheritdoc />
         /// <returns>URL-адрес каталога ресурсов, выделенного для данного информационного узла.</returns>
         public override string? ResUrl
         {
-            get => field ??= $"{_Current.Site.ResUrl}{ResPath.Make("/{0}")}";
+            get => field ??= CurrentContext._combineUrl(_Current.Site.ResUrl, ResPath);
             set;
         }
 
@@ -65,23 +77,28 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Получает или задает связанный элемент карты сайта для текущего информационного узла (Node).
-		/// </summary>
-		/// <remarks>
-		/// При установке элемента автоматически инициализирует свойства <see cref="_Profile_Proto.Title"/> 
-		/// и <see cref="_Profile_Proto.ShortTitle"/> значениями из метаданных карты сайта.
-		/// </remarks>
-		/// <value>
-		/// Объект <see cref="NodemapItem"/>, содержащий навигационную структуру узла, 
-		/// или <see langword="null"/>, если узел не привязан к структуру.
-		/// </value>
-		/// <returns>Текущий привязанный объект <see cref="NodemapItem"/> либо <see langword="null"/>.</returns>
-		public NodemapItem? MapItem
+        /// Получает или задает связанный элемент карты сайта для текущего информационного узла (Node).
+        /// </summary>
+        /// <remarks>
+        /// При установке элемента автоматически инициализирует свойства <see cref="_Profile_Proto.Title"/> 
+        /// и <see cref="_Profile_Proto.ShortTitle"/> значениями из метаданных карты сайта.
+        /// </remarks>
+        /// <value>
+        /// Объект <see cref="NodemapItem"/>, содержащий навигационную структуру узла, 
+        /// или <see langword="null"/>, если узел не привязан к структуру.
+        /// </value>
+        /// <returns>Текущий привязанный объект <see cref="NodemapItem"/> либо <see langword="null"/>.</returns>
+        public NodemapItem? MapItem
         {
             get;
             set
             {
                 field = value;
+                _urlCache = null;
+                _urlCalculated = false;
+                ResUrl = null;
+                Parents = [];
+                _ResetParentsCache();
                 if (value is not null)
                 {
                     Title = value.Title;

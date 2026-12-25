@@ -1,4 +1,4 @@
-﻿// rev 2026-12-15
+﻿// rev 2026-12-24
 
 using Ans.Net10.Common;
 using Ans.Net10.Common.Services;
@@ -46,12 +46,18 @@ namespace Ans.Net10.Web
         /// Выполняет централизованную регистрацию сервисов библиотеки.
         /// </summary>
         /// <param name="builder">Архитектурный строитель веб-приложения <see cref="WebApplicationBuilder"/>.</param>
+        /// <param name="options">
+        /// Опциональный экземпляр конфигурации <see cref="LibWebOptions"/>.
+        /// Если равен <see langword="null"/>, параметры автоматически считываются и валидируются из секции <c>Ans.Net10.Web</c> конфигурации приложения.
+        /// Если передан явно, выполняется его валидация методом <see cref="LibWebOptions.Test"/>.
+        /// </param>
         /// <returns>Строитель <see cref="WebApplicationBuilder"/> для последующей кастомизации конвейера MVC фреймворка.</returns>
         /// <exception cref="ArgumentNullException">
         /// Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
         /// </exception>
         public static WebApplicationBuilder Add_AnsNet10Web(
-            this WebApplicationBuilder builder)
+            this WebApplicationBuilder builder,
+            LibWebOptions? options = null)
         {
             ArgumentNullException.ThrowIfNull(builder);
 
@@ -61,7 +67,7 @@ namespace Ans.Net10.Web
             else if (OperatingSystem.IsLinux())
                 builder.Services.AddSystemd();
 
-            var options1 = AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
+            var options1 = options ?? AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
             builder.Services.AddSingleton(options1);
 
             var env1 = builder.Environment;
@@ -321,18 +327,26 @@ namespace Ans.Net10.Web
         /// включая подсистемы аутентификации (API-ключи, OIDC), политики авторизации и документацию OpenAPI/Scalar.
         /// </summary>
         /// <param name="builder">Архитектурный строитель веб-приложения <see cref="WebApplicationBuilder"/>.</param>
+        /// <param name="options">
+        /// Опциональный экземпляр конфигурации <see cref="LibWebOptions"/>.
+        /// Если равен <see langword="null"/>, параметры автоматически считываются из конфигурации приложения.
+        /// </param>
         /// <returns>Строитель <see cref="WebApplicationBuilder"/> для последующей кастомизации конвейера.</returns>
         /// <exception cref="ArgumentNullException">
         /// Вызывается, если переданный параметр <paramref name="builder"/> равен <see langword="null"/>.
         /// </exception>
         public static WebApplicationBuilder Add_AnsNet10WebArm(
-            this WebApplicationBuilder builder)
+            this WebApplicationBuilder builder,
+            LibWebOptions? options = null)
         {
             ArgumentNullException.ThrowIfNull(builder);
 
-            builder.Add_AnsNet10Web();
+            builder.Add_AnsNet10Web(options);
 
-            var options1 = AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
+            var options1 = builder.Services
+                .FirstOrDefault(d => d.ServiceType == typeof(LibWebOptions))
+                ?.ImplementationInstance as LibWebOptions
+                ?? AppSettingsFactory.GetOptions<LibWebOptions>(builder.Configuration);
 
             if (options1.ApiKey is not null)
             {
@@ -523,7 +537,11 @@ namespace Ans.Net10.Web
             configurePipeline?.Invoke(app);
 
             //--- static assets
-            app.MapStaticAssets();
+            var staticAssetsManifest1 = Path.Combine(
+                AppContext.BaseDirectory,
+                $"{app.Environment.ApplicationName}.staticwebassets.endpoints.json");
+            if (File.Exists(staticAssetsManifest1))
+                app.MapStaticAssets();
 
             //--- sitemap profiler
             app.UseMiddleware<AnsSitemapProfilerMiddleware>();
@@ -534,29 +552,29 @@ namespace Ans.Net10.Web
             app.MapControllers();
             app.MapRazorPages();
 
-            //--- system apis
+            //--- system apis (отключаются, если в конфигурации задана пустая строка "")
             if (options1.Serilog.Enabled && options1.Serilog.MemoryBufferCapacity > 0
-                && string.IsNullOrWhiteSpace(options1.SystemHelpers.ConsoleApiUrl))
-                app.AnsApi_Console();
+                && !string.IsNullOrWhiteSpace(options1.SystemHelpers.ConsoleApiUrl))
+                app.AnsApi_Console(options1.SystemHelpers.ConsoleApiUrl);
 
             if (options1.DynamicCompilation is { Enabled: true }
-                && string.IsNullOrWhiteSpace(options1.SystemHelpers.CompileApiUrl))
-                app.AnsApi_Compile();
+                && !string.IsNullOrWhiteSpace(options1.SystemHelpers.CompileApiUrl))
+                app.AnsApi_Compile(options1.SystemHelpers.CompileApiUrl);
 
-            if (string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
-                app.AnsApi_SystemAccess();
+            if (!string.IsNullOrWhiteSpace(options1.SystemHelpers.SystemAccessApiUrl))
+                app.AnsApi_SystemAccess(options1.SystemHelpers.SystemAccessApiUrl);
 
             //--- sitemap initialization
             var sitemapBuilder1 = app.Services.GetRequiredService<SitemapBuilder>();
             sitemapBuilder1.CustomBuilder = sitemapBuilder;
             await sitemapBuilder1
-                .InitializeAsync(app.Lifetime.ApplicationStarted)
+                .InitializeAsync(app.Lifetime.ApplicationStopping)
                 .ConfigureAwait(false);
 
             //--- nodes views initialization
             var nodesMapper1 = app.Services.GetRequiredService<NodesMapper>();
             await nodesMapper1
-                .InitializeAsync(app.Lifetime.ApplicationStarted)
+                .InitializeAsync(app.Lifetime.ApplicationStopping)
                 .ConfigureAwait(false);
 
             //--- cleanup old logs
@@ -566,7 +584,8 @@ namespace Ans.Net10.Web
                 var basePath1 = _resolvePath(options1.Serilog.Path, "logs", app.Environment.ContentRootPath);
                 var appLogDir1 = Path.Combine(basePath1, appName1);
                 var cutoffUtc1 = DateTime.UtcNow.AddDays(-options1.Serilog.RetainedDays);
-                _ = Task.Run(() => _cleanupOldLogs(appLogDir1, cutoffUtc1));
+                var stoppingToken1 = app.Lifetime.ApplicationStopping;
+                _ = Task.Run(() => _cleanupOldLogs(appLogDir1, cutoffUtc1, stoppingToken1), stoppingToken1);
             }
 
             SuppConsole.WriteColor(ConsoleColor.Yellow, "\nUse_AnsNet10WebAppAsync() — OK");
@@ -675,7 +694,8 @@ namespace Ans.Net10.Web
 
         private static void _cleanupOldLogs(
             string appLogDir,
-            DateTime cutoffUtc)
+            DateTime cutoffUtc,
+            CancellationToken cancellationToken)
         {
             try
             {
@@ -684,12 +704,18 @@ namespace Ans.Net10.Web
 
                 foreach (var file1 in Directory.EnumerateFiles(appLogDir, "*.txt", SearchOption.AllDirectories))
                 {
+                    if (cancellationToken.IsCancellationRequested)
+                        return;
+
                     if (File.GetLastWriteTimeUtc(file1) < cutoffUtc)
                         File.Delete(file1);
                 }
 
                 foreach (var dir1 in Directory.EnumerateDirectories(appLogDir))
                 {
+                    if (cancellationToken.IsCancellationRequested)
+                        return;
+
                     if (!Directory.EnumerateFileSystemEntries(dir1).Any())
                         Directory.Delete(dir1, recursive: false);
                 }

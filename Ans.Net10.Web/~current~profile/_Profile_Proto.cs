@@ -1,4 +1,4 @@
-﻿// rev 2026-11-24
+﻿// rev 2026-12-24
 
 using Ans.Net10.Common;
 using Microsoft.AspNetCore.Html;
@@ -33,17 +33,17 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// При переопределении в производном классе получает или задает CSS-классы контейнера для текущего профиля.
-		/// </summary>
-		/// <returns>Строка CSS-классов контейнера.</returns>
-		public abstract string ContainerClasses { get; set; }
+        /// При переопределении в производном классе получает или задает CSS-классы контейнера для текущего профиля.
+        /// </summary>
+        /// <returns>Строка CSS-классов контейнера.</returns>
+        public abstract string ContainerClasses { get; set; }
 
 
         /// <summary>
-		/// При переопределении в производном классе получает полный относительный URL-адрес текущего профиля.
-		/// </summary>
-		/// <returns>Строка относительного URL-адреса профиля контента либо <see langword="null"/>.</returns>
-		public abstract string? Url { get; }
+        /// При переопределении в производном классе получает полный относительный URL-адрес текущего профиля.
+        /// </summary>
+        /// <returns>Строка относительного URL-адреса профиля контента либо <see langword="null"/>.</returns>
+        public abstract string? Url { get; }
 
 
         /// <summary>
@@ -64,10 +64,10 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Получает или задает основной заголовок элемента контента.
-		/// </summary>
-		/// <returns>Строка основного заголовка элемента контента.</returns>
-		public string Title
+        /// Получает или задает основной заголовок элемента контента.
+        /// </summary>
+        /// <returns>Строка основного заголовка элемента контента.</returns>
+        public string Title
         {
             get;
             set
@@ -81,11 +81,11 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Получает или задает сокращенный заголовок элемента контента для компактных представлений.
-		/// Если сокращенная форма не задана явно, возвращает значение свойства <see cref="Title"/>.
-		/// </summary>
-		/// <returns>Строка сокращенного заголовка элемента контента.</returns>
-		public string ShortTitle
+        /// Получает или задает сокращенный заголовок элемента контента для компактных представлений.
+        /// Если сокращенная форма не задана явно, возвращает значение свойства <see cref="Title"/>.
+        /// </summary>
+        /// <returns>Строка сокращенного заголовка элемента контента.</returns>
+        public string ShortTitle
         {
             get => field is not { Length: > 0 } ? Title : field;
             set
@@ -102,11 +102,11 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Получает безопасное HTML-представление основного заголовка с примененными правилами типографики.
-		/// </summary>
-		/// <value>Объект <see cref="HtmlString"/>, готовый к выводу в Razor-представлениях без экранирования.</value>
-		/// <returns>Безопасная HTML-строка с оттипографленным основным заголовком.</returns>
-		public HtmlString TitleHtml
+        /// Получает безопасное HTML-представление основного заголовка с примененными правилами типографики.
+        /// </summary>
+        /// <value>Объект <see cref="HtmlString"/>, готовый к выводу в Razor-представлениях без экранирования.</value>
+        /// <returns>Безопасная HTML-строка с оттипографленным основным заголовком.</returns>
+        public HtmlString TitleHtml
         {
             get => field ??= Title.ToHtml(true);
             private set;
@@ -129,11 +129,11 @@ namespace Ans.Net10.Web
 
 
         /// <summary>
-		/// Возвращает признак того, является ли сокращенный заголовок уникальным (установлен отличным от <see cref="Title"/>).
-		/// </summary>
-		/// <value>Значение <see langword="true"/>, если сокращенный заголовок задан и не совпадает с основным; иначе — <see langword="false"/>.</value>
-		/// <returns><see langword="true"/>, если сокращенный заголовок уникален; иначе — <see langword="false"/>.</returns>
-		public bool IsShortTitleUnique { get; private set; }
+        /// Возвращает признак того, является ли сокращенный заголовок уникальным (установлен отличным от <see cref="Title"/>).
+        /// </summary>
+        /// <value>Значение <see langword="true"/>, если сокращенный заголовок задан и не совпадает с основным; иначе — <see langword="false"/>.</value>
+        /// <returns><see langword="true"/>, если сокращенный заголовок уникален; иначе — <see langword="false"/>.</returns>
+        public bool IsShortTitleUnique { get; private set; }
 
 
         /// <summary>
@@ -332,6 +332,12 @@ namespace Ans.Net10.Web
         /* privates */
 
 
+        internal void _ResetParentsCache()
+        {
+            _resetParents();
+        }
+
+
         private void _resetParents()
         {
             _parentsTitles = null;
@@ -356,7 +362,8 @@ namespace Ans.Net10.Web
             object routes,
             string title)
         {
-            var url1 = _Current.LinkGenerator.GetPathByAction(action, controller, routes);
+            var url1 = _Current.LinkGenerator.GetPathByAction(
+                _Current.HttpContext, action, controller, routes);
             return new NavItem(url1, title);
         }
 

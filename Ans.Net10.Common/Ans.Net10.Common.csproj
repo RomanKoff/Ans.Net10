@@ -50,8 +50,4 @@
         </EmbeddedResource>
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="_Docs\" />
-    </ItemGroup>
-
 </Project>

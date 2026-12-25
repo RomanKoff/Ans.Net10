@@ -184,8 +184,8 @@ namespace Ans.Net10.Web.Middlewares
         private static bool _hasFileExtensionInLastSegment(
             string path)
         {
-            var trimmed1 = path.TrimEnd('/', '\\');
-            if (trimmed1.Length == 0)
+            var trimmed1 = path.AsSpan().TrimEnd(['/', '\\']);
+            if (trimmed1.IsEmpty)
                 return false;
 
             var lastSlash1 = trimmed1.LastIndexOfAny(['/', '\\']);

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-24
 
 using Ans.Net10.Common;
 using PuppeteerSharp;
@@ -137,7 +137,14 @@ namespace Ans.Net10.Web.Services
                     }
                     catch
                     {
-                        // Подавляем исключения в async void обработчике при закрытии вкладки или отмене.
+                        try
+                        {
+                            await e.Request.AbortAsync().ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            // Подавляем исключения в async void обработчике при закрытии вкладки или отмене.
+                        }
                     }
                 };
 

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-24
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
@@ -148,7 +148,16 @@ namespace Ans.Net10.Web
             }
             finally
             {
-                _watcher.EnableRaisingEvents = false;
+                if (!_disposed)
+                {
+                    try
+                    {
+                        _watcher.EnableRaisingEvents = false;
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                    }
+                }
             }
         }
 

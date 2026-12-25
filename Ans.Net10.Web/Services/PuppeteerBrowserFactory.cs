@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-24
 
 using PuppeteerSharp;
 
@@ -164,10 +164,7 @@ namespace Ans.Net10.Web.Services
                 browser1.Disconnected += (_, _) =>
                 {
                     if (ReferenceEquals(_browser, browser1))
-                    {
                         _browser = null;
-                        browser1.Dispose();
-                    }
                 };
                 _browser = browser1;
 

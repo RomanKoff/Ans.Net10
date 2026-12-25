@@ -1,19 +1,22 @@
-@*
-    rev 2026-11-24
+﻿@*
+    rev 2026-12-24
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
 *@
+@model object?
+
 @{
-    var nodes1 = Current.GetSubnodesNav(1);
+    var opts1 = NavRenderOptions.Resolve(Model);
+    var nodes1 = Current.GetSubnodesNav(opts1.MaxDepth ?? 1, opts1.Tags);
 }
 
 @if (nodes1 is { Count: > 0 })
 {
-    <ul>
+    <ul class="@opts1.CssClass">
         @foreach (var item1 in nodes1)
         {
-            <li class="nav-item">@item1.ToLinkBuilder().GetTag()</li>
+            <li class="nav-item">@item1.ToLinkBuilder(opts1.UseShortTitle).GetTag().ToHtml()</li>
         }
     </ul>
 }

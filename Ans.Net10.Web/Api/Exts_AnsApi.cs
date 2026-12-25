@@ -1,5 +1,6 @@
-﻿// rev 2026-12-04
+﻿// rev 2026-12-24
 
+using Ans.Net10.Common;
 using Ans.Net10.Web.Compilation;
 using Ans.Net10.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
@@ -33,15 +34,18 @@ namespace Ans.Net10.Web.Api
         /// </summary>
         public const string DEFAULT_ENDPOINT_PATTERN = "/api-ans";
 
+
         /// <summary>
         /// Префикс маршрута по умолчанию для API системной веб-консоли (<c>"/api-ans/console"</c>).
         /// </summary>
         public const string DEFAULT_CONSOLE_ENDPOINT_PATTERN = $"{DEFAULT_ENDPOINT_PATTERN}/console";
 
+
         /// <summary>
         /// Префикс маршрута по умолчанию для API динамической компиляции Razor-представлений (<c>"/api-ans/compile"</c>).
         /// </summary>
         public const string DEFAULT_COMPILE_ENDPOINT_PATTERN = $"{DEFAULT_ENDPOINT_PATTERN}/compile";
+
 
         /// <summary>
         /// Префикс маршрута по умолчанию для API управления системным доступом (<c>"/api-ans/access"</c>).
@@ -257,7 +261,7 @@ namespace Ans.Net10.Web.Api
 
                 var ip1 = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
                 var cacheKey1 = $"ans_sys_keygen:{ip1}";
-                if (cache.TryGetValue<int>(cacheKey1, out var count1) && count1 >= maxPerWindow1)
+                if (SuppRateLimit.GetCount(cache, cacheKey1) >= maxPerWindow1)
                     return Results.StatusCode(StatusCodes.Status429TooManyRequests);
 
                 if (!await _keyGenSemaphore.WaitAsync(300, ct).ConfigureAwait(false))
@@ -265,7 +269,13 @@ namespace Ans.Net10.Web.Api
 
                 try
                 {
-                    cache.Set(cacheKey1, count1 + 1, TimeSpan.FromMinutes(windowMinutes1));
+                    if (SuppRateLimit.IsExceededAndIncrement(
+                        cache,
+                        cacheKey1,
+                        maxPerWindow1,
+                        TimeSpan.FromMinutes(windowMinutes1)))
+                        return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+
                     await Task.Delay(250, ct).ConfigureAwait(false);
 
                     var username1 = string.IsNullOrWhiteSpace(request.Username)

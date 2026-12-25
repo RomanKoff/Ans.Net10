@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-11-29
+    rev 2026-12-24
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -70,7 +70,7 @@ else if (AccessService.HasAccessList)
          style="max-width: 24rem;"
          data-api-base="@apiBaseUrl1"
          data-xsrf="@xsrfToken1"
-         data-i18n='@Json.Serialize(i18n1)'>
+         data-i18n='@JsonSerializer.Serialize(i18n1)'>
         <div class="card-header d-flex justify-content-between align-items-center">
             <span class="fw-semibold">@Ans.Net10.Web.Resources.SystemHelpers.Access_Title</span>
             <span class="font-monospace small">

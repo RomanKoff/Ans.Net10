@@ -9169,6 +9169,65 @@
             <exception cref="T:System.ArgumentException">Выбрасывается, если строка-маска <paramref name="mask"/> пуста или равна <see langword="null"/>.</exception>
             <exception cref="T:System.ArgumentOutOfRangeException">Выбрасывается, если результирующая минимальная длина диапазона строго меньше 0.</exception>
         </member>
+        <member name="T:Ans.Net10.Common.SuppRateLimit">
+            <summary>
+            Предоставляет потокобезопасные методы для учета попыток и ограничения частоты операций
+            с фиксированным временным окном на базе <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.
+            </summary>
+            <remarks>
+            В отличие от скользящего кэширования, время жизни окна (<c>windowDuration</c>) фиксируется 
+            один раз при первой попытке и не продлевается при последующих обращениях до истечения окна.
+            </remarks>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppRateLimit.GetCount(Microsoft.Extensions.Caching.Memory.IMemoryCache,System.String)">
+            <summary>
+            Возвращает текущее количество зафиксированных попыток по указанному ключу.
+            </summary>
+            <param name="cache">Экземпляр кэша в памяти <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.</param>
+            <param name="cacheKey">Уникальный ключ счетчика попыток.</param>
+            <returns>Количество попыток в текущем активном окне либо <c>0</c>, если записей нет или окно истекло.</returns>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="cache"/> равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если <paramref name="cacheKey"/> пуст или состоит из пробелов.</exception>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppRateLimit.Increment(Microsoft.Extensions.Caching.Memory.IMemoryCache,System.String,System.TimeSpan)">
+            <summary>
+            Атомарно увеличивает счетчик попыток на 1 и возвращает новое значение.
+            </summary>
+            <param name="cache">Экземпляр кэша в памяти <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.</param>
+            <param name="cacheKey">Уникальный ключ счетчика попыток.</param>
+            <param name="windowDuration">Длительность фиксированного временного окна.</param>
+            <returns>Актуальное количество попыток после увеличения.</returns>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="cache"/> равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если <paramref name="cacheKey"/> пуст или состоит из пробелов.</exception>
+            <exception cref="T:System.ArgumentOutOfRangeException">Вызывается, если <paramref name="windowDuration"/> меньше или равен нулю.</exception>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppRateLimit.IsExceededAndIncrement(Microsoft.Extensions.Caching.Memory.IMemoryCache,System.String,System.Int32,System.TimeSpan)">
+            <summary>
+            Атомарно проверяет лимит попыток и, если лимит еще не достигнут, увеличивает счетчик на 1.
+            </summary>
+            <param name="cache">Экземпляр кэша в памяти <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.</param>
+            <param name="cacheKey">Уникальный ключ счетчика попыток.</param>
+            <param name="maxAttempts">Максимально допустимое количество попыток в пределах одного окна (минимум <c>1</c>).</param>
+            <param name="windowDuration">Длительность фиксированного временного окна.</param>
+            <returns>
+            <see langword="true"/>, если лимит уже исчерпан (операция должна быть отклонена); 
+            иначе — <see langword="false"/> (попытка засчитана).
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="cache"/> равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если <paramref name="cacheKey"/> пуст или состоит из пробелов.</exception>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Вызывается, если <paramref name="maxAttempts"/> меньше <c>1</c> или <paramref name="windowDuration"/> меньше или равен нулю.
+            </exception>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppRateLimit.Reset(Microsoft.Extensions.Caching.Memory.IMemoryCache,System.String)">
+            <summary>
+            Сбрасывает счетчик попыток по указанному ключу (например, после успешной аутентификации).
+            </summary>
+            <param name="cache">Экземпляр кэша в памяти <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.</param>
+            <param name="cacheKey">Уникальный ключ счетчика попыток.</param>
+            <exception cref="T:System.ArgumentNullException">Вызывается, если <paramref name="cache"/> равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Вызывается, если <paramref name="cacheKey"/> пуст или состоит из пробелов.</exception>
+        </member>
         <member name="T:Ans.Net10.Common.SuppReflection">
             <summary>
             Вспомогательный класс для работы с рефлексией и метаданными типов.

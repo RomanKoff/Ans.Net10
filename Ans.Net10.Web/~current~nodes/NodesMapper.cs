@@ -1,4 +1,4 @@
-﻿// rev 2026-11-19
+﻿// rev 2026-12-24
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
@@ -102,8 +102,9 @@ namespace Ans.Net10.Web
                 if (Directory.Exists(indexNodePath1))
                     _scanDirectory(indexNodePath1, newMap1, cancellationToken);
 
-                // Шаг 2: Сканируем остальные узлы
-                foreach (string dir1 in Directory.EnumerateDirectories(NodesPath))
+                // Шаг 2: Сканируем остальные узлы в детерминированном алфавитном порядке
+                foreach (string dir1 in Directory.EnumerateDirectories(NodesPath)
+                    .Order(StringComparer.OrdinalIgnoreCase))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     string normalizedDir1 = dir1.Replace('\\', '/');
@@ -149,7 +150,6 @@ namespace Ans.Net10.Web
         }
 
 
-
         /* privates */
 
 
@@ -158,7 +158,9 @@ namespace Ans.Net10.Web
             Dictionary<string, string> targetMap,
             CancellationToken cancellationToken)
         {
-            var files1 = Directory.EnumerateFiles(directoryPath, SuppNodes.VIEW_FILTER, SearchOption.AllDirectories);
+            var files1 = Directory.EnumerateFiles(directoryPath, SuppNodes.VIEW_FILTER, SearchOption.AllDirectories)
+                .Order(StringComparer.OrdinalIgnoreCase);
+
             foreach (string file1 in files1)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -175,7 +177,8 @@ namespace Ans.Net10.Web
 
                 string key1 = _extractCanonicalKey(relativePath1);
                 string virtualPath1 = $"{VirtualNodesRoot}/{relativePath1}";
-                targetMap.TryAdd(key1, virtualPath1);
+                if (!targetMap.TryAdd(key1, virtualPath1))
+                    _log.DuplicateRouteKey(_logger, key1, targetMap[key1], virtualPath1);
             }
         }
 
@@ -254,6 +257,12 @@ namespace Ans.Net10.Web
                 Message = "[NodesMapper] Корневой каталог NodesMapper не найден: '{rootPath}'. Карта очищена.")]
             public static partial void DirectoryNotFound(
                 ILogger logger, string rootPath);
+
+            [LoggerMessage(
+                Level = LogLevel.Warning,
+                Message = "[NodesMapper] Конфликт маршрута '{key}': оставлен '{existingPath}', пропущен '{ignoredPath}'.")]
+            public static partial void DuplicateRouteKey(
+                ILogger logger, string key, string existingPath, string ignoredPath);
         }
 
     }
