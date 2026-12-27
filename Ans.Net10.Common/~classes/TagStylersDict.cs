@@ -1,4 +1,4 @@
-﻿// rev 2026-09-25
+﻿// rev 2026-12-27
 
 namespace Ans.Net10.Common
 {
@@ -10,7 +10,7 @@ namespace Ans.Net10.Common
 	/// <remarks>
 	/// Наследуется от базового класса <see cref="Dictionary{TKey, TValue}"/> со строковым ключом.
 	/// </remarks>
-	public class DictTagStylers
+	public class TagStylersDict
 		: Dictionary<string, TagStyler>
 	{
 
@@ -18,7 +18,7 @@ namespace Ans.Net10.Common
 
 
 		/// <summary>
-		/// Инициализирует новый экземпляр класса <see cref="DictTagStylers"/> и наполняет его данными, 
+		/// Инициализирует новый экземпляр класса <see cref="TagStylersDict"/> и наполняет его данными, 
 		/// разбирая массив строк специального формата.
 		/// </summary>
 		/// <remarks>
@@ -32,7 +32,7 @@ namespace Ans.Net10.Common
 		/// запись автоматически игнорируется. Если передан <see langword="null"/>, инициализируется пустой словарь.
 		/// </remarks>
 		/// <param name="serialization">Массив строк параметров конфигурации стилей в формате <c>"ИмяКлюча|Классы|Стили"</c>.</param>
-		public DictTagStylers(
+		public TagStylersDict(
 			params string[] serialization)
 			: base(serialization?.Length ?? 0)
 		{

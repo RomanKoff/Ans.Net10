@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-25
 
 namespace Ans.Net10.Common
 {
@@ -62,6 +62,7 @@ namespace Ans.Net10.Common
             get => _currentPage;
             set
             {
+                NotValidIndex = false;
                 _currentPage = value;
                 if (_currentPage < 1)
                 {
@@ -97,18 +98,16 @@ namespace Ans.Net10.Common
                 if (EndPage > TotalPages)
                     EndPage = TotalPages;
                 ActiveFirstPage = (_currentPage == 1);
-                ActiveLastPage = (_currentPage == TotalPages);
+                ActiveLastPage = (_currentPage >= TotalPages);
                 HasItemsBefore = (StartPage > 1);
                 HasItemsAfter = (EndPage < TotalPages);
                 PreviousPage = _currentPage - (2 * Offset);
                 if (PreviousPage < 1)
                     PreviousPage = 1;
                 long nextPageLong1 = (long)_currentPage + (2 * Offset);
-                NextPage = nextPageLong1 > TotalPages
-                    ? TotalPages
-                    : (int)nextPageLong1;
-                if (NextPage > TotalPages)
-                    NextPage = TotalPages;
+                NextPage = TotalPages == 0
+                    ? 1
+                    : (nextPageLong1 > TotalPages ? TotalPages : (int)nextPageLong1);
             }
         }
 

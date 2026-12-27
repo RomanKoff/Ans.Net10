@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-25
 
 using System.Buffers.Binary;
 using System.Net;
@@ -70,6 +70,22 @@ namespace Ans.Net10.Common
 
 
         /// <summary>
+        /// Проверяет, принадлежит ли указанный IP-адрес хотя бы одной подсети из текущего списка.
+        /// </summary>
+        /// <param name="address">Проверяемый IP-адрес.</param>
+        /// <returns><see langword="true"/>, если адрес входит хотя бы в одну подсеть списка; иначе — <see langword="false"/>.</returns>
+        public bool Contains(
+            IPAddress address)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            for (int i1 = 0; i1 < Count; i1++)
+                if (this[i1].Contains(address))
+                    return true;
+            return false;
+        }
+
+
+        /// <summary>
         /// Возвращает строковое представление текущего списка подсетей, где элементы объединены точкой с запятой.
         /// </summary>
         /// <returns>Строка, содержащая все подсети в формате CIDR, разделенные символом <c>;</c>, например: <c>"192.168.1.0/24;10.0.0.0/8"</c>.</returns>
@@ -105,6 +121,7 @@ namespace Ans.Net10.Common
             IPAddress address,
             int maskLength)
         {
+            ArgumentNullException.ThrowIfNull(address);
             _init(address, maskLength);
         }
 
@@ -119,6 +136,7 @@ namespace Ans.Net10.Common
         public IPSubnet(
             string cidr)
         {
+            ArgumentNullException.ThrowIfNull(cidr);
             var i1 = cidr.IndexOf('/');
             if (i1 == -1)
                 throw new NotSupportedException(
@@ -175,6 +193,52 @@ namespace Ans.Net10.Common
 
 
         /* functions */
+
+
+        /// <summary>
+        /// Проверяет, входит ли указанный IP-адрес в диапазон текущей подсети.
+        /// </summary>
+        /// <param name="address">Проверяемый IP-адрес (IPv4 или IPv6).</param>
+        /// <returns><see langword="true"/>, если адрес принадлежит подсети; иначе — <see langword="false"/>.</returns>
+        public bool Contains(
+            IPAddress address)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            if (address.IsIPv4MappedToIPv6)
+                address = address.MapToIPv4();
+
+            Span<byte> addrBytes1 = stackalloc byte[16];
+            if (!address.TryWriteBytes(addrBytes1, out int _))
+                return false;
+
+            if (address.AddressFamily == AddressFamily.InterNetwork)
+            {
+                if (IsV6)
+                    return false;
+                uint ipV4Int1 = BinaryPrimitives.ReadUInt32BigEndian(addrBytes1[..4]);
+                return (ipV4Int1 & MaskV4Template) == MaskV4Result;
+            }
+
+            if (address.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                if (!IsV6)
+                    return false;
+                int fullBytes1 = MaskLength / 8;
+                int remainingBits1 = MaskLength % 8;
+                for (int i1 = 0; i1 < fullBytes1; i1++)
+                    if (addrBytes1[i1] != MaskV6Bytes[i1])
+                        return false;
+                if (remainingBits1 > 0)
+                {
+                    byte mask1 = (byte)(0xFF << (8 - remainingBits1));
+                    if ((addrBytes1[fullBytes1] & mask1) != MaskV6Bytes[fullBytes1])
+                        return false;
+                }
+                return true;
+            }
+
+            return false;
+        }
 
 
         /// <summary>

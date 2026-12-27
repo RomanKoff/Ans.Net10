@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-27
 
 using System.Linq.Expressions;
 using System.Reflection;
@@ -11,6 +11,15 @@ namespace Ans.Net10.Common
     /// </summary>
     public static partial class Exts__linq
     {
+
+        private static readonly Dictionary<string, MethodInfo> _QUERYABLE_METHODS = typeof(Queryable)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(m => m.IsGenericMethodDefinition
+                && m.GetGenericArguments().Length == 2
+                && m.GetParameters().Length == 2)
+            .GroupBy(m => m.Name)
+            .ToDictionary(g => g.Key, g => g.First());
+
 
         /* IQueryable order */
 
@@ -29,33 +38,8 @@ namespace Ans.Net10.Common
             OrderBuilder order,
             IEnumerable<string>? allowedColumns = null)
         {
-            ArgumentNullException.ThrowIfNull(query);
-            ArgumentNullException.ThrowIfNull(order);
-
-            if (order.Items.Length == 0)
-                return query;
-
-            HashSet<string>? allowSet1 = allowedColumns is not null
-                ? new HashSet<string>(allowedColumns, StringComparer.OrdinalIgnoreCase)
-                : null;
-
-            IOrderedQueryable<T>? ordered1 = null;
-            foreach (var item1 in order.Items)
-            {
-                if (string.IsNullOrWhiteSpace(item1.Column))
-                    continue;
-                if (allowSet1 is not null && !allowSet1.Contains(item1.Column))
-                    continue;
-
-                var methodName1 = ordered1 is null
-                    ? (item1.IsDescending ? "OrderByDescending" : "OrderBy")
-                    : (item1.IsDescending ? "ThenByDescending" : "ThenBy");
-
-                if (_tryApplyOrder(ordered1 ?? query, item1.Column, methodName1, out var next1))
-                    ordered1 = next1;
-            }
-
-            return ordered1 ?? query;
+            _applyOrderSequence(query, order, allowedColumns, strict: false, out var ordered1);
+            return ordered1;
         }
 
 
@@ -124,46 +108,16 @@ namespace Ans.Net10.Common
 
 
         /// <summary>
-		/// Проверяет и применяет цепочку сортировок к запросу, возвращая <see langword="false"/>,
-		/// если хотя бы одна колонка не входит в белый список или отсутствует в типе <typeparamref name="T"/>.
-		/// </summary>
-		public static bool TryApplyOrder<T>(
+        /// Проверяет и применяет цепочку сортировок к запросу, возвращая <see langword="false"/>,
+        /// если хотя бы одна колонка не входит в белый список или отсутствует в типе <typeparamref name="T"/>.
+        /// </summary>
+        public static bool TryApplyOrder<T>(
             this IQueryable<T> query,
             OrderBuilder order,
             IEnumerable<string>? allowedColumns,
             out IQueryable<T> orderedQuery)
         {
-            ArgumentNullException.ThrowIfNull(query);
-            ArgumentNullException.ThrowIfNull(order);
-
-            orderedQuery = query;
-            if (order.Items.Length == 0)
-                return true;
-
-            HashSet<string>? allowSet1 = allowedColumns is not null
-                ? new HashSet<string>(allowedColumns, StringComparer.OrdinalIgnoreCase)
-                : null;
-
-            IOrderedQueryable<T>? ordered1 = null;
-            foreach (var item1 in order.Items)
-            {
-                if (string.IsNullOrWhiteSpace(item1.Column))
-                    return false;
-                if (allowSet1 is not null && !allowSet1.Contains(item1.Column))
-                    return false;
-
-                var methodName1 = ordered1 is null
-                    ? (item1.IsDescending ? "OrderByDescending" : "OrderBy")
-                    : (item1.IsDescending ? "ThenByDescending" : "ThenBy");
-
-                if (!_tryApplyOrder(ordered1 ?? query, item1.Column, methodName1, out var next1))
-                    return false;
-
-                ordered1 = next1;
-            }
-
-            orderedQuery = ordered1 ?? query;
-            return true;
+            return _applyOrderSequence(query, order, allowedColumns, strict: true, out orderedQuery);
         }
 
 
@@ -182,10 +136,7 @@ namespace Ans.Net10.Common
             this Expression<Func<T, bool>> expr1,
             Expression<Func<T, bool>> expr2)
         {
-            ArgumentNullException.ThrowIfNull(expr1);
-            ArgumentNullException.ThrowIfNull(expr2);
-            var e1 = Expression.Invoke(expr2, expr1.Parameters.Cast<Expression>());
-            return Expression.Lambda<Func<T, bool>>(Expression.OrElse(expr1.Body, e1), expr1.Parameters);
+            return _combine(expr1, expr2, Expression.OrElse);
         }
 
 
@@ -201,23 +152,72 @@ namespace Ans.Net10.Common
             this Expression<Func<T, bool>> expr1,
             Expression<Func<T, bool>> expr2)
         {
-            ArgumentNullException.ThrowIfNull(expr1);
-            ArgumentNullException.ThrowIfNull(expr2);
-            var e1 = Expression.Invoke(expr2, expr1.Parameters.Cast<Expression>());
-            return Expression.Lambda<Func<T, bool>>(Expression.AndAlso(expr1.Body, e1), expr1.Parameters);
+            return _combine(expr1, expr2, Expression.AndAlso);
         }
 
 
         /* privates */
 
 
-        private static readonly Dictionary<string, MethodInfo> _queryableMethods = typeof(Queryable)
-            .GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.IsGenericMethodDefinition
-                && m.GetGenericArguments().Length == 2
-                && m.GetParameters().Length == 2)
-            .GroupBy(m => m.Name)
-            .ToDictionary(g => g.Key, g => g.First());
+        private static Expression<Func<T, bool>> _combine<T>(
+            Expression<Func<T, bool>> expr1,
+            Expression<Func<T, bool>> expr2,
+            Func<Expression, Expression, BinaryExpression> combiner)
+        {
+            ArgumentNullException.ThrowIfNull(expr1);
+            ArgumentNullException.ThrowIfNull(expr2);
+            var param1 = expr1.Parameters[0];
+            var body2 = new ParameterReplacer(expr2.Parameters[0], param1).Visit(expr2.Body);
+            return Expression.Lambda<Func<T, bool>>(combiner(expr1.Body, body2), param1);
+        }
+
+
+        private static bool _applyOrderSequence<T>(
+            IQueryable<T> query,
+            OrderBuilder order,
+            IEnumerable<string>? allowedColumns,
+            bool strict,
+            out IQueryable<T> orderedQuery)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            ArgumentNullException.ThrowIfNull(order);
+
+            orderedQuery = query;
+            if (order.Items.Length == 0)
+                return true;
+
+            HashSet<string>? allowSet1 = allowedColumns is not null
+                ? new HashSet<string>(allowedColumns, StringComparer.OrdinalIgnoreCase)
+                : null;
+
+            IOrderedQueryable<T>? ordered1 = null;
+            foreach (var item1 in order.Items)
+            {
+                bool invalid1 = string.IsNullOrWhiteSpace(item1.Column)
+                    || (allowSet1 is not null && !allowSet1.Contains(item1.Column));
+                if (invalid1)
+                {
+                    if (strict)
+                        return false;
+                    continue;
+                }
+
+                var methodName1 = ordered1 is null
+                    ? (item1.IsDescending ? "OrderByDescending" : "OrderBy")
+                    : (item1.IsDescending ? "ThenByDescending" : "ThenBy");
+
+                if (!_tryApplyOrder(ordered1 ?? query, item1.Column, methodName1, out var next1))
+                {
+                    if (strict)
+                        return false;
+                    continue;
+                }
+                ordered1 = next1;
+            }
+
+            orderedQuery = ordered1 ?? query;
+            return true;
+        }
 
 
         private static IOrderedQueryable<T> _applyOrder<T>(
@@ -244,7 +244,7 @@ namespace Ans.Net10.Common
         {
             orderedQuery = null;
             if (string.IsNullOrWhiteSpace(property)
-                || !_queryableMethods.TryGetValue(methodName, out var methodTemplate1))
+                || !_QUERYABLE_METHODS.TryGetValue(methodName, out var methodTemplate1))
                 return false;
 
             var type1 = typeof(T);
@@ -275,6 +275,20 @@ namespace Ans.Net10.Common
 
             orderedQuery = result1 as IOrderedQueryable<T>;
             return orderedQuery is not null;
+        }
+
+
+        /* private classes */
+
+
+        private sealed class ParameterReplacer(
+            ParameterExpression source,
+            ParameterExpression target)
+            : ExpressionVisitor
+        {
+            protected override Expression VisitParameter(
+                ParameterExpression node)
+                => ReferenceEquals(node, source) ? target : base.VisitParameter(node);
         }
 
     }

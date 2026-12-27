@@ -1,5 +1,7 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-25
 
+using System.Globalization;
+using System.Numerics;
 using System.Text;
 
 namespace Ans.Net10.Common
@@ -96,8 +98,7 @@ namespace Ans.Net10.Common
             string name,
             int value)
         {
-            if (value != 0)
-                Append(name, value.ToString());
+            _appendNumber(name, value);
         }
 
 
@@ -113,8 +114,7 @@ namespace Ans.Net10.Common
             string name,
             long value)
         {
-            if (value != 0)
-                Append(name, value.ToString());
+            _appendNumber(name, value);
         }
 
 
@@ -130,8 +130,7 @@ namespace Ans.Net10.Common
             string name,
             double value)
         {
-            if (value != 0)
-                Append(name, value.ToString());
+            _appendNumber(name, value);
         }
 
 
@@ -147,8 +146,7 @@ namespace Ans.Net10.Common
             string name,
             float value)
         {
-            if (value != 0)
-                Append(name, value.ToString());
+            _appendNumber(name, value);
         }
 
 
@@ -164,8 +162,7 @@ namespace Ans.Net10.Common
             string name,
             decimal value)
         {
-            if (value != 0)
-                Append(name, value.ToString());
+            _appendNumber(name, value);
         }
 
 
@@ -181,8 +178,8 @@ namespace Ans.Net10.Common
             string name,
             DateTime? value)
         {
-            if (value != null)
-                Append(name, value.Value.ToString("u"));
+            if (value is not null)
+                Append(name, value.Value.ToString("u", CultureInfo.InvariantCulture));
         }
 
 
@@ -192,14 +189,14 @@ namespace Ans.Net10.Common
         /// <remarks>
         /// Пример результирующего значения в URL: <c>"2026-09-19"</c>. Если передан <see langword="null"/>, запись игнорируется.
         /// </remarks>
-        /// <param name="name">Уникальное имя (ключ) haematology параметра URL.</param>
+        /// <param name="name">Уникальное имя (ключ) параметра URL.</param>
         /// <param name="value">Значение структуры <see cref="DateOnly"/>, допускающее <see langword="null"/>.</param>
         public void Append(
             string name,
             DateOnly? value)
         {
-            if (value != null)
-                Append(name, value.Value.ToString("yyyy-MM-dd"));
+            if (value is not null)
+                Append(name, value.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         }
 
 
@@ -215,8 +212,8 @@ namespace Ans.Net10.Common
             string name,
             TimeOnly? value)
         {
-            if (value != null)
-                Append(name, value.Value.ToString("HH:mm:ss"));
+            if (value is not null)
+                Append(name, value.Value.ToString("HH:mm:ss", CultureInfo.InvariantCulture));
         }
 
 
@@ -247,6 +244,19 @@ namespace Ans.Net10.Common
                 isFirst1 = false;
             }
             return sb1.ToString();
+        }
+
+
+        /* privates */
+
+
+        private void _appendNumber<T>(
+            string name,
+            T value)
+            where T : struct, INumber<T>
+        {
+            if (value != T.Zero)
+                Append(name, value.ToString(null, CultureInfo.InvariantCulture));
         }
 
     }

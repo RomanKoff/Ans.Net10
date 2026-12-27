@@ -734,6 +734,11 @@
               Looks up a localized string similar to Нажмите ESC для выхода.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Common.Resources.Common.Text_SelectOrEsc">
+            <summary>
+              Looks up a localized string similar to Введите требуемый пункт или нажмите Esc для выхода: .
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Common.Resources.Exceptions">
             <summary>
               A strongly-typed resource class, for looking up localized strings, etc.
@@ -2046,120 +2051,6 @@
             Форматированная строка даты, либо локализованный текст по умолчанию (например, "никогда"), если <paramref name="date"/> равен <see langword="null"/>.
             </returns>
         </member>
-        <member name="T:Ans.Net10.Common.DictInt">
-            <summary>
-            Специализированный словарь с целочисленным ключом (<see cref="T:System.Int32"/>) и строковым значением (<see cref="T:System.String"/>),
-            поддерживающий текстовую сериализацию и десериализацию пар данных.
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.#ctor">
-            <summary>
-            Инициализирует новый пустой экземпляр класса <see cref="T:Ans.Net10.Common.DictInt"/> с параметрами емкости по умолчанию.
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.#ctor(System.Collections.Generic.IEnumerable{System.String})">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictInt"/>, десериализуя данные из перечисления строк формата <c>"ключ=значение"</c>.
-            </summary>
-            <param name="serialization">Последовательность сериализованных строк. Если коллекция равна <see langword="null"/>, словарь останется пустым.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.#ctor(System.String[])">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictInt"/>, десериализуя данные из переданного списка аргументов (массива строк).
-            </summary>
-            <param name="serialization">Массив строк, каждая из которых должна соответствовать формату <c>"ключ=значение"</c>.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.#ctor(System.String)">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictInt"/>, десериализуя его из единой текстовой строки с разделителями пар.
-            </summary>
-            <remarks>
-            Пример входной строки: <c>"1=Значение1;2=Значение2;3=Значение3"</c>.
-            </remarks>
-            <param name="serialization">Единая строка сериализованных данных. Если строка пуста или равна <see langword="null"/>, инициализируется пустой словарь.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.StringToKey(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.StringToValue(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.KeyToString(System.Int32)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictInt.ValueToString(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="T:Ans.Net10.Common.DictString">
-            <summary>
-            Специализированный строковый словарь (строковые ключи и строковые значения),
-            поддерживающий текстовую сериализацию и десериализацию пар данных.
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.#ctor">
-            <summary>
-            Инициализирует новый пустой экземпляр класса <see cref="T:Ans.Net10.Common.DictString"/> с параметрами емкости по умолчанию.
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.#ctor(System.Collections.Generic.IEnumerable{System.String})">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictString"/>, десериализуя данные из перечисления строк формата <c>"ключ=значение"</c>.
-            </summary>
-            <param name="serialization">Последовательность сериализованных строк. Если коллекция равна <see langword="null"/>, словарь останется пустым.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.#ctor(System.String[])">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictString"/>, десериализуя данные из переданного списка аргументов (массива строк).
-            </summary>
-            <param name="serialization">Массив строк, каждая из которых должна соответствовать формату <c>"ключ=значение"</c>.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.#ctor(System.String)">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictString"/>, десериализуя его из единой текстовой строки с разделителями пар.
-            </summary>
-            <remarks>
-            Пример входной строки: <c>"k1=v1;k2=v2;k3=v3"</c>.
-            </remarks>
-            <param name="serialization">Единая строка сериализованных данных. Если строка пуста или равна <see langword="null"/>, инициализируется пустой словарь.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.StringToKey(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.StringToValue(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.KeyToString(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="M:Ans.Net10.Common.DictString.ValueToString(System.String)">
-            <inheritdoc />
-        </member>
-        <member name="T:Ans.Net10.Common.DictTagStylers">
-            <summary>
-            Специализированный реестр-словарь объектов стилизации HTML-тегов (<see cref="T:Ans.Net10.Common.TagStyler"/>), 
-            поддерживающий быструю инициализацию из коллекции структурированных строк.
-            </summary>
-            <remarks>
-            Наследуется от базового класса <see cref="T:System.Collections.Generic.Dictionary`2"/> со строковым ключом.
-            </remarks>
-        </member>
-        <member name="M:Ans.Net10.Common.DictTagStylers.#ctor(System.String[])">
-            <summary>
-            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.DictTagStylers"/> и наполняет его данными, 
-            разбирая массив строк специального формата.
-            </summary>
-            <remarks>
-            Каждая строка набора разбивается методом расширения <c>SplitFix</c> на 3 сегмента с разделителем <c>'|'</c>: 
-            <list type="number">
-            <item><description>Имя ключа (уникальный идентификатор стиля в словаре).</description></item>
-            <item><description>Строка CSS-классов (передаются в конструктор <see cref="T:Ans.Net10.Common.TagStyler"/>).</description></item>
-            <item><description>Строка инлайновых CSS-стилей (передаются в конструктор <see cref="T:Ans.Net10.Common.TagStyler"/>).</description></item>
-            </list>
-            Если ключ уже присутствует в словаре или строка <paramref name="serialization"/> является пустой / состоит только из пробелов, 
-            запись автоматически игнорируется. Если передан <see langword="null"/>, инициализируется пустой словарь.
-            </remarks>
-            <param name="serialization">Массив строк параметров конфигурации стилей в формате <c>"ИмяКлюча|Классы|Стили"</c>.</param>
-        </member>
         <member name="T:Ans.Net10.Common.GridRowParser">
             <summary>
             Предоставляет методы безопасного, отказоустойчивого и типизированного извлечения данных 
@@ -2296,61 +2187,6 @@
             <exception cref="T:System.ArgumentNullException">
             Вызывается, если параметр <paramref name="cacheKey"/> равен <see langword="null"/>.
             </exception>
-        </member>
-        <member name="T:Ans.Net10.Common.ImageOrientationEnum">
-            <summary>
-            Перечисление вариантов ориентации графического объекта (изображения) на основе соотношения его сторон.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Unknown">
-            <summary>
-            Ориентация не определена или не может быть рассчитана.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Landscape">
-            <summary>
-            Альбомная (горизонтальная) ориентация. Ширина больше высоты.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Portrait">
-            <summary>
-            Книжная (вертикальная) ориентация. Высота больше ширины.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Square">
-            <summary>
-            Квадратное изображение. Ширина равна высоте.
-            </summary>
-        </member>
-        <member name="T:Ans.Net10.Common.ImageShiftEnum">
-            <summary>
-            Перечисление вариантов фиксированного смещения рамки кадрирования (обрезки) относительно сторон изображения.
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageShiftEnum.Center">
-            <summary>
-            Расположение рамки строго по центру (смещение 50%).
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageShiftEnum.Start">
-            <summary>
-            Расположение от самого начала стороны (левый или верхний край, смещение 0%).
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageShiftEnum.StartMiddle">
-            <summary>
-            Смещение рамки ближе к началу стороны (смещение на 25%).
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageShiftEnum.EndMiddle">
-            <summary>
-            Смещение рамки ближе к концу стороны (смещение на 75%).
-            </summary>
-        </member>
-        <member name="F:Ans.Net10.Common.ImageShiftEnum.End">
-            <summary>
-            Расположение от самого конца стороны (правый или нижний край, смещение 100%).
-            </summary>
         </member>
         <member name="T:Ans.Net10.Common.ImageResizeHelper">
             <summary>
@@ -2531,6 +2367,105 @@
             Срез памяти <see cref="T:System.ReadOnlySpan`1"/>, содержащий последовательность байт шахматного паттерна.
             </value>
         </member>
+        <member name="T:Ans.Net10.Common.ImageOrientationEnum">
+            <summary>
+            Перечисление вариантов ориентации графического объекта (изображения) на основе соотношения его сторон.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Unknown">
+            <summary>
+            Ориентация не определена или не может быть рассчитана.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Landscape">
+            <summary>
+            Альбомная (горизонтальная) ориентация. Ширина больше высоты.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Portrait">
+            <summary>
+            Книжная (вертикальная) ориентация. Высота больше ширины.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageOrientationEnum.Square">
+            <summary>
+            Квадратное изображение. Ширина равна высоте.
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Common.ImageShiftEnum">
+            <summary>
+            Перечисление вариантов фиксированного смещения рамки кадрирования (обрезки) относительно сторон изображения.
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageShiftEnum.Center">
+            <summary>
+            Расположение рамки строго по центру (смещение 50%).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageShiftEnum.Start">
+            <summary>
+            Расположение от самого начала стороны (левый или верхний край, смещение 0%).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageShiftEnum.StartMiddle">
+            <summary>
+            Смещение рамки ближе к началу стороны (смещение на 25%).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageShiftEnum.EndMiddle">
+            <summary>
+            Смещение рамки ближе к концу стороны (смещение на 75%).
+            </summary>
+        </member>
+        <member name="F:Ans.Net10.Common.ImageShiftEnum.End">
+            <summary>
+            Расположение от самого конца стороны (правый или нижний край, смещение 100%).
+            </summary>
+        </member>
+        <member name="T:Ans.Net10.Common.IntDict">
+            <summary>
+            Специализированный словарь с целочисленным ключом (<see cref="T:System.Int32"/>) и строковым значением (<see cref="T:System.String"/>),
+            поддерживающий текстовую сериализацию и десериализацию пар данных.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.#ctor">
+            <summary>
+            Инициализирует новый пустой экземпляр класса <see cref="T:Ans.Net10.Common.IntDict"/> с параметрами емкости по умолчанию.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.#ctor(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.IntDict"/>, десериализуя данные из перечисления строк формата <c>"ключ=значение"</c>.
+            </summary>
+            <param name="serialization">Последовательность сериализованных строк. Если коллекция равна <see langword="null"/>, словарь останется пустым.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.#ctor(System.String[])">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.IntDict"/>, десериализуя данные из переданного списка аргументов (массива строк).
+            </summary>
+            <param name="serialization">Массив строк, каждая из которых должна соответствовать формату <c>"ключ=значение"</c>.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.#ctor(System.String)">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.IntDict"/>, десериализуя его из единой текстовой строки с разделителями пар.
+            </summary>
+            <remarks>
+            Пример входной строки: <c>"1=Значение1;2=Значение2;3=Значение3"</c>.
+            </remarks>
+            <param name="serialization">Единая строка сериализованных данных. Если строка пуста или равна <see langword="null"/>, инициализируется пустой словарь.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.StringToKey(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.StringToValue(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.KeyToString(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.IntDict.ValueToString(System.String)">
+            <inheritdoc />
+        </member>
         <member name="T:Ans.Net10.Common.IPSubnetsList">
             <summary>
             Представляет специализированный список IP-подсетей, расширяющий <see cref="T:System.Collections.Generic.List`1"/> 
@@ -2562,6 +2497,13 @@
             Пустые подстроки автоматически исключаются из разбора.
             </remarks>
             <param name="cidrs">Единая строка с перечислением CIDR-подсетей. Если строка пуста или равна <see langword="null"/>, инициализируется пустой список.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.IPSubnetsList.Contains(System.Net.IPAddress)">
+            <summary>
+            Проверяет, принадлежит ли указанный IP-адрес хотя бы одной подсети из текущего списка.
+            </summary>
+            <param name="address">Проверяемый IP-адрес.</param>
+            <returns><see langword="true"/>, если адрес входит хотя бы в одну подсеть списка; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.IPSubnetsList.ToString">
             <summary>
@@ -2630,6 +2572,13 @@
             Возвращает массив байт отфильтрованной сетевой маски для подсетей протокола IPv6.
             </summary>
             <value>Массив из 16 байт, содержащий маскированные данные адреса сети IPv6.</value>
+        </member>
+        <member name="M:Ans.Net10.Common.IPSubnet.Contains(System.Net.IPAddress)">
+            <summary>
+            Проверяет, входит ли указанный IP-адрес в диапазон текущей подсети.
+            </summary>
+            <param name="address">Проверяемый IP-адрес (IPv4 или IPv6).</param>
+            <returns><see langword="true"/>, если адрес принадлежит подсети; иначе — <see langword="false"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.IPSubnet.ToString">
             <summary>
@@ -2939,10 +2888,15 @@
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.OrderItem"/> на основе строкового определения.
             </summary>
             <remarks>
-            Если строка <paramref name="order"/> начинается с символа дефиса <c>'-'</c>, направление сортировки устанавливается 
-            как убывающее (<see cref="P:Ans.Net10.Common.OrderItem.IsDescending"/> = <see langword="true"/>), а сам дефис отсекается от имени свойства.
+            Начальные и конечные пробелы обрезаются. Если очищенная строка начинается с символа дефиса <c>'-'</c>, 
+            направление сортировки устанавливается как убывающее (<see cref="P:Ans.Net10.Common.OrderItem.IsDescending"/> = <see langword="true"/>), 
+            а сам дефис и следующие за ним пробелы отсекаются от имени свойства.
             </remarks>
-            <param name="order">Строковое имя свойства (колонки), опционально начинающееся с дефиса <c>'-'</c> для сортировки по убыванию (например, <c>"Name"</c> или <c>"-Age"</c>).</param>
+            <param name="order">
+            Строковое имя свойства (колонки), опционально начинающееся с дефиса <c>'-'</c> для сортировки по убыванию 
+            (например, <c>"Name"</c> или <c>"-Age"</c>). Если передана пустая строка или <see langword="null"/>, 
+            свойство <see cref="P:Ans.Net10.Common.OrderItem.Column"/> получит значение <see cref="F:System.String.Empty"/>.
+            </param>
         </member>
         <member name="P:Ans.Net10.Common.OrderItem.Column">
             <summary>
@@ -2981,10 +2935,10 @@
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.OrderBuilder"/>, разбирая переданную строку с перечислением полей.
             </summary>
             <remarks>
-            В качестве разделителей подсетей поддерживаются символы из поля <see cref="F:Ans.Net10.Common.OrderBuilder.SEP_ITEMS"/>.
-            Пустые сегменты между разделителями автоматически игнорируются.
+            В качестве разделителей поддерживаются символы из поля <see cref="F:Ans.Net10.Common.OrderBuilder.SEP_ITEMS"/>.
+            Пустые сегменты между разделителями и лишние пробелы автоматически игнорируются.
             </remarks>
-            <param name="order">Строка с перечислением полей и направлений сортировки (например, <c>"LastName,-Age,FirstName"</c>). Если строка пуста или равна <see langword="null"/>, коллекция останется пустой.</param>
+            <param name="order">Строка с перечислением полей и направлений сортировки (например, <c>"LastName, -Age, FirstName"</c>). Если строка пуста или равна <see langword="null"/>, коллекция останется пустой.</param>
         </member>
         <member name="P:Ans.Net10.Common.OrderBuilder.Items">
             <summary>
@@ -3463,7 +3417,7 @@
             </remarks>
             <param name="additionName">Имя временного строкового параметра, накладываемого на текущий запрос.</param>
             <param name="additionValue">Значение временного строкового параметра.</param>
-            <returns>Результирующая форматированная строка URL-запроса (например, <c>"id=5&amp;mode=edit&amp;temp=true"</c>).</returns>
+            <returns>Результирующая форматированная строка URL-запроса (например, <c>"?id=5&amp;mode=edit&amp;temp=true"</c>).</returns>
         </member>
         <member name="M:Ans.Net10.Common.ParamsBuilder.GetString(System.String,System.Int32)">
             <summary>
@@ -3471,7 +3425,8 @@
             дополнительным целочисленным параметром без изменения основного внутреннего состояния строителя.
             </summary>
             <remarks>
-            Значение <paramref name="additionValue"/> автоматически приводится к строковому представлению. Метод полностью безопасен для многократного использования с разными индексами (например, при рендеринге ссылок постраничной пагинации).
+            Применяются те же правила фильтрации, что и в <see cref="M:Ans.Net10.Common.ParamsCollection.Append(System.String,System.Int32)"/> (значение <c>0</c> игнорируется). 
+            Метод полностью безопасен для многократного использования с разными индексами (например, при рендеринге ссылок постраничной пагинации).
             </remarks>
             <param name="additionName">Имя временного целочисленного параметра (например, <c>"page"</c>).</param>
             <param name="additionValue">Числовое значение временного параметра (номер страницы).</param>
@@ -3591,7 +3546,7 @@
             <remarks>
             Пример результирующего значения в URL: <c>"2026-09-19"</c>. Если передан <see langword="null"/>, запись игнорируется.
             </remarks>
-            <param name="name">Уникальное имя (ключ) haematology параметра URL.</param>
+            <param name="name">Уникальное имя (ключ) параметра URL.</param>
             <param name="value">Значение структуры <see cref="T:System.DateOnly"/>, допускающее <see langword="null"/>.</param>
         </member>
         <member name="M:Ans.Net10.Common.ParamsCollection.Append(System.String,System.Nullable{System.TimeOnly})">
@@ -4092,14 +4047,58 @@
         </member>
         <member name="M:Ans.Net10.Common.ResourcesHelper.GetCrudFace(System.String)">
             <summary>
-            Каскадно собирает метаданные поля из всех зарегистрированных ресурсов. 
-            Каждые последующие найденные свойства точечно перезаписывают предыдущие, если они не пусты.
+            Каскадно собирает метаданные поля из всех зарегистрированных ресурсов в порядке их приоритета. 
+            Каждый атрибут берется из первого ресурса (слева направо), в котором он задан и не пуст.
             </summary>
             <param name="key">Ключ (имя поля) для поиска в ресурсах.</param>
             <returns>
             Заполненный объект <see cref="T:Ans.Net10.Common.CrudFace"/>, содержащий объединенные метаданные поля, 
             или <see langword="null"/>, если параметр <paramref name="key"/> равен <see langword="null"/>.
             </returns>
+        </member>
+        <member name="T:Ans.Net10.Common.StringDict">
+            <summary>
+            Специализированный строковый словарь (строковые ключи и строковые значения),
+            поддерживающий текстовую сериализацию и десериализацию пар данных.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.#ctor">
+            <summary>
+            Инициализирует новый пустой экземпляр класса <see cref="T:Ans.Net10.Common.StringDict"/> с параметрами емкости по умолчанию.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.#ctor(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.StringDict"/>, десериализуя данные из перечисления строк формата <c>"ключ=значение"</c>.
+            </summary>
+            <param name="serialization">Последовательность сериализованных строк. Если коллекция равна <see langword="null"/>, словарь останется пустым.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.#ctor(System.String[])">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.StringDict"/>, десериализуя данные из переданного списка аргументов (массива строк).
+            </summary>
+            <param name="serialization">Массив строк, каждая из которых должна соответствовать формату <c>"ключ=значение"</c>.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.#ctor(System.String)">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.StringDict"/>, десериализуя его из единой текстовой строки с разделителями пар.
+            </summary>
+            <remarks>
+            Пример входной строки: <c>"k1=v1;k2=v2;k3=v3"</c>.
+            </remarks>
+            <param name="serialization">Единая строка сериализованных данных. Если строка пуста или равна <see langword="null"/>, инициализируется пустой словарь.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.StringToKey(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.StringToValue(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.KeyToString(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common.StringDict.ValueToString(System.String)">
+            <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Common.StringParser">
             <summary>
@@ -4441,6 +4440,32 @@
             </remarks>
             <param name="styler">Стайлер-донор, чьи базовые настройки необходимо перенести в текущий экземпляр.</param>
         </member>
+        <member name="T:Ans.Net10.Common.TagStylersDict">
+            <summary>
+            Специализированный реестр-словарь объектов стилизации HTML-тегов (<see cref="T:Ans.Net10.Common.TagStyler"/>), 
+            поддерживающий быструю инициализацию из коллекции структурированных строк.
+            </summary>
+            <remarks>
+            Наследуется от базового класса <see cref="T:System.Collections.Generic.Dictionary`2"/> со строковым ключом.
+            </remarks>
+        </member>
+        <member name="M:Ans.Net10.Common.TagStylersDict.#ctor(System.String[])">
+            <summary>
+            Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.TagStylersDict"/> и наполняет его данными, 
+            разбирая массив строк специального формата.
+            </summary>
+            <remarks>
+            Каждая строка набора разбивается методом расширения <c>SplitFix</c> на 3 сегмента с разделителем <c>'|'</c>: 
+            <list type="number">
+            <item><description>Имя ключа (уникальный идентификатор стиля в словаре).</description></item>
+            <item><description>Строка CSS-классов (передаются в конструктор <see cref="T:Ans.Net10.Common.TagStyler"/>).</description></item>
+            <item><description>Строка инлайновых CSS-стилей (передаются в конструктор <see cref="T:Ans.Net10.Common.TagStyler"/>).</description></item>
+            </list>
+            Если ключ уже присутствует в словаре или строка <paramref name="serialization"/> является пустой / состоит только из пробелов, 
+            запись автоматически игнорируется. Если передан <see langword="null"/>, инициализируется пустой словарь.
+            </remarks>
+            <param name="serialization">Массив строк параметров конфигурации стилей в формате <c>"ИмяКлюча|Классы|Стили"</c>.</param>
+        </member>
         <member name="T:Ans.Net10.Common.TagStylesBuilder">
             <summary>
             Строитель и контейнер инлайновых CSS-стилей (атрибута style) для HTML-тегов.
@@ -4641,26 +4666,35 @@
         </member>
         <member name="M:Ans.Net10.Common.TinyLogWriterHelper.SaveAsync(System.Threading.CancellationToken)">
             <summary>
-            Принудительно и асинхронно сбросить все накопленные в буфере логи на диск (в конец файла) и очистить буфер без блокировки вызывающего потока.
+            Принудительно и асинхронно сбрасывает все накопленные в буфере логи на диск (в конец файла) и очищает буфер.
             </summary>
             <param name="cancellationToken">Токен отмены асинхронной операции.</param>
-            <returns>Временная задача <see cref="T:System.Threading.Tasks.ValueTask"/>, представляющая асинхронную операцию записи.</returns>
+            <returns>Задача <see cref="T:System.Threading.Tasks.ValueTask"/>, представляющая асинхронную операцию записи.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.TinyLogWriterHelper.DisposeAsync">
+            <summary>
+            Асинхронно сбрасывает остаток буфера логов на диск и освобождает ресурсы семафора.
+            </summary>
+            <returns>Задача <see cref="T:System.Threading.Tasks.ValueTask"/>, представляющая асинхронную операцию освобождения ресурсов.</returns>
         </member>
         <member name="T:Ans.Net10.Common.TinyTimerHelper">
             <summary>
             Хелпер периодического интервального таймера для отслеживания моментов наступления событий.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Common.TinyTimerHelper.#ctor(System.TimeSpan,System.Boolean)">
+        <member name="M:Ans.Net10.Common.TinyTimerHelper.#ctor(System.TimeSpan,System.Boolean,System.TimeProvider)">
             <summary>
             Инициализирует новый экземпляр класса <see cref="T:Ans.Net10.Common.TinyTimerHelper"/> и вычисляет метку первого стопа.
             </summary>
-            <param name="span">Интервал времени между событиями.</param>
+            <param name="span">Интервал времени между событиями (должен быть строго больше <see cref="F:System.TimeSpan.Zero"/>).</param>
             <param name="useEqualIntervals">
             Если <see langword="true"/>, шаг следующего стопа строго прибавляется
             к предыдущему плановому времени (сетка). 
             Если <see langword="false"/>, следующий шаг рассчитывается
             от фактического момента вызова метода проверки.
+            </param>
+            <param name="timeProvider">
+            Провайдер времени для получения текущего UTC-времени. Если не указан, используется <see cref="P:System.TimeProvider.System"/>.
             </param>
         </member>
         <member name="P:Ans.Net10.Common.TinyTimerHelper.Span">
@@ -4673,10 +4707,10 @@
         </member>
         <member name="P:Ans.Net10.Common.TinyTimerHelper.NextStop">
             <summary>
-            Возвращает или задает временную метку следующего запланированного срабатывания таймера.
+            Возвращает или задает временную метку (UTC) следующего запланированного срабатывания таймера.
             </summary>
             <value>
-            Значение <see cref="T:System.DateTime"/>, представляющее собой время ближайшего целевого стопа.
+            Значение <see cref="T:System.DateTimeOffset"/>, представляющее собой время ближайшего целевого стопа.
             </value>
         </member>
         <member name="P:Ans.Net10.Common.TinyTimerHelper.UseEqualIntervals">
@@ -4694,7 +4728,7 @@
             автоматически сдвигает метку следующего стопа.
             </summary>
             <remarks>
-            Если текущее системное время превысило или сравнялось с меткой <see cref="P:Ans.Net10.Common.TinyTimerHelper.NextStop"/>, метод фиксирует 
+            Если текущее время превысило или сравнялось с меткой <see cref="P:Ans.Net10.Common.TinyTimerHelper.NextStop"/>, метод фиксирует 
             срабатывание таймера и производит сдвиг <see cref="P:Ans.Net10.Common.TinyTimerHelper.NextStop"/> вперед на интервал <see cref="P:Ans.Net10.Common.TinyTimerHelper.Span"/> 
             в соответствии с выбранным режимом <see cref="P:Ans.Net10.Common.TinyTimerHelper.UseEqualIntervals"/>.
             </remarks>
@@ -5235,6 +5269,13 @@
             </summary>
             <param name="items">Массив добавляемых дочерних элементов. Элементы со значением <see langword="null"/> автоматически игнорируются.</param>
         </member>
+        <member name="M:Ans.Net10.Common.ITreeItem.RemoveChild(Ans.Net10.Common.ITreeItem)">
+            <summary>
+            Удаляет указанный дочерний узел из списка прямых дочерних элементов текущего узла и сбрасывает его свойство <see cref="P:Ans.Net10.Common.ITreeItem.Parent"/>.
+            </summary>
+            <param name="item">Удаляемый дочерний элемент.</param>
+            <returns><see langword="true"/>, если элемент был найден и удалён; иначе — <see langword="false"/>.</returns>
+        </member>
         <member name="M:Ans.Net10.Common.ITreeItem.FindItem``1(System.Func{``0,System.Boolean})">
             <summary>
             Выполняет рекурсивный поиск первого дочернего элемента заданного типа, удовлетворяющего условию предиката.
@@ -5280,6 +5321,9 @@
             </exception>
         </member>
         <member name="M:Ans.Net10.Common._TreeItem_Base.AppendChildren(Ans.Net10.Common.ITreeItem[])">
+            <inheritdoc />
+        </member>
+        <member name="M:Ans.Net10.Common._TreeItem_Base.RemoveChild(Ans.Net10.Common.ITreeItem)">
             <inheritdoc />
         </member>
         <member name="M:Ans.Net10.Common._TreeItem_Base.FindItem``1(System.Func{``0,System.Boolean})">
@@ -5766,6 +5810,18 @@
             <param name="cultureInfo">Информация о культуре и языковых стандартах. Если равен <see langword="null"/>, используется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Строка в регистре Title Case, либо <see cref="F:System.String.Empty"/>, если исходная строка пуста.</returns>
         </member>
+        <member name="M:Ans.Net10.Common.Exts_String._DEFAULT_HASHTAG_REGEX">
+            <remarks>
+            Pattern:<br/>
+            <code>#([\\w\\d]+)</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '#'.<br/>
+            ○ 1st capture group.<br/>
+                ○ Match a character in the set [\w\d] atomically at least once.<br/>
+            </code>
+            </remarks>
+        </member>
         <member name="M:Ans.Net10.Common.Exts_String.GetReplaceRecursively(System.String,System.String,System.String)">
             <summary>
             Производит замену одной подстроки на другую рекурсивно до тех пор, пока заменяемая подстрока полностью не исчезнет из текста.
@@ -5774,6 +5830,14 @@
             <param name="oldValue">Подстрока, которую необходимо найти и заменить.</param>
             <param name="newValue">Подстрока, на которую производится замена.</param>
             <returns>Результирующая строка после выполнения всех этапов рекурсивных замен.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.Exts_String.ReplaceFromDict(System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            Производит массовую замену подстрок на основе переданного словаря соответствий только для чтения.
+            </summary>
+            <param name="instance">Исходная строка для обработки.</param>
+            <param name="dict">Словарь соответствий, где ключом является заменяемый фрагмент, а значением — новая подстрока. Допускает значение <see langword="null"/>.</param>
+            <returns>Строка со всеми выполненными пакетными заменами.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts_String.ReplaceFromDict(System.String,System.Collections.Generic.Dictionary{System.String,System.String})">
             <summary>
@@ -5816,16 +5880,16 @@
             <param name="charsPattern">Строка, содержащая сплошной набор заменяемых индивидуальных символов.</param>
             <returns>Строка, в которой все целевые символы заменены на маску.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.Exts_String.ReplaceByChars(System.String,System.String,System.Char[])">
+        <member name="M:Ans.Net10.Common.Exts_String.ReplaceByChars(System.String,System.String,System.ReadOnlySpan{System.Char})">
             <summary>
-            Заменяет любые символы из указанного массива заданной строкой-маской. Высокопроизводительная перегрузка без аллокаций.
+            Заменяет любые символы из указанного диапазона заданной строкой-маской. Высокопроизводительная перегрузка без аллокаций.
             </summary>
             <param name="instance">Исходная строка для сканирования символов.</param>
             <param name="mask">Строка-маска, вставляемая вместо каждого обнаруженного целевого символа.</param>
-            <param name="chars">Массив заменяемых символов.</param>
-            <returns>Строка, в которой целевые символы из массива заменены маской.</returns>
+            <param name="chars">Диапазон памяти <see cref="T:System.ReadOnlySpan`1"/> заменяемых символов.</param>
+            <returns>Строка, в которой целевые символы из диапазона заменены маской.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.Exts_String.ReplaceHashtagsFromDict(System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Char)">
+        <member name="M:Ans.Net10.Common.Exts_String.ReplaceHashtagsFromDict(System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Char)">
             <summary>
             Производит замену хэштегов в строке на основе переданного словаря соответствий имен и их подстановок.
             </summary>
@@ -7319,7 +7383,7 @@
             Преобразует строковое представление даты и времени в nullable-версию объекта <see cref="T:System.DateTime"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateTime(System.String,System.DateTime,System.IFormatProvider)">
@@ -7328,7 +7392,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateOnly(System.String,System.IFormatProvider)">
@@ -7336,7 +7400,7 @@
             Преобразует строковое представление даты в nullable-версию календарного объекта <see cref="T:System.DateOnly"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToDateOnly(System.String,System.DateOnly,System.IFormatProvider)">
@@ -7345,7 +7409,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.DateOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToTimeOnly(System.String,System.IFormatProvider)">
@@ -7353,7 +7417,7 @@
             Преобразует строковое представление времени в nullable-версию объекта <see cref="T:System.TimeOnly"/>.
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.TimeOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToTimeOnly(System.String,System.TimeOnly,System.IFormatProvider)">
@@ -7362,7 +7426,7 @@
             </summary>
             <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
             <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
+            <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.</param>
             <returns>Объект <see cref="T:System.TimeOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts__to.ToBool(System.String)">
@@ -7372,6 +7436,14 @@
             </summary>
             <param name="value">Исходная строка для анализа. Допускает значение <see langword="null"/>.</param>
             <returns>Логическое значение <see cref="T:System.Boolean"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.Exts__to.ToBool(System.String,System.Boolean)">
+            <summary>
+            Преобразует строковое выражение в логическое значение. В случае пустой или нераспознанной строки возвращает указанное дефолтное значение.
+            </summary>
+            <param name="value">Исходная строка для анализа. Допускает значение <see langword="null"/>.</param>
+            <param name="defaultValue">Альтернативное возвращаемое значение, если строка пуста или не соответствует маркерам <c>"1"</c>/<c>"+"</c>/<c>"true"</c> и <c>"0"</c>/<c>"-"</c>/<c>"false"</c>.</param>
+            <returns>Логическое значение <see cref="T:System.Boolean"/> или <paramref name="defaultValue"/>.</returns>
         </member>
         <member name="T:Ans.Net10.Common.SuppApp">
             <summary>
@@ -10252,605 +10324,637 @@
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи.</returns>
             <exception cref="T:System.ArgumentException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0">
+        <member name="T:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the _DEFAULT_HASHTAG_REGEX method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated._DEFAULT_HASHTAG_REGEX_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_NAME method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_NAME_STRICT method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NAME_STRICT_2.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_VARNAME method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_2.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_3.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_VARNAME_STRICT method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_3.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_VARNAME_STRICT_4.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_IPATH method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_4.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_5.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_IPATH_STRICT method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_5.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IPATH_STRICT_6.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_EMAIL method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_6.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_7.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_EMAIL_STRICT method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_7.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_EMAIL_STRICT_8.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_NODENAME method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_8.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_NODENAME_9.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_9">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_10">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_URL method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_9.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_URL_10.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_IP4 method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_10.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_IP4_11.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_PASSWORD method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_11.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_PASSWORD_12.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_FIO_RU method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_12.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_FIO_RU_13.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_TAGS method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_13.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_TAGS_14.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_SHARP_TAGS method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_14.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SHARP_TAGS_15.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_LINKS method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_15.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_LINKS_16.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_ONLY_NUMBER method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_16.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_ONLY_NUMBER_17.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_MULTISPACE method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_17.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_MULTISPACE_18.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the G_REGEX_SMALLNUMBER method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_18.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.G_REGEX_SMALLNUMBER_19.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>

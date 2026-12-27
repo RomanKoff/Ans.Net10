@@ -23,8 +23,8 @@ namespace Ans.Net10.Web
 		public SmartModel[]? Children { get; set; }
 		public SmartModel[]? Data { get; set; }
 		public Dictionary<string, SmartModel>? Dict { get; set; }
-		public DictTagStylers? Stylers { get; set; }
-		public DictString Values { get; set; } = [];
+		public TagStylersDict? Stylers { get; set; }
+		public StringDict Values { get; set; } = [];
 		public Dictionary<string, bool> Flags { get; set; } = [];
 
 		public int Id { get; set; }
@@ -137,11 +137,11 @@ namespace Ans.Net10.Web
 		/// </summary>
 		/// <param name="stylers">Входящая коллекция базовых стилизаторов.</param>
 		public void ApplyBaseStylers(
-			DictTagStylers? stylers)
+			TagStylersDict? stylers)
 		{
 			if (stylers == null)
 				return;
-			Stylers ??= new DictTagStylers();
+			Stylers ??= new TagStylersDict();
 			foreach (var incoming1 in stylers)
 				if (Stylers.TryGetValue(incoming1.Key, out var existingStyler))
 					existingStyler.ApplyBase(incoming1.Value);

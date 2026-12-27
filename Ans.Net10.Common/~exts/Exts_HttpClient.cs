@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-27
 
 using Microsoft.Extensions.Caching.Hybrid;
 using System.Text;
@@ -260,44 +260,54 @@ namespace Ans.Net10.Common
             CancellationToken cancellationToken)
         {
             var cacheKey1 = _getCacheKey(format, client.BaseAddress?.ToString(), requestUri);
-            return await cache.GetOrCreateAsync(
-                cacheKey1,
-                async token1 =>
-                {
-                    var result1 = new WebApiResult<T>();
-                    var rawResult1 = await _executeRequestAsync(
-                        client, requestUri, configureRequest, token1).ConfigureAwait(false);
-                    using var response1 = rawResult1.Content;
-                    result1.StatusCode = rawResult1.StatusCode;
-                    result1.Headers = rawResult1.Headers;
-                    result1.ErrorBody = rawResult1.ErrorBody;
-
-                    if (response1 is not null && response1.IsSuccessStatusCode)
+            try
+            {
+                return await cache.GetOrCreateAsync(
+                    cacheKey1,
+                    async token1 =>
                     {
-                        var bytes1 = await response1.Content.ReadAsByteArrayAsync(token1).ConfigureAwait(false);
-                        if (bytes1.Length > 0)
+                        var result1 = new WebApiResult<T>();
+                        var rawResult1 = await _executeRequestAsync(
+                            client, requestUri, configureRequest, token1).ConfigureAwait(false);
+                        using var response1 = rawResult1.Content;
+                        result1.StatusCode = rawResult1.StatusCode;
+                        result1.Headers = rawResult1.Headers;
+                        result1.ErrorBody = rawResult1.ErrorBody;
+
+                        if (response1 is not null && response1.IsSuccessStatusCode)
                         {
-                            try
+                            var bytes1 = await response1.Content.ReadAsByteArrayAsync(token1).ConfigureAwait(false);
+                            if (bytes1.Length > 0)
                             {
-                                result1.Content = await deserializeAsync(bytes1, token1).ConfigureAwait(false);
-                            }
-                            catch (Exception ex) when (isDeserializationException(ex))
-                            {
-                                result1.IsDeserializationError = true;
-                                result1.DeserializationException = ex;
-                                result1.ErrorBody = (encoding ?? Encoding.UTF8).GetString(bytes1);
+                                try
+                                {
+                                    result1.Content = await deserializeAsync(bytes1, token1).ConfigureAwait(false);
+                                }
+                                catch (Exception ex) when (isDeserializationException(ex))
+                                {
+                                    result1.IsDeserializationError = true;
+                                    result1.DeserializationException = ex;
+                                    result1.ErrorBody = (encoding ?? Encoding.UTF8).GetString(bytes1);
+                                }
                             }
                         }
-                    }
-                    else if (response1 is not null)
-                    {
-                        result1.ErrorBody = await response1.Content.ReadAsStringAsync(token1).ConfigureAwait(false);
-                    }
+                        else if (response1 is not null)
+                        {
+                            result1.ErrorBody = await response1.Content.ReadAsStringAsync(token1).ConfigureAwait(false);
+                        }
 
-                    return result1;
-                },
-                cacheOptions,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
+                        if (!result1.IsSuccess || result1.IsDeserializationError)
+                            throw new FailedFetchException(result1);
+
+                        return result1;
+                    },
+                    cacheOptions,
+                    cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+            catch (FailedFetchException ex)
+            {
+                return (WebApiResult<T>)ex.Result;
+            }
         }
 
 
@@ -315,10 +325,7 @@ namespace Ans.Net10.Common
                 configureRequest?.Invoke(request1);
                 response1 = await client.SendAsync(request1, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 result1.StatusCode = response1.StatusCode;
-                result1.Headers = response1.Headers.ToDictionary(
-                    h => h.Key,
-                    h => h.Value.ToArray(),
-                    StringComparer.OrdinalIgnoreCase);
+                result1.Headers = response1.GetHeadersDictionary();
                 result1.Content = response1;
             }
             catch (HttpRequestException ex)
@@ -326,15 +333,12 @@ namespace Ans.Net10.Common
                 if (response1 is not null)
                 {
                     result1.StatusCode = response1.StatusCode;
-                    result1.Headers = response1.Headers.ToDictionary(
-                        h => h.Key,
-                        h => h.Value.ToArray(),
-                        StringComparer.OrdinalIgnoreCase);
+                    result1.Headers = response1.GetHeadersDictionary();
                     response1.Dispose();
                 }
                 result1.ErrorBody = string.Format(Resources.Exceptions.WebApi_NetworkError, ex.Message);
             }
-            catch (TaskCanceledException ex)
+            catch (OperationCanceledException ex)
             {
                 response1?.Dispose();
                 result1.ErrorBody = cancellationToken.IsCancellationRequested
@@ -351,6 +355,17 @@ namespace Ans.Net10.Common
             string requestUri)
         {
             return $"http_cache:{format}:{baseAddress}{requestUri}";
+        }
+
+
+        /* private classes */
+
+
+        private sealed class FailedFetchException(
+            object result)
+            : Exception
+        {
+            public object Result { get; } = result;
         }
 
     }

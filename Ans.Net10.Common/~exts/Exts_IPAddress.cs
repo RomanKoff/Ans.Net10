@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-27
 
 using System.Buffers.Binary;
 using System.Net;
@@ -87,13 +87,18 @@ namespace Ans.Net10.Common
                 address.TryWriteBytes(b1, out _);
                 return b1[0] switch
                 {
-                    0 => false,                                       // 0.0.0.0/8
-                    10 => false,                                      // 10.0.0.0/8
-                    100 when b1[1] >= 64 && b1[1] <= 127 => false,    // 100.64.0.0/10 (CGNAT)
-                    127 => false,                                     // 127.0.0.0/8
-                    169 when b1[1] == 254 => false,                   // 169.254.0.0/16 (Link-local / Cloud metadata)
-                    172 when b1[1] >= 16 && b1[1] <= 31 => false,     // 172.16.0.0/12
-                    192 when b1[1] == 168 => false,                   // 192.168.0.0/16
+                    0 => false,                                                     // 0.0.0.0/8
+                    10 => false,                                                    // 10.0.0.0/8
+                    100 when b1[1] >= 64 && b1[1] <= 127 => false,                  // 100.64.0.0/10 (CGNAT)
+                    127 => false,                                                   // 127.0.0.0/8
+                    169 when b1[1] == 254 => false,                                 // 169.254.0.0/16 (Link-local / Cloud metadata)
+                    172 when b1[1] >= 16 && b1[1] <= 31 => false,                   // 172.16.0.0/12
+                    192 when b1[1] == 0 && (b1[2] == 0 || b1[2] == 2) => false,     // 192.0.0.0/24, 192.0.2.0/24
+                    192 when b1[1] == 168 => false,                                 // 192.168.0.0/16
+                    198 when b1[1] is 18 or 19 => false,                            // 198.18.0.0/15 (Benchmarking)
+                    198 when b1[1] == 51 && b1[2] == 100 => false,                  // 198.51.100.0/24 (TEST-NET-2)
+                    203 when b1[1] == 0 && b1[2] == 113 => false,                   // 203.0.113.0/24 (TEST-NET-3)
+                    >= 224 => false,                                                // Multicast / Reserved / Broadcast
                     _ => true
                 };
             }
@@ -106,6 +111,12 @@ namespace Ans.Net10.Common
                 Span<byte> b1 = stackalloc byte[16];
                 address.TryWriteBytes(b1, out _);
                 if ((b1[0] & 0xFE) == 0xFC) // fc00::/7 (Unique local IPv6)
+                    return false;
+                if (b1[0] == 0x20 && b1[1] == 0x01 && b1[2] == 0x0D && b1[3] == 0xB8) // 2001:db8::/32 (Documentation)
+                    return false;
+                if (b1[0] == 0x00 && b1[1] == 0x64 && b1[2] == 0xFF && b1[3] == 0x9B
+                    && b1[4] == 0 && b1[5] == 0 && b1[6] == 0 && b1[7] == 0
+                    && b1[8] == 0 && b1[9] == 0 && b1[10] == 0 && b1[11] == 0) // 64:ff9b::/96 (NAT64)
                     return false;
             }
 

@@ -198,6 +198,9 @@
   <data name="Text_PressEscToExit" xml:space="preserve">
     <value>Press ESC to exit</value>
   </data>
+  <data name="Text_SelectOrEsc" xml:space="preserve">
+    <value>Enter the required item or press Esc to exit: </value>
+  </data>
   <data name="Template_PhonePostfix" xml:space="preserve">
     <value>{0}, add {1}</value>
   </data>

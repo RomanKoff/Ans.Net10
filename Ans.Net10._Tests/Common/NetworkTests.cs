@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-27
 
 using Ans.Net10.Common;
 using System.Net;
@@ -6,48 +6,8 @@ using System.Net;
 namespace Ans.Net10._Tests.Common
 {
 
-    public class SecurityAndNetworkTests
+    public class NetworkTests
     {
-
-        [Fact]
-        public void SuppCrypto_HashAndVerifyPassword_WorksCorrectly()
-        {
-            const string password1 = "Str0ng!Pass#2026";
-            var hash1 = SuppCrypto.HashPassword(password1);
-
-            Assert.Contains('.', hash1);
-            Assert.True(SuppCrypto.VerifyPassword(password1, hash1));
-            Assert.False(SuppCrypto.VerifyPassword("WrongPassword1!", hash1));
-            Assert.False(SuppCrypto.VerifyPassword(password1, "invalid_format_without_dot"));
-        }
-
-
-        [Fact]
-        public void SuppCrypto_GenerateApiToken_ProducesUrlSafeToken()
-        {
-            var token1 = SuppCrypto.GenerateApiToken(32);
-
-            Assert.False(string.IsNullOrEmpty(token1));
-            Assert.DoesNotContain('+', token1);
-            Assert.DoesNotContain('/', token1);
-            Assert.DoesNotContain('=', token1);
-            Assert.Equal(string.Empty, SuppCrypto.GenerateApiToken(0));
-        }
-
-
-        [Fact]
-        public void SuppCrypto_GenerateSecurePassword_MeetsComplexityRequirements()
-        {
-            var pwd1 = SuppCrypto.GenerateSecurePassword(16);
-
-            Assert.Equal(16, pwd1.Length);
-            Assert.Contains(pwd1, c => SuppCrypto.LOWERCASE_CHARS.Contains(c));
-            Assert.Contains(pwd1, c => SuppCrypto.UPPERCASE_CHARS.Contains(c));
-            Assert.Contains(pwd1, c => SuppCrypto.DIGITS_CHARS.Contains(c));
-            Assert.Contains(pwd1, c => SuppCrypto.SPECIAL_CHARS.Contains(c));
-            Assert.Throws<ArgumentException>(() => SuppCrypto.GenerateSecurePassword(6));
-        }
-
 
         [Theory]
         [InlineData("192.168.1.55", "192.168.1.0/24", true)]
@@ -97,6 +57,39 @@ namespace Ans.Net10._Tests.Common
         {
             var actual1 = await url.IsSafePublicHttpUrlAsync(TestContext.Current.CancellationToken);
             Assert.Equal(expectedSafe, actual1);
+        }
+
+
+        [Fact]
+        public void IPSubnet_Contains_ShouldHandleV4V6MappedAndEdgeMasks()
+        {
+            var v4Sub1 = new IPSubnet("192.168.1.0/24");
+            Assert.True(v4Sub1.Contains(IPAddress.Parse("192.168.1.42")));
+            Assert.True(v4Sub1.Contains(IPAddress.Parse("::ffff:192.168.1.42")));
+            Assert.False(v4Sub1.Contains(IPAddress.Parse("192.168.2.1")));
+
+            var allV4 = new IPSubnet("0.0.0.0/0");
+            Assert.True(allV4.Contains(IPAddress.Parse("8.8.8.8")));
+
+            var v6Sub1 = new IPSubnet("2001:db8::/32");
+            Assert.True(v6Sub1.Contains(IPAddress.Parse("2001:db8::1")));
+            Assert.False(v6Sub1.Contains(IPAddress.Parse("2001:db9::1")));
+
+            var list1 = new IPSubnetsList("10.0.0.0/8", "172.16.0.0/12");
+            Assert.True(list1.Contains(IPAddress.Parse("172.20.5.1")));
+            Assert.False(list1.Contains(IPAddress.Parse("8.8.4.4")));
+        }
+
+
+        [Fact]
+        public void ExtsIPAddress_IsPublicIpAddress_BlocksNat64AndReservedRanges()
+        {
+            Assert.False(IPAddress.Parse("64:ff9b::127.0.0.1").IsPublicIpAddress());
+            Assert.False(IPAddress.Parse("64:ff9b::169.254.169.254").IsPublicIpAddress());
+            Assert.False(IPAddress.Parse("2001:db8::1").IsPublicIpAddress());
+            Assert.False(IPAddress.Parse("198.18.0.1").IsPublicIpAddress());
+            Assert.False(IPAddress.Parse("224.0.0.1").IsPublicIpAddress());
+            Assert.True(IPAddress.Parse("8.8.8.8").IsPublicIpAddress());
         }
 
     }

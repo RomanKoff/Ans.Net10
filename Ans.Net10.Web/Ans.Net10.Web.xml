@@ -6236,7 +6236,7 @@
             <param name="name">Имя запрашиваемого стилизатора.</param>
             <returns>Экземпляр <see cref="T:Ans.Net10.Common.TagStyler"/> или <see langword="null"/>, если стилизатор не найден.</returns>
         </member>
-        <member name="M:Ans.Net10.Web.SmartModel.ApplyBaseStylers(Ans.Net10.Common.DictTagStylers)">
+        <member name="M:Ans.Net10.Web.SmartModel.ApplyBaseStylers(Ans.Net10.Common.TagStylersDict)">
             <summary>
             Каскадно объединяет и применяет базовый набор стилизаторов к текущей коллекции модели.
             Если стилизатор с определенным ключом уже существует, к нему применяются базовые параметры, 

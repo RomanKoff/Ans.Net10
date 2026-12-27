@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-27
 
 using System.Text;
 
@@ -23,11 +23,12 @@ namespace Ans.Net10.Common
         public static void AppendIfPresent(
             this StringBuilder sb,
             string? template,
-            params object[] templateArgs)
+            params object[]? templateArgs)
         {
+            ArgumentNullException.ThrowIfNull(sb);
             if (string.IsNullOrEmpty(template))
                 return;
-            if (templateArgs == null || templateArgs.Length == 0)
+            if (templateArgs is null || templateArgs.Length == 0)
                 sb.Append(template);
             else
                 sb.AppendFormat(template, templateArgs);
@@ -45,9 +46,10 @@ namespace Ans.Net10.Common
             this StringBuilder sb,
             int index,
             string template,
-            params object[] templateArgs)
+            params object[]? templateArgs)
         {
-            if (templateArgs == null || templateArgs.Length == 0)
+            ArgumentNullException.ThrowIfNull(sb);
+            if (templateArgs is null || templateArgs.Length == 0)
                 sb.Insert(index, template);
             else
                 sb.Insert(index, string.Format(template, templateArgs));
@@ -172,11 +174,13 @@ namespace Ans.Net10.Common
         public static StringBuilder ReplaceRecursively(
             this StringBuilder sb,
             string oldValue,
-            string newValue,
+            string? newValue,
             bool ignoreCase)
         {
+            ArgumentNullException.ThrowIfNull(sb);
             if (string.IsNullOrEmpty(oldValue))
                 return sb;
+            newValue ??= string.Empty;
             int i1 = sb.IndexOf(oldValue, 0, ignoreCase);
             if (i1 < 0)
                 return sb;

@@ -198,6 +198,9 @@
   <data name="Text_PressEscToExit" xml:space="preserve">
     <value>Нажмите ESC для выхода</value>
   </data>
+  <data name="Text_SelectOrEsc" xml:space="preserve">
+    <value>Введите требуемый пункт или нажмите Esc для выхода: </value>
+  </data>
   <data name="Template_PhonePostfix" xml:space="preserve">
     <value>{0}, доб. {1}</value>
   </data>

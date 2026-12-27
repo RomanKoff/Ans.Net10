@@ -320,5 +320,14 @@ namespace Ans.Net10.Common.Resources {
                 return ResourceManager.GetString("Text_PressEscToExit", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Введите требуемый пункт или нажмите Esc для выхода: .
+        /// </summary>
+        public static string Text_SelectOrEsc {
+            get {
+                return ResourceManager.GetString("Text_SelectOrEsc", resourceCulture);
+            }
+        }
     }
 }

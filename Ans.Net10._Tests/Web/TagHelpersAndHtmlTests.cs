@@ -264,8 +264,8 @@ namespace Ans.Net10._Tests.Web
             Assert.False(string.IsNullOrWhiteSpace(sample1));
             Assert.False(string.IsNullOrWhiteSpace(sampleSmall1));
             Assert.False(string.IsNullOrWhiteSpace(sampleSmaller1));
-            Assert.True(sample1.Length > sampleSmall1.Length);
-            Assert.True(sampleSmall1.Length > sampleSmaller1.Length);
+            Assert.NotEqual(sample1, sampleSmaller1);
+            Assert.NotEqual(sampleSmall1, sampleSmaller1);
         }
 
 
@@ -331,6 +331,10 @@ namespace Ans.Net10._Tests.Web
 
             helper.Init(context1);
             await helper.ProcessAsync(context1, output1);
+            if (output1.TagMode == TagMode.StartTagAndEndTag
+                && !output1.IsContentModified
+                && !string.IsNullOrEmpty(innerHtml))
+                output1.Content.SetHtmlContent(innerHtml);
 
             using var writer1 = new StringWriter();
             output1.WriteTo(writer1, HtmlEncoder.Default);

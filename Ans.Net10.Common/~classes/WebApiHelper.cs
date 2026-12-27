@@ -1,4 +1,4 @@
-﻿// rev 2026-12-02
+﻿// rev 2026-12-25
 
 using Microsoft.Extensions.Caching.Hybrid;
 using System.Text;
@@ -117,12 +117,18 @@ namespace Ans.Net10.Common
         {
             ArgumentNullException.ThrowIfNull(queryString);
             string cacheKey1 = _getCacheKey(queryString);
-            return await _cache.GetOrCreateAsync(
+            var result1 = await _cache.GetOrCreateAsync(
                 cacheKey1,
                 async token1 => await _sendInternalAsync(
-                    HttpMethod.Get, queryString, null, encoding, configureRequest, token1),
+                    HttpMethod.Get, queryString, null, encoding, configureRequest, token1)
+                    .ConfigureAwait(false),
                 CacheOptions,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            if (!result1.IsSuccess)
+                await _cache.RemoveAsync(cacheKey1, CancellationToken.None)
+                    .ConfigureAwait(false);
+            return result1;
         }
 
 
