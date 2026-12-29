@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Xml;
 using Ans.Net10.Common;
@@ -62,8 +62,13 @@ namespace Ans.Net10.Codegen.Models
 
             _resolveReferencesAndValidate(entityPairs1, allEntities1);
 
+            var apiVersion1 = schemaXml.ApiVersion > 0
+                ? schemaXml.ApiVersion
+                : 1;
+
             return new SchemaModel
             {
+                ApiVersion = apiVersion1,
                 Catalogs = catalogs1,
                 EntitiesByFullName = allEntities1,
                 Faces = faces1,

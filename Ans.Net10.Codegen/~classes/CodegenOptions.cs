@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using Ans.Net10.Common;
 
@@ -12,6 +12,12 @@ namespace Ans.Net10.Codegen
     {
 
         /* inits properties */
+
+
+        /// <summary>
+        /// Переопределяет версию генерируемого Web API. Если не задано — берется из схемы.
+        /// </summary>
+        public int? ApiVersion { get; init; }
 
 
         /// <summary>

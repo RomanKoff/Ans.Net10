@@ -13,12 +13,13 @@
     <!-- complex types -->
 
 
-    <xs:complexType name="ct_schema">
-        <xs:sequence>
+    <xs:complexType name="ct_schema">        
+        <xs:sequence>            
             <xs:element name="face" type="ct_face" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="enum" type="ct_enum" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="catalog" type="ct_catalog" minOccurs="1" maxOccurs="unbounded" />
         </xs:sequence>
+        <xs:attribute name="api-version" type="xs:int" default="1" />
     </xs:complexType>
 
 

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 namespace Ans.Net10.Codegen.Models
 {
@@ -27,6 +27,11 @@ namespace Ans.Net10.Codegen.Models
         /// Глобальные перечисления схемы по системному имени.
         /// </summary>
         public required IReadOnlyDictionary<string, EnumModel> Enums { get; init; }
+
+        /// <summary>
+        /// Номер версии генерируемого Web API.
+        /// </summary>
+        public required int ApiVersion { get; init; }
     }
 
 }

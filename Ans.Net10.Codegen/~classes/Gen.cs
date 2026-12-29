@@ -1,4 +1,4 @@
-﻿// rev 2026-12-10
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Generators;
 using Ans.Net10.Codegen.Models;
@@ -49,6 +49,9 @@ namespace Ans.Net10.Codegen
                 new CommonRepositoriesGen(),
                 new CommonDbHubGen(),
                 new CommonResourcesGen(),
+                new ApiModelsGen(),
+                new ApiServicesGen(),
+                new ApiEndpointsGen(),
             ];
         }
 

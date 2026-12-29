@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using System.Xml.Serialization;
 
@@ -33,6 +33,12 @@ namespace Ans.Net10.Codegen.Xml
         /// </summary>
         [XmlElement("catalog")]
         public List<CatalogXml> Catalogs { get; set; } = [];
+
+        /// <summary>
+        /// Номер версии генерируемого Web API.
+        /// </summary>
+        [XmlAttribute("api-version")]
+        public int ApiVersion { get; init; } = 1;
     }
 
 }

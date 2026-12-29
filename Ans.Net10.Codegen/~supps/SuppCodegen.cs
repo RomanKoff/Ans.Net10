@@ -1,5 +1,6 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
+using Ans.Net10.Codegen.Models;
 using Ans.Net10.Common;
 using System.Text;
 
@@ -11,6 +12,16 @@ namespace Ans.Net10.Codegen
     /// </summary>
     public static class SuppCodegen
     {
+
+        /* consts */
+
+
+        public const PropertyHideFlags HIDE_ALL
+            = PropertyHideFlags.List
+            | PropertyHideFlags.Add
+            | PropertyHideFlags.Edit
+            | PropertyHideFlags.Delete;
+
 
         /* functions */
 

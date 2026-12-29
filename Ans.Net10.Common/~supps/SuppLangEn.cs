@@ -1,6 +1,7 @@
-﻿// rev 2026-12-28
+﻿// rev 2026-12-29
 
 using System.Collections.Frozen;
+using System.Text;
 
 namespace Ans.Net10.Common
 {
@@ -167,6 +168,103 @@ namespace Ans.Net10.Common
         }
 
 
+        /* naming styles */
+
+
+        /// <summary>
+        /// Преобразует идентификатор из любого стиля (<c>snake_case</c>, <c>kebab-case</c>, <c>camelCase</c>, <c>PascalCase</c>) в <c>PascalCase</c>.
+        /// </summary>
+        /// <param name="value">Исходный идентификатор.</param>
+        /// <returns>Строка в стиле <c>PascalCase</c>.</returns>
+        public static string ToPascalCase(
+            string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var tokens1 = _splitIdentifierTokens(value);
+            if (tokens1.Count == 0)
+                return string.Empty;
+
+            var sb1 = new StringBuilder(value.Length);
+            foreach (var token1 in tokens1)
+            {
+                sb1.Append(char.ToUpperInvariant(token1[0]));
+                if (token1.Length > 1)
+                    sb1.Append(token1[1..].ToLowerInvariant());
+            }
+            return sb1.ToString();
+        }
+
+
+        /// <summary>
+        /// Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>snake_case</c>, <c>kebab-case</c>) в <c>camelCase</c>.
+        /// </summary>
+        /// <param name="value">Исходный идентификатор.</param>
+        /// <returns>Строка в стиле <c>camelCase</c>.</returns>
+        public static string ToCamelCase(
+            string value)
+        {
+            var pascal1 = ToPascalCase(value);
+            if (string.IsNullOrEmpty(pascal1))
+                return pascal1;
+
+            return string.Create(pascal1.Length, pascal1, static (span1, state1) =>
+            {
+                state1.AsSpan().CopyTo(span1);
+                span1[0] = char.ToLowerInvariant(span1[0]);
+            });
+        }
+
+
+        /// <summary>
+        /// Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>camelCase</c>, <c>kebab-case</c>) в <c>snake_case</c>.
+        /// </summary>
+        /// <param name="value">Исходный идентификатор.</param>
+        /// <returns>Строка в стиле <c>snake_case</c>.</returns>
+        public static string ToSnakeCase(
+            string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var tokens1 = _splitIdentifierTokens(value);
+            return string.Join("_", tokens1.Select(x => x.ToLowerInvariant()));
+        }
+
+
+        /// <summary>
+        /// Преобразует идентификатор из любого стиля в <c>UPPER_SNAKE_CASE</c> (формат констант).
+        /// </summary>
+        /// <param name="value">Исходный идентификатор.</param>
+        /// <returns>Строка в стиле <c>UPPER_SNAKE_CASE</c>.</returns>
+        public static string ToUpperSnakeCase(
+            string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var tokens1 = _splitIdentifierTokens(value);
+            return string.Join("_", tokens1.Select(x => x.ToUpperInvariant()));
+        }
+
+
+        /// <summary>
+        /// Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>camelCase</c>, <c>snake_case</c>) в <c>kebab-case</c>.
+        /// </summary>
+        /// <param name="value">Исходный идентификатор.</param>
+        /// <returns>Строка в стиле <c>kebab-case</c>.</returns>
+        public static string ToKebabCase(
+            string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var tokens1 = _splitIdentifierTokens(value);
+            return string.Join("-", tokens1.Select(x => x.ToLowerInvariant()));
+        }
+
+
         /* privates */
 
 
@@ -220,7 +318,6 @@ namespace Ans.Net10.Common
         }
 
 
-
         private static string _applyRegularPluralSuffix(
             string word,
             string lowerWord)
@@ -243,6 +340,46 @@ namespace Ans.Net10.Common
                 return _getMatchCase(word, $"{word.AsSpan(0, word.Length - 1)}ies");
 
             return _getMatchCase(word, $"{word}s");
+        }
+
+
+        private static List<string> _splitIdentifierTokens(
+            string value)
+        {
+            List<string> tokens1 = [];
+            var sb1 = new StringBuilder();
+
+            for (int i1 = 0; i1 < value.Length; i1++)
+            {
+                var ch1 = value[i1];
+                if (ch1 is '_' or '-' or ' ' or '.')
+                {
+                    if (sb1.Length > 0)
+                    {
+                        tokens1.Add(sb1.ToString());
+                        sb1.Clear();
+                    }
+                    continue;
+                }
+
+                if (char.IsUpper(ch1) && sb1.Length > 0)
+                {
+                    var prev1 = value[i1 - 1];
+                    var nextIsLower1 = i1 + 1 < value.Length && char.IsLower(value[i1 + 1]);
+                    if (char.IsLower(prev1) || char.IsDigit(prev1) || (char.IsUpper(prev1) && nextIsLower1))
+                    {
+                        tokens1.Add(sb1.ToString());
+                        sb1.Clear();
+                    }
+                }
+
+                sb1.Append(ch1);
+            }
+
+            if (sb1.Length > 0)
+                tokens1.Add(sb1.ToString());
+
+            return tokens1;
         }
 
 

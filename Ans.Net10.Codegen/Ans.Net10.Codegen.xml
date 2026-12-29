@@ -4,6 +4,30 @@
         <name>Ans.Net10.Codegen</name>
     </assembly>
     <members>
+        <member name="T:Ans.Net10.Codegen.Generators.ApiEndpointsGen">
+            <summary>
+            Генератор конечных точек Minimal API с поддержкой OpenAPI/Scalar (<c>Endpoints/V{N}</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Generators.ApiEndpointsGen.GenerateAsync(Ans.Net10.Codegen.Models.SchemaModel,Ans.Net10.Codegen.CodegenOptions,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Ans.Net10.Codegen.Generators.ApiModelsGen">
+            <summary>
+            Генератор версионированных DTO-моделей для проекта Web API (<c>Models/V{N}</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Generators.ApiModelsGen.GenerateAsync(Ans.Net10.Codegen.Models.SchemaModel,Ans.Net10.Codegen.CodegenOptions,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Ans.Net10.Codegen.Generators.ApiServicesGen">
+            <summary>
+            Генератор кэшируемого сервисного слоя чтения и маппинга для Web API (<c>Services/V{N}</c>).
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Codegen.Generators.ApiServicesGen.GenerateAsync(Ans.Net10.Codegen.Models.SchemaModel,Ans.Net10.Codegen.CodegenOptions,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="T:Ans.Net10.Codegen.Generators.CommonDbContextGen">
             <summary>
             Генератор единого контекста БД (<c>AppDbContext.cs</c>) и инициализатора (<c>AppDbContext_Init.cs</c>) для PostgreSQL.
@@ -618,6 +642,11 @@
         <member name="P:Ans.Net10.Codegen.Models.SchemaModel.Enums">
             <summary>
             Глобальные перечисления схемы по системному имени.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Models.SchemaModel.ApiVersion">
+            <summary>
+            Номер версии генерируемого Web API.
             </summary>
         </member>
         <member name="T:Ans.Net10.Codegen.Models.SchemaModelBuilder">
@@ -1449,6 +1478,11 @@
             Каталоги сущностей приложения.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Codegen.Xml.SchemaXml.ApiVersion">
+            <summary>
+            Номер версии генерируемого Web API.
+            </summary>
+        </member>
         <member name="T:Ans.Net10.Codegen.Xml.SchemaXmlLoader">
             <summary>
             Загрузчик и валидатор XML-файлов описания схемы приложения.
@@ -1490,6 +1524,11 @@
         <member name="T:Ans.Net10.Codegen.CodegenOptions">
             <summary>
             Конфигурация параметров генерации исходного кода целевого решения.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.CodegenOptions.ApiVersion">
+            <summary>
+            Переопределяет версию генерируемого Web API. Если не задано — берется из схемы.
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.CodegenOptions.SolutionDirectory">

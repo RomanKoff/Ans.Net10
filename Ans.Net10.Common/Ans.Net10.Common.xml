@@ -8863,6 +8863,41 @@
             <param name="word">Исходное слово в единственном числе.</param>
             <returns>Слово во множественном числе с сохранением регистра символов.</returns>
         </member>
+        <member name="M:Ans.Net10.Common.SuppLangEn.ToPascalCase(System.String)">
+            <summary>
+            Преобразует идентификатор из любого стиля (<c>snake_case</c>, <c>kebab-case</c>, <c>camelCase</c>, <c>PascalCase</c>) в <c>PascalCase</c>.
+            </summary>
+            <param name="value">Исходный идентификатор.</param>
+            <returns>Строка в стиле <c>PascalCase</c>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppLangEn.ToCamelCase(System.String)">
+            <summary>
+            Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>snake_case</c>, <c>kebab-case</c>) в <c>camelCase</c>.
+            </summary>
+            <param name="value">Исходный идентификатор.</param>
+            <returns>Строка в стиле <c>camelCase</c>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppLangEn.ToSnakeCase(System.String)">
+            <summary>
+            Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>camelCase</c>, <c>kebab-case</c>) в <c>snake_case</c>.
+            </summary>
+            <param name="value">Исходный идентификатор.</param>
+            <returns>Строка в стиле <c>snake_case</c>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppLangEn.ToUpperSnakeCase(System.String)">
+            <summary>
+            Преобразует идентификатор из любого стиля в <c>UPPER_SNAKE_CASE</c> (формат констант).
+            </summary>
+            <param name="value">Исходный идентификатор.</param>
+            <returns>Строка в стиле <c>UPPER_SNAKE_CASE</c>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.SuppLangEn.ToKebabCase(System.String)">
+            <summary>
+            Преобразует идентификатор из любого стиля (<c>PascalCase</c>, <c>camelCase</c>, <c>snake_case</c>) в <c>kebab-case</c>.
+            </summary>
+            <param name="value">Исходный идентификатор.</param>
+            <returns>Строка в стиле <c>kebab-case</c>.</returns>
+        </member>
         <member name="T:Ans.Net10.Common.WordCasesRuEnum">
             <summary>
             Перечисление основных грамматических падежей русского языка.
