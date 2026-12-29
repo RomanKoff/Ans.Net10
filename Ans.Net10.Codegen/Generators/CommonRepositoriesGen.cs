@@ -1,4 +1,4 @@
-﻿// rev 2026-12-10
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Models;
 using Ans.Net10.Codegen.Xml;
@@ -69,6 +69,9 @@ namespace Ans.Net10.Codegen.Generators
             CodegenOptions options)
         {
             var isSlave1 = entity.ParentEntity is not null;
+            var ifaceBody1 = string.Concat(
+                _renderManyRefInterfaceMethods(entity),
+                _renderRegistryInterfaceMethod(entity));
             var body1 = string.Concat(
                 _renderGetNew(entity.FullName, entity.Properties, isSlave1),
                 _renderGetItemWithManyRefs(entity),
@@ -83,6 +86,7 @@ namespace Ans.Net10.Codegen.Generators
                 $"с сущностью «{entity.Headers.Singular}»",
                 entity.FullName,
                 isSlave1,
+                ifaceBody1,
                 body1);
         }
 
@@ -103,6 +107,7 @@ namespace Ans.Net10.Codegen.Generators
                 $"со связью «{singular1}»",
                 manyRef.FullName,
                 isSlave: true,
+                ifaceBody: string.Empty,
                 body1);
         }
 
@@ -113,6 +118,7 @@ namespace Ans.Net10.Codegen.Generators
             string targetDescription,
             string entityFullName,
             bool isSlave,
+            string ifaceBody,
             string body)
         {
             var baseIface1 = isSlave
@@ -139,7 +145,7 @@ namespace Ans.Net10.Codegen.Generators
                     /// </summary>
                     public partial interface IRep_{{plural}}
                         : {{baseIface1}}<{{entityFullName}}>
-                    {
+                    {{{ifaceBody}}
                     }
 
 
@@ -157,6 +163,67 @@ namespace Ans.Net10.Codegen.Generators
 
                 }
                 """;
+        }
+
+
+        private static string _renderManyRefInterfaceMethods(
+            EntityModel entity)
+        {
+            var simpleRefs1 = entity.ManyRefs
+                .Where(x => !x.IsExtended && x.Properties.Count == 0)
+                .ToList();
+            if (simpleRefs1.Count <= 1)
+                return string.Empty;
+
+            var sb1 = new StringBuilder();
+            for (int i1 = 1; i1 != simpleRefs1.Count; i1++)
+            {
+                var mr1 = simpleRefs1[i1];
+                var targetPlural1 = mr1.TargetEntity.FullPluralName;
+                var targetSingular1 = mr1.TargetEntity.Headers.Singular;
+                sb1.Append($$"""
+
+                        /// <summary>
+                        /// Асинхронно добавляет связи с сущностью «{{targetSingular1}}».
+                        /// </summary>
+                        Task Add{{targetPlural1}}ManyrefsAsync(int masterPtr, IEnumerable<int> keys, CancellationToken cancellationToken = default);
+
+                        /// <summary>
+                        /// Асинхронно удаляет связи с сущностью «{{targetSingular1}}».
+                        /// </summary>
+                        Task Remove{{targetPlural1}}ManyrefsAsync(int masterPtr, IEnumerable<int> keys, CancellationToken cancellationToken = default);
+
+                        /// <summary>
+                        /// Асинхронно синхронизирует связи с сущностью «{{targetSingular1}}».
+                        /// </summary>
+                        Task Manyref{{targetPlural1}}UpdateAsync(int masterPtr, IEnumerable<int> oldKeys, IEnumerable<int> newKeys, CancellationToken cancellationToken = default);
+                """);
+            }
+            return sb1.ToString();
+        }
+
+
+        private static string _renderRegistryInterfaceMethod(
+            EntityModel entity)
+        {
+            if (entity.Type == EntityTypeEnum.Tree)
+            {
+                return $$"""
+
+                        /// <summary>
+                        /// Асинхронно формирует иерархический справочник узлов сущности «{{entity.Headers.Singular}}».
+                        /// </summary>
+                        Task<RegistryList> GetRegistryTreeAsync(int? excludeId = null, bool addNullItem = false, CancellationToken cancellationToken = default);
+                """;
+            }
+
+            return $$"""
+
+                    /// <summary>
+                    /// Асинхронно формирует справочник элементов сущности «{{entity.Headers.Singular}}».
+                    /// </summary>
+                    Task<RegistryList> GetRegistryAsync(Expression<Func<{{entity.FullName}}, bool>>? filter = null, bool addNullItem = false, CancellationToken cancellationToken = default);
+            """;
         }
 
 
@@ -285,7 +352,7 @@ namespace Ans.Net10.Codegen.Generators
                             item1.{{propName1}} = await DbContext.Set<{{mr1.FullName}}>()
                                 .Where(x => x.MasterPtr == id)
                                 .Select(x => x.{{targetPtr1}})
-                                .ToArrayAsync();
+                                .ToArrayAsync(cancellationToken);
                 """);
             }
 
@@ -295,9 +362,10 @@ namespace Ans.Net10.Codegen.Generators
 
                         /// <inheritdoc />
                         public override async Task<{{entity.FullName}}?> GetItemAsync(
-                            int id)
+                            int id,
+                            CancellationToken cancellationToken = default)
                         {
-                            var item1 = await base.GetItemAsync(id);
+                            var item1 = await base.GetItemAsync(id, cancellationToken);
                             if (item1 is null)
                                 return null;{{loadSb1}}
                             return item1;
@@ -362,8 +430,29 @@ namespace Ans.Net10.Codegen.Generators
                         public virtual async Task Remove{{targetPlural1}}ManyrefsAsync(
                 """;
 
-            var addCall1 = isOverride ? "AddManyrefsAsync" : $"Add{targetPlural1}ManyrefsAsync";
-            var remCall1 = isOverride ? "RemoveManyrefsAsync" : $"Remove{targetPlural1}ManyrefsAsync";
+            var extraUpdate1 = isOverride
+                ? string.Empty
+                : $$"""
+
+
+                        /// <summary>
+                        /// Асинхронно синхронизирует связи с сущностью «{{targetSingular1}}».
+                        /// </summary>
+                        public virtual async Task Manyref{{targetPlural1}}UpdateAsync(
+                            int masterPtr,
+                            IEnumerable<int> oldKeys,
+                            IEnumerable<int> newKeys,
+                            CancellationToken cancellationToken = default)
+                        {
+                            ArgumentNullException.ThrowIfNull(oldKeys);
+                            ArgumentNullException.ThrowIfNull(newKeys);
+                            var comparer1 = new KeysComparer(oldKeys, newKeys);
+                            if (comparer1.HasAdded)
+                                await Add{{targetPlural1}}ManyrefsAsync(masterPtr, comparer1.Added, cancellationToken);
+                            if (comparer1.HasDeleted)
+                                await Remove{{targetPlural1}}ManyrefsAsync(masterPtr, comparer1.Deleted, cancellationToken);
+                        }
+                """;
 
             return $$"""
 
@@ -390,30 +479,9 @@ namespace Ans.Net10.Codegen.Generators
                             await DbContext.Set<{{manyRef.FullName}}>()
                                 .Where(x => x.MasterPtr == masterPtr && keySet1.Contains(x.{{targetPtr1}}))
                                 .ExecuteDeleteAsync(cancellationToken);
-                        }
-
-
-                        /// <summary>
-                        /// Синхронизирует набор связей с сущностью «{{targetSingular1}}».
-                        /// </summary>
-                        public virtual async Task Update{{targetPlural1}}ManyrefsAsync(
-                            int masterPtr,
-                            IEnumerable<int>? newKeys,
-                            CancellationToken cancellationToken = default)
-                        {
-                            var current1 = await DbContext.Set<{{manyRef.FullName}}>()
-                                .Where(x => x.MasterPtr == masterPtr)
-                                .Select(x => x.{{targetPtr1}})
-                                .ToListAsync(cancellationToken);
-                            var comparer1 = new KeysComparer(current1, newKeys);
-                            if (comparer1.HasDeleted)
-                                await {{remCall1}}(masterPtr, comparer1.Deleted, cancellationToken);
-                            if (comparer1.HasAdded)
-                                await {{addCall1}}(masterPtr, comparer1.Added, cancellationToken);
-                        }
+                        }{{extraUpdate1}}
                 """;
         }
-
 
 
         private static string _renderRegistryMethods(

@@ -144,10 +144,10 @@ namespace Ans.Net10.Codegen.Generators
             var escVal1 = SecurityElement.Escape(value);
             sb.Append($$"""
 
-					<data name="{{escName1}}" xml:space="preserve">
-						<value>{{escVal1}}</value>
-					</data>
-			""");
+                    <data name="{{escName1}}" xml:space="preserve">
+                        <value>{{escVal1}}</value>
+                    </data>
+            """);
         }
 
 
@@ -155,22 +155,22 @@ namespace Ans.Net10.Codegen.Generators
             string dataItems)
         {
             return $$"""
-				<?xml version="1.0" encoding="utf-8"?>
-				{{SuppCodegen.GetXmlHeader()}}<root>
-					<resheader name="resmimetype">
-						<value>text/microsoft-resx</value>
-					</resheader>
-					<resheader name="version">
-						<value>2.0</value>
-					</resheader>
-					<resheader name="reader">
-						<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-					</resheader>
-					<resheader name="writer">
-						<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-					</resheader>{{dataItems}}
-				</root>
-				""";
+                <?xml version="1.0" encoding="utf-8"?>
+                {{SuppCodegen.GetXmlHeader()}}<root>
+                    <resheader name="resmimetype">
+                        <value>text/microsoft-resx</value>
+                    </resheader>
+                    <resheader name="version">
+                        <value>2.0</value>
+                    </resheader>
+                    <resheader name="reader">
+                        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+                    </resheader>
+                    <resheader name="writer">
+                        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+                    </resheader>{{dataItems}}
+                </root>
+                """;
         }
 
 
@@ -192,18 +192,18 @@ namespace Ans.Net10.Codegen.Generators
             return $$"""
 
 
-					<ItemGroup>
-						<Compile Update="Resources\{{name}}.Designer.cs">
-							<DesignTime>True</DesignTime>
-							<AutoGen>True</AutoGen>
-							<DependentUpon>{{name}}.resx</DependentUpon>
-						</Compile>
-						<EmbeddedResource Update="Resources\{{name}}.resx">
-							<Generator>PublicResXFileCodeGenerator</Generator>
-							<LastGenOutput>{{name}}.Designer.cs</LastGenOutput>
-						</EmbeddedResource>
-					</ItemGroup>
-				""";
+                    <ItemGroup>
+                        <Compile Update="Resources\{{name}}.Designer.cs">
+                            <DesignTime>True</DesignTime>
+                            <AutoGen>True</AutoGen>
+                            <DependentUpon>{{name}}.resx</DependentUpon>
+                        </Compile>
+                        <EmbeddedResource Update="Resources\{{name}}.resx">
+                            <Generator>PublicResXFileCodeGenerator</Generator>
+                            <LastGenOutput>{{name}}.Designer.cs</LastGenOutput>
+                        </EmbeddedResource>
+                    </ItemGroup>
+                """;
         }
 
     }

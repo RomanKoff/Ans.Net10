@@ -177,12 +177,12 @@ namespace Ans.Net10.Common
         /// Преобразует строковое представление даты и времени в nullable-версию объекта <see cref="DateTime"/>.
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="DateTime"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         public static DateTime? ToDateTime(
             this string? value,
             IFormatProvider? provider = null)
-            => _parse<DateTime>(value, provider ?? CultureInfo.InvariantCulture);
+            => _parse<DateTime>(value, provider ?? CultureInfo.CurrentCulture);
 
 
         /// <summary>
@@ -190,25 +190,25 @@ namespace Ans.Net10.Common
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
         /// <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="DateTime"/> или значение <paramref name="defaultValue"/>.</returns>
         public static DateTime ToDateTime(
             this string? value,
             DateTime defaultValue,
             IFormatProvider? provider = null)
-            => _parse(value, defaultValue, provider ?? CultureInfo.InvariantCulture);
+            => _parse(value, defaultValue, provider ?? CultureInfo.CurrentCulture);
 
 
         /// <summary>
         /// Преобразует строковое представление даты в nullable-версию календарного объекта <see cref="DateOnly"/>.
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="DateOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         public static DateOnly? ToDateOnly(
             this string? value,
             IFormatProvider? provider = null)
-            => _parse<DateOnly>(value, provider ?? CultureInfo.InvariantCulture);
+            => _parse<DateOnly>(value, provider ?? CultureInfo.CurrentCulture);
 
 
         /// <summary>
@@ -216,25 +216,25 @@ namespace Ans.Net10.Common
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
         /// <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="DateOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         public static DateOnly ToDateOnly(
             this string? value,
             DateOnly defaultValue,
             IFormatProvider? provider = null)
-            => _parse(value, defaultValue, provider ?? CultureInfo.InvariantCulture);
+            => _parse(value, defaultValue, provider ?? CultureInfo.CurrentCulture);
 
 
         /// <summary>
         /// Преобразует строковое представление времени в nullable-версию объекта <see cref="TimeOnly"/>.
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="TimeOnly"/>, если преобразование прошло успешно; в противном случае — <see langword="null"/>.</returns>
         public static TimeOnly? ToTimeOnly(
             this string? value,
             IFormatProvider? provider = null)
-            => _parse<TimeOnly>(value, provider ?? CultureInfo.InvariantCulture);
+            => _parse<TimeOnly>(value, provider ?? CultureInfo.CurrentCulture);
 
 
         /// <summary>
@@ -242,13 +242,13 @@ namespace Ans.Net10.Common
         /// </summary>
         /// <param name="value">Исходная строка для парсинга. Допускает значение <see langword="null"/>.</param>
         /// <param name="defaultValue">Альтернативное возвращаемое значение на случай ошибки парсинга.</param>
-        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.InvariantCulture"/>.</param>
+        /// <param name="provider">Поставщик региональных настроек. Если равен <see langword="null"/>, применяется <see cref="CultureInfo.CurrentCulture"/>.</param>
         /// <returns>Объект <see cref="TimeOnly"/> или значение <paramref name="defaultValue"/>.</returns>
         public static TimeOnly ToTimeOnly(
             this string? value,
             TimeOnly defaultValue,
             IFormatProvider? provider = null)
-            => _parse(value, defaultValue, provider ?? CultureInfo.InvariantCulture);
+            => _parse(value, defaultValue, provider ?? CultureInfo.CurrentCulture);
 
 
         // --- Логический тип (bool)
