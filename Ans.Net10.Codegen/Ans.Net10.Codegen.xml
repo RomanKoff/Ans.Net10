@@ -94,6 +94,11 @@
             Отображаемый заголовок каталога.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Codegen.Models.CatalogModel.IsApiExcluded">
+            <summary>
+            Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Codegen.Models.CatalogModel.RootEntities">
             <summary>
             Корневые сущности каталога.
@@ -212,6 +217,11 @@
         <member name="P:Ans.Net10.Codegen.Models._EntityModel_Base.Headers">
             <summary>
             Варианты названия сущности в падежах.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Models._EntityModel_Base.IsApiExcluded">
+            <summary>
+            Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.Models._EntityModel_Base.Description">
@@ -412,6 +422,11 @@
         <member name="P:Ans.Net10.Codegen.Models.PropertyModel.ColumnName">
             <summary>
             Имя колонки в базе данных (для ссылок содержит суффикс <c>Ptr</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Models.PropertyModel.IsApiExcluded">
+            <summary>
+            Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.Models.PropertyModel.NavPropertyName">
@@ -823,6 +838,11 @@
             Отображаемый заголовок каталога.
             </summary>
         </member>
+        <member name="P:Ans.Net10.Codegen.Xml.CatalogXml.NoApi">
+            <summary>
+            Флаг скрытия поля в Web API.
+            </summary>
+        </member>
         <member name="P:Ans.Net10.Codegen.Xml.CatalogXml.Rem">
             <summary>
             Служебный комментарий разработчика.
@@ -946,6 +966,11 @@
         <member name="P:Ans.Net10.Codegen.Xml._EntityXml_Base.Readonly">
             <summary>
             Признак сущности, доступной только для чтения.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Xml._EntityXml_Base.NoApi">
+            <summary>
+            Флаг скрытия поля в Web API.
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.Xml._EntityXml_Base.RegSorting">
@@ -1126,6 +1151,11 @@
         <member name="P:Ans.Net10.Codegen.Xml.PropertyXml.Hide">
             <summary>
             Флаги скрытия поля в представлениях (<c>l</c>, <c>a</c>, <c>e</c>, <c>d</c>).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Codegen.Xml.PropertyXml.NoApi">
+            <summary>
+            Флаг скрытия поля в Web API.
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.Xml.PropertyXml.Readonly">
@@ -1526,106 +1556,27 @@
             Конфигурация параметров генерации исходного кода целевого решения.
             </summary>
         </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.ApiVersion">
-            <summary>
-            Переопределяет версию генерируемого Web API. Если не задано — берется из схемы.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.SolutionDirectory">
-            <summary>
-            Корневой каталог решения (по умолчанию определяется автоматически через <see cref="P:Ans.Net10.Common.SuppApp.VSSolutionPath"/>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.SolutionName">
-            <summary>
-            Базовое имя / пространство имен решения (по умолчанию определяется через <see cref="P:Ans.Net10.Common.SuppApp.VSSolutionName"/>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.SchemaXmlPath">
-            <summary>
-            Путь к файлу XML-схемы данных (по умолчанию <c>schema.xml</c> в корне проекта генератора <see cref="P:Ans.Net10.Common.SuppApp.VSProjectPath"/>).
-            </summary>
-        </member>
         <member name="P:Ans.Net10.Codegen.CodegenOptions.ProjectCommonName">
             <summary>
-            Суффикс имени проекта общей библиотеки ядра данных (по умолчанию <c>Common</c>).
+            Суффикс имени проекта общей библиотеки ядра данных (например, <c>RaspExam.Common</c>).
+            Если не задан (<see langword="null"/> или пусто) — генерация слоя <c>Common</c> отключается.
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.CodegenOptions.ProjectARMName">
             <summary>
             Суффикс имени проекта веб-приложения управления данными (АРМ).
-            Если не задан, наследует значение <see cref="P:Ans.Net10.Codegen.CodegenOptions.ProjectCommonName"/>.
+            Если не задан — генерация слоя <c>ARMWebApp</c> отключается.
             </summary>
         </member>
         <member name="P:Ans.Net10.Codegen.CodegenOptions.ProjectApiName">
             <summary>
-            Суффикс имени проекта Web API.
-            Если не задан, наследует значение <see cref="P:Ans.Net10.Codegen.CodegenOptions.ProjectARMName"/> (и далее <see cref="P:Ans.Net10.Codegen.CodegenOptions.ProjectCommonName"/>).
+            Суффикс имени проекта Web API (например, <c>RaspExam.WebAPI</c>).
+            Если не задан — генерация слоя <c>ApiWebApp</c> отключается.
             </summary>
         </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.DbContextName">
+        <member name="P:Ans.Net10.Codegen.CodegenOptions.ApiVersion">
             <summary>
-            Имя единого класса контекста базы данных Entity Framework Core.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.GenerateCommon">
-            <summary>
-            Включает генерацию слоя данных (<c>Entities</c>, <c>DbContext</c>, <c>Repositories</c>, <c>DbHub</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.GenerateResources">
-            <summary>
-            Включает генерацию файлов ресурсов локализации (<c>.resx</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.GenerateARMWebApp">
-            <summary>
-            Включает генерацию интерфейса управления на Blazor Web App (<c>ARMWebApp</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.GenerateApiWebApp">
-            <summary>
-            Включает генерацию конечных точек Web API (<c>ApiWebApp</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.EffectiveARMName">
-            <summary>
-            Итоговый суффикс проекта АРМ с учетом каскадного наследования от <see cref="P:Ans.Net10.Codegen.CodegenOptions.ProjectCommonName"/>.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.EffectiveApiName">
-            <summary>
-            Итоговый суффикс проекта Web API с учетом каскадного наследования от <see cref="P:Ans.Net10.Codegen.CodegenOptions.EffectiveARMName"/>.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.CommonNamespace">
-            <summary>
-            Пространство имен и имя проекта библиотеки ядра данных (например, <c>Data.Common</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.CommonPath">
-            <summary>
-            Каталог проекта библиотеки ядра данных.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.ARMWebAppNamespace">
-            <summary>
-            Пространство имен и имя проекта веб-приложения управления (например, <c>Data.ARMWebApp</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.ARMWebAppPath">
-            <summary>
-            Каталог проекта веб-приложения управления.
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.ApiWebAppNamespace">
-            <summary>
-            Пространство имен и имя проекта Web API (например, <c>Data.WebApi</c>).
-            </summary>
-        </member>
-        <member name="P:Ans.Net10.Codegen.CodegenOptions.ApiWebAppPath">
-            <summary>
-            Каталог проекта Web API.
+            Переопределяет версию генерируемого Web API. Если не задано — берется из схемы.
             </summary>
         </member>
         <member name="T:Ans.Net10.Codegen.ICodeGenerator">

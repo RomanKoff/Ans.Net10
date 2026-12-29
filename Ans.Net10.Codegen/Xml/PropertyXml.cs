@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using System.Xml.Serialization;
 
@@ -34,6 +34,12 @@ namespace Ans.Net10.Codegen.Xml
         /// </summary>
         [XmlAttribute("hide")]
         public string? Hide { get; set; }
+
+        /// <summary>
+        /// Флаг скрытия поля в Web API.
+        /// </summary>
+        [XmlAttribute("no-api")]
+        public bool NoApi { get; set; }
 
         /// <summary>
         /// Флаги режима только для чтения (<c>a</c>, <c>e</c>).

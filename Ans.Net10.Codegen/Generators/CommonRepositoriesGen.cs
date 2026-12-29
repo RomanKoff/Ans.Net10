@@ -31,7 +31,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateCommon)
+            if (!options.IsCommonEnabled)
                 return;
 
             var reposDir1 = Path.Combine(options.CommonPath, "Repositories");

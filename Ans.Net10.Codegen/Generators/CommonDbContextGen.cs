@@ -1,4 +1,4 @@
-﻿// rev 2026-12-10
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Models;
 using Ans.Net10.Codegen.Xml;
@@ -26,7 +26,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateCommon)
+            if (!options.IsCommonEnabled)
                 return;
 
             var allEntities1 = schema.Catalogs.SelectMany(x => x.AllEntities).ToList();

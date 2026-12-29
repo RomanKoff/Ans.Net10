@@ -13,16 +13,6 @@ namespace Ans.Net10.Codegen
     public static class SuppCodegen
     {
 
-        /* consts */
-
-
-        public const PropertyHideFlags HIDE_ALL
-            = PropertyHideFlags.List
-            | PropertyHideFlags.Add
-            | PropertyHideFlags.Edit
-            | PropertyHideFlags.Delete;
-
-
         /* functions */
 
 
@@ -71,6 +61,22 @@ namespace Ans.Net10.Codegen
                     Внесенные изменения будут утеряны при следующей генерации.
                 -->
                 """;
+        }
+
+
+        public static bool ShouldGenerateApi(
+            EntityModel entity,
+            CodegenOptions options)
+        {
+            if (entity.IsApiExcluded || entity.Catalog.IsApiExcluded)
+                return false;
+            if (options.IncludeCatalogs is { Count: > 0 } && !options.IncludeCatalogs.Contains(entity.Catalog.Name))
+                return false;
+            if (options.ExcludeCatalogs is not null && options.ExcludeCatalogs.Contains(entity.Catalog.Name))
+                return false;
+            if (options.ExcludeEntities is not null && options.ExcludeEntities.Contains(entity.FullName))
+                return false;
+            return true;
         }
 
 

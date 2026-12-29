@@ -27,7 +27,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateApiWebApp)
+            if (!options.IsApiEnabled || !options.GenerateApiModels)
                 return;
 
             var apiVersion1 = options.ApiVersion ?? schema.ApiVersion;
@@ -43,6 +43,9 @@ namespace Ans.Net10.Codegen.Generators
             {
                 foreach (var entity1 in catalog1.AllEntities)
                 {
+                    if (!SuppCodegen.ShouldGenerateApi(entity1, options))
+                        continue;
+
                     cancellationToken.ThrowIfCancellationRequested();
 
                     await SuppCodegen.WriteFileAsync(
@@ -51,7 +54,10 @@ namespace Ans.Net10.Codegen.Generators
                         options,
                         cancellationToken);
 
-                    foreach (var mr1 in entity1.ManyRefs.Where(x => x.IsExtended))
+                    foreach (var mr1 in entity1.ManyRefs.Where(
+                        x => !x.IsApiExcluded
+                        && !x.TargetEntity.IsApiExcluded
+                        && x.IsExtended))
                     {
                         await SuppCodegen.WriteFileAsync(
                             Path.Combine(modelsDir1, $"{mr1.FullName}Dto.cs"),
@@ -158,7 +164,11 @@ namespace Ans.Net10.Codegen.Generators
 
             _appendVisibleProperties(list1, entity.Properties);
 
-            foreach (var mr1 in entity.ManyRefs.Where(x => !x.IsExtended && x.Properties.Count == 0))
+            foreach (var mr1 in entity.ManyRefs.Where(
+                x => !x.IsApiExcluded
+                && !x.TargetEntity.IsApiExcluded
+                && !x.IsExtended
+                && x.Properties.Count == 0))
             {
                 list1.Add((
                     "int[]",
@@ -206,7 +216,7 @@ namespace Ans.Net10.Codegen.Generators
         {
             foreach (var prop1 in properties)
             {
-                if ((prop1.Hide & SuppCodegen.HIDE_ALL) == SuppCodegen.HIDE_ALL)
+                if (prop1.IsApiExcluded)
                     continue;
 
                 var doc1 = string.IsNullOrWhiteSpace(prop1.Description)

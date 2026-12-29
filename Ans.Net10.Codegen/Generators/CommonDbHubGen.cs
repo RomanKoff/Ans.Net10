@@ -25,7 +25,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateCommon)
+            if (!options.IsCommonEnabled)
                 return;
 
             var content1 = _renderDbHubFile(schema, options);

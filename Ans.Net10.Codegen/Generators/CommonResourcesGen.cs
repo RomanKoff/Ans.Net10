@@ -1,4 +1,4 @@
-﻿// rev 2026-12-10
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Models;
 using System.Security;
@@ -26,7 +26,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateCommon || !options.GenerateResources)
+            if (!options.IsResourcesEnabled)
                 return;
 
             var resDir1 = Path.Combine(options.CommonPath, "Resources");

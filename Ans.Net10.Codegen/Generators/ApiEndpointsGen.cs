@@ -26,7 +26,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateApiWebApp)
+            if (!options.IsApiEnabled || !options.GenerateApiEndpoints)
                 return;
 
             var apiVersion1 = options.ApiVersion ?? schema.ApiVersion;
@@ -52,15 +52,24 @@ namespace Ans.Net10.Codegen.Generators
 
             foreach (var catalog1 in schema.Catalogs)
             {
+                var apiEntities1 = catalog1.AllEntities
+                    .Where(x => SuppCodegen.ShouldGenerateApi(x, options))
+                    .ToList();
+                if (apiEntities1.Count == 0)
+                    continue;
+
                 var catSlug1 = SuppLangEn.ToKebabCase(catalog1.Name);
                 var catVar1 = $"cat_{catalog1.Name}";
                 var routesSb1 = new StringBuilder();
 
-                foreach (var entity1 in catalog1.AllEntities)
+                foreach (var entity1 in apiEntities1)
                 {
                     routesSb1.Append(_renderEntityRoutes(entity1, catVar1, apiVersion));
 
-                    foreach (var mr1 in entity1.ManyRefs.Where(x => x.IsExtended))
+                    foreach (var mr1 in entity1.ManyRefs.Where(
+                        x => !x.IsApiExcluded
+                        && !x.TargetEntity.IsApiExcluded
+                        && x.IsExtended))
                         routesSb1.Append(_renderManyRefRoutes(mr1, catVar1, apiVersion));
                 }
 

@@ -13,8 +13,8 @@
     <!-- complex types -->
 
 
-    <xs:complexType name="ct_schema">        
-        <xs:sequence>            
+    <xs:complexType name="ct_schema">
+        <xs:sequence>
             <xs:element name="face" type="ct_face" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="enum" type="ct_enum" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="catalog" type="ct_catalog" minOccurs="1" maxOccurs="unbounded" />
@@ -46,6 +46,7 @@
         </xs:sequence>
         <xs:attribute name="name" type="st_varname" use="required" />
         <xs:attribute name="title" type="xs:string" />
+        <xs:attribute name="no-api" type="xs:boolean" />
         <xs:attribute name="rem" type="xs:string" />
     </xs:complexType>
 
@@ -130,6 +131,7 @@
                         </xs:documentation>
                     </xs:annotation>
                 </xs:attribute>
+                <xs:attribute name="no-api" type="xs:boolean" />
                 <xs:attribute name="readonly" type="xs:string">
                     <xs:annotation>
                         <xs:documentation xml:lang="ru">
@@ -248,6 +250,7 @@
                 </xs:documentation>
             </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="no-api" type="xs:boolean" />
         <xs:attribute name="reg-sorting" type="xs:string">
             <xs:annotation>
                 <xs:documentation xml:lang="ru">

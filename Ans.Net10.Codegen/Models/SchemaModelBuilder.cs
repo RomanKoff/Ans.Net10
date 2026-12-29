@@ -45,6 +45,7 @@ namespace Ans.Net10.Codegen.Models
                 {
                     Name = catXml1.Name,
                     Title = string.IsNullOrWhiteSpace(catXml1.Title) ? catXml1.Name : catXml1.Title,
+                    IsApiExcluded = catXml1.NoApi,
                     RootEntities = rootEntities1,
                     AllEntities = catAllEntities1
                 };
@@ -168,6 +169,7 @@ namespace Ans.Net10.Codegen.Models
                 Description = xml.Description,
                 Sorting = sorting1,
                 IsReadonly = xml.Readonly,
+                IsApiExcluded = xml.NoApi || catalog.IsApiExcluded || (parentEntity?.IsApiExcluded ?? false),
                 RegSorting = regSorting1,
                 CustomViewList = xml.CustomViewList,
                 CustomViewAdd = xml.CustomViewAdd,
@@ -230,6 +232,7 @@ namespace Ans.Net10.Codegen.Models
                 Description = xml.Description,
                 Sorting = sorting1,
                 IsReadonly = xml.Readonly,
+                IsApiExcluded = xml.NoApi || sourceEntity.IsApiExcluded,
                 RegSorting = regSorting1,
                 CustomViewList = xml.CustomViewList,
                 CustomViewAdd = xml.CustomViewAdd,
@@ -308,6 +311,7 @@ namespace Ans.Net10.Codegen.Models
                 Regex = xml.Regex,
                 Hide = _parseHideFlags(xml.Hide),
                 Readonly = _parseReadonlyFlags(xml.Readonly),
+                IsApiExcluded = xml.NoApi,
                 RefIncluding = xml.RefIncluding,
                 Enum = enum1,
                 ShowSlaves = _parseShowSlaves(xml.ShowSlaves, ownerFullName, xml.Name),

@@ -26,7 +26,7 @@ namespace Ans.Net10.Codegen.Generators
             ArgumentNullException.ThrowIfNull(schema);
             ArgumentNullException.ThrowIfNull(options);
 
-            if (!options.GenerateApiWebApp)
+            if (!options.IsApiEnabled || !options.GenerateApiServices)
                 return;
 
             var apiVersion1 = options.ApiVersion ?? schema.ApiVersion;
@@ -55,10 +55,16 @@ namespace Ans.Net10.Codegen.Generators
             {
                 foreach (var entity1 in catalog1.AllEntities)
                 {
+                    if (!SuppCodegen.ShouldGenerateApi(entity1, options))
+                        continue;
+
                     methodsSb1.Append(_renderEntityMethods(entity1, apiVersion));
                     projectionsSb1.Append(_renderEntityProjection(entity1));
 
-                    foreach (var mr1 in entity1.ManyRefs.Where(x => x.IsExtended))
+                    foreach (var mr1 in entity1.ManyRefs.Where(
+                        x => !x.IsApiExcluded
+                        && !x.TargetEntity.IsApiExcluded
+                        && x.IsExtended))
                     {
                         methodsSb1.Append(_renderManyRefMethods(mr1, apiVersion));
                         projectionsSb1.Append(_renderManyRefProjection(mr1));
@@ -337,12 +343,16 @@ namespace Ans.Net10.Codegen.Generators
 
             foreach (var prop1 in entity.Properties)
             {
-                if ((prop1.Hide & SuppCodegen.HIDE_ALL) == SuppCodegen.HIDE_ALL)
+                if (prop1.IsApiExcluded)
                     continue;
                 args1.Add($"x.{prop1.ColumnName}");
             }
 
-            foreach (var mr1 in entity.ManyRefs.Where(x => !x.IsExtended && x.Properties.Count == 0))
+            foreach (var mr1 in entity.ManyRefs.Where(
+                x => !x.IsApiExcluded
+                && !x.TargetEntity.IsApiExcluded
+                && !x.IsExtended
+                && x.Properties.Count == 0))
             {
                 var targetPtr1 = $"{mr1.TargetEntity.FullName}Ptr";
                 args1.Add($"x.List_{mr1.FullPluralName}.Select(r => r.{targetPtr1}).ToArray()");
@@ -374,7 +384,7 @@ namespace Ans.Net10.Codegen.Generators
 
             foreach (var prop1 in manyRef.Properties)
             {
-                if ((prop1.Hide & SuppCodegen.HIDE_ALL) == SuppCodegen.HIDE_ALL)
+                if (prop1.IsApiExcluded)
                     continue;
                 args1.Add($"x.{prop1.ColumnName}");
             }

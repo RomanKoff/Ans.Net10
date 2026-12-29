@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Xml;
 
@@ -19,6 +19,11 @@ namespace Ans.Net10.Codegen.Models
         /// Имя колонки в базе данных (для ссылок содержит суффикс <c>Ptr</c>).
         /// </summary>
         public required string ColumnName { get; init; }
+
+        /// <summary>
+        /// Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
+        /// </summary>
+        public required bool IsApiExcluded { get; init; }
 
         /// <summary>
         /// Имя навигационного свойства (для ссылок содержит префикс <c>Ref_</c>, иначе <see langword="null"/>).

@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 namespace Ans.Net10.Codegen.Models
 {
@@ -17,6 +17,11 @@ namespace Ans.Net10.Codegen.Models
         /// Отображаемый заголовок каталога.
         /// </summary>
         public required string Title { get; init; }
+
+        /// <summary>
+        /// Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
+        /// </summary>
+        public required bool IsApiExcluded { get; init; }
 
         /// <summary>
         /// Корневые сущности каталога.

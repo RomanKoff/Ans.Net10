@@ -1,4 +1,4 @@
-﻿// rev 2026-12-09
+﻿// rev 2026-12-29
 
 using Ans.Net10.Codegen.Xml;
 
@@ -118,6 +118,11 @@ namespace Ans.Net10.Codegen.Models
         /// Варианты названия сущности в падежах.
         /// </summary>
         public required EntityHeaders Headers { get; init; }
+
+        /// <summary>
+        /// Признак исключения элемента из генерации Web API (<c>no-api="true"</c>).
+        /// </summary>
+        public required bool IsApiExcluded { get; init; }
 
         /// <summary>
         /// Описание назначения сущности.
