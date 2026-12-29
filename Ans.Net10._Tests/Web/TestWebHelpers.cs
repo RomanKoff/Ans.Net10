@@ -143,11 +143,12 @@ namespace Ans.Net10._Tests.Web
 
 
 
-    internal sealed class StubMailerService
+    public sealed class StubMailerService
         : IMailerService
     {
         public Task SendAsync(
-            MailMessageModel message)
+            MailMessageModel message,
+            CancellationToken cancellationToken)
             => Task.CompletedTask;
     }
 

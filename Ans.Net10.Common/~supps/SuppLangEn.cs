@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Collections.Frozen;
 
@@ -23,8 +23,10 @@ namespace Ans.Net10.Common
             string form1,
             string? formOther = null)
         {
+            ArgumentNullException.ThrowIfNull(form1);
             return count == 1
-                ? form1 : formOther ?? $"{form1}s";
+                ? form1
+                : formOther ?? $"{form1}s";
         }
 
 
@@ -50,7 +52,7 @@ namespace Ans.Net10.Common
 
 
         /// <summary>
-        /// Переводит английское английское слово из единственного числа во множественное на основе комплексного анализа суффиксов, окончаний, исключений и заимствований
+        /// Переводит английское слово из единственного числа во множественное на основе комплексного анализа суффиксов, окончаний, исключений и заимствований
         /// (https://engblog.ru/app/uploads/2009/12/Plurals-in-English-table.pdf).
         /// </summary>
         /// <remarks>
@@ -200,8 +202,8 @@ namespace Ans.Net10.Common
             if (string.IsNullOrEmpty(original) || string.IsNullOrEmpty(result))
                 return result;
             var isAllUpper1 = true;
-            for (int i = 0; i < original.Length; i++)
-                if (char.IsLetter(original[i]) && !char.IsUpper(original[i]))
+            for (int i1 = 0; i1 < original.Length; i1++)
+                if (char.IsLetter(original[i1]) && !char.IsUpper(original[i1]))
                 {
                     isAllUpper1 = false;
                     break;
@@ -209,13 +211,14 @@ namespace Ans.Net10.Common
             if (isAllUpper1)
                 return result.ToUpperInvariant();
             if (char.IsUpper(original[0]))
-                return string.Create(result.Length, result, (span, state) =>
+                return string.Create(result.Length, result, static (span1, state1) =>
                 {
-                    state.AsSpan().CopyTo(span);
-                    span[0] = char.ToUpperInvariant(span[0]);
+                    state1.AsSpan().CopyTo(span1);
+                    span1[0] = char.ToUpperInvariant(span1[0]);
                 });
             return result;
         }
+
 
 
         private static string _applyRegularPluralSuffix(

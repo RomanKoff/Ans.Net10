@@ -1,11 +1,9 @@
-﻿// rev 2026-12-22
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class LangAndTypographTests
+    public class SuppLangRu_Tests
     {
 
         [Theory]
@@ -57,24 +55,28 @@ namespace Ans.Net10._Tests.Common
 
 
         [Fact]
-        public void SuppLangEn_Pluralization_DistinguishesLinguisticAndStrictModes()
+        public void SuppLangRu_FamilyInitialsAndGender_HandlePatronymicParticles()
         {
-            Assert.Equal("children", SuppLangEn.ToPlural("child"));
-            Assert.Equal("indices", SuppLangEn.ToPlural("index"));
-            Assert.Equal("Indexes", SuppLangEn.ToPluralStrict("Index"));
-            Assert.Equal("Medias", SuppLangEn.ToPluralStrict("Media"));
+            Assert.Equal(GenderEnum.Male, SuppLangRu.GetGender("Пушкин Александр Сергеевич"));
+            Assert.Equal(GenderEnum.Female, SuppLangRu.GetGender("Ахмедова Лейла кызы"));
+
+            Assert.Equal(
+                "Эфендиев Э.И.",
+                SuppLangRu.GetFamilyAndInitialsString("Эфендиев Эльчин Ильяс оглы"));
+            Assert.Equal(
+                "efendiev_ei",
+                SuppLangRu.GetFamilyAndInitialsTranslit("Эфендиев", "Э.И."));
         }
 
 
         [Fact]
-        public void TypografHelper_PreservesHtmlTagsWhileFormattingText()
+        public void SuppLangRu_TranslitSlugAndCurrency_ProduceExpectedOutput()
         {
-            const string html1 = "<p class=\"lead\">Он и я пошли в лес</p>";
-            var helper1 = new TypografHelper(html1);
-
-            Assert.StartsWith("<p class=\"lead\">", helper1.Result);
-            Assert.EndsWith("</p>", helper1.Result);
-            Assert.Contains("&nbsp;", helper1.Result);
+            Assert.Equal("sezd-yashcherits", SuppLangRu.ToSlug("Съезд ящериц!"));
+            Assert.Equal("Еж и елка", SuppLangRu.GetFixUmlautRu("Ёж и ёлка"));
+            Assert.Equal(
+                "Две тысячи сто двадцать пять руб. 50 коп.",
+                SuppLangRu.GetCurrencyToText(2125.50m));
         }
 
     }

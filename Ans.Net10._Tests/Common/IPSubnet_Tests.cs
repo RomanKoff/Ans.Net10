@@ -1,12 +1,10 @@
-﻿// rev 2026-12-27
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 using System.Net;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class NetworkTests
+    public class IPSubnet_Tests
     {
 
         [Theory]
@@ -42,21 +40,6 @@ namespace Ans.Net10._Tests.Common
         {
             var ip1 = IPAddress.Parse(ipStr);
             Assert.Equal(expectedPublic, ip1.IsPublicIpAddress());
-        }
-
-
-        [Theory]
-        [InlineData("http://127.0.0.1", false)]
-        [InlineData("http://localhost:8080/api", false)]
-        [InlineData("http://169.254.169.254", false)]
-        [InlineData("ftp://8.8.8.8/file.txt", false)]
-        [InlineData("https://8.8.8.8", true)]
-        public async Task IPAddress_IsSafePublicHttpUrlAsync_BlocksSsrfTargets(
-            string url,
-            bool expectedSafe)
-        {
-            var actual1 = await url.IsSafePublicHttpUrlAsync(TestContext.Current.CancellationToken);
-            Assert.Equal(expectedSafe, actual1);
         }
 
 

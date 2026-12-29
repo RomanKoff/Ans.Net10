@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Text;
 
@@ -31,10 +31,10 @@ namespace Ans.Net10.Common
         /// <param name="source">Исходный экземпляр <see cref="StringBuilder"/> с кириллическим текстом.</param>
         /// <param name="destination">Целевой экземпляр <see cref="StringBuilder"/> для записи результата транслитерации.</param>
         public static void TranslitRuToEn(
-            StringBuilder source,
-            StringBuilder destination)
+            StringBuilder? source,
+            StringBuilder? destination)
         {
-            if (source == null || destination == null)
+            if (source is null || destination is null)
                 return;
             foreach (var chunk1 in source.GetChunks())
                 _translitSpan(chunk1.Span, destination);
@@ -61,7 +61,7 @@ namespace Ans.Net10.Common
             {
                 char ch2 = char.ToLowerInvariant(ch1);
                 string? s1 = _getRepl(ch2);
-                if (s1 != null)
+                if (s1 is not null)
                 {
                     if (s1.Length > 0)
                     {
@@ -70,7 +70,7 @@ namespace Ans.Net10.Common
                     }
                     continue;
                 }
-                if ((ch2 >= 'a' && ch2 <= 'z') || (ch2 >= '0' && ch2 <= '9'))
+                if (char.IsAsciiLetterLower(ch2) || char.IsAsciiDigit(ch2))
                 {
                     sb1.Append(ch2);
                     lastWasDash1 = false;
@@ -148,7 +148,7 @@ namespace Ans.Net10.Common
                 bool isUpper1 = char.IsUpper(ch1);
                 char ch2 = char.ToLowerInvariant(ch1);
                 string? repl1 = _getRepl(ch2);
-                if (repl1 == null)
+                if (repl1 is null)
                 {
                     sb.Append(ch1);
                     continue;

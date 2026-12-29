@@ -1,19 +1,46 @@
-﻿// rev 2026-11-12
+﻿// rev 2026-12-28
 
 using Ans.Net10.Common;
 
 namespace Ans.Net10.Web
 {
 
-	/// <summary>
-	/// Предоставляет информацию о текущей вызывающей сборке библиотеки.
-	/// </summary>
-	public static class LibWebInfo
-	{
-		public static string Name => SuppApp.CallingAssembly.Name;
-		public static string Version => SuppApp.CallingAssembly.Version;
-		public static string FullVersion => SuppApp.CallingAssembly.FullVersion;
-		public static string? Description => SuppApp.CallingAssembly.Description;
-	}
+    /// <summary>
+    /// Предоставляет метаданные текущей сборки библиотеки <c>Ans.Net10.Web</c>.
+    /// </summary>
+    public static class LibWebInfo
+    {
+
+        private static readonly System.Reflection.Assembly _assembly = typeof(LibWebInfo).Assembly;
+
+
+        /// <summary>
+        /// Возвращает имя сборки библиотеки.
+        /// </summary>
+        public static string Name
+            => _assembly.Name;
+
+
+        /// <summary>
+        /// Возвращает версию сборки без метаданных коммита.
+        /// </summary>
+        public static string Version
+            => _assembly.Version;
+
+
+        /// <summary>
+        /// Возвращает полную информационную версию сборки.
+        /// </summary>
+        public static string FullVersion
+            => _assembly.FullVersion;
+
+
+        /// <summary>
+        /// Возвращает описание сборки из атрибута <see cref="System.Reflection.AssemblyDescriptionAttribute"/>.
+        /// </summary>
+        public static string? Description
+            => _assembly.Description;
+
+    }
 
 }

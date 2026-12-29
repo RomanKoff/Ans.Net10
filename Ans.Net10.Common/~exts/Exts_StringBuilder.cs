@@ -1,4 +1,4 @@
-﻿// rev 2026-12-27
+﻿// rev 2026-12-28
 
 using System.Text;
 
@@ -181,6 +181,10 @@ namespace Ans.Net10.Common
             if (string.IsNullOrEmpty(oldValue))
                 return sb;
             newValue ??= string.Empty;
+            var comparison1 = ignoreCase
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            bool selfContains1 = newValue.Contains(oldValue, comparison1);
             int i1 = sb.IndexOf(oldValue, 0, ignoreCase);
             if (i1 < 0)
                 return sb;
@@ -190,7 +194,10 @@ namespace Ans.Net10.Common
             {
                 sb.Remove(i1, oldLength1);
                 sb.Insert(i1, newValue);
-                i1 = sb.IndexOf(oldValue, i1 + newLength1, ignoreCase);
+                int nextStart1 = selfContains1
+                    ? i1 + newLength1
+                    : Math.Max(0, i1 - oldLength1 + 1);
+                i1 = sb.IndexOf(oldValue, nextStart1, ignoreCase);
             }
             return sb;
         }

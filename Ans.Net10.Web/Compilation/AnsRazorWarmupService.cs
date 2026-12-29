@@ -1,4 +1,4 @@
-﻿// rev 2026-11-29
+﻿// rev 2026-12-29
 
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -57,14 +57,13 @@ namespace Ans.Net10.Web.Compilation
             try
             {
                 var sw1 = Stopwatch.StartNew();
-                var paths1 = viewCompiler.CollectApplicationViewPaths();
-                if (paths1.Count == 0)
-                    return;
-
                 var (succeeded1, failed1, _) = await viewCompiler
-                    .CompileBatchAsync(paths1, cancellationToken)
+                    .RebuildBatchAsync(cancellationToken)
                     .ConfigureAwait(false);
                 sw1.Stop();
+
+                if (succeeded1 == 0 && failed1 == 0)
+                    return;
 
                 if (failed1 > 0)
                     _log.WarmupCompletedWithErrors(logger, succeeded1, failed1, sw1.ElapsedMilliseconds);

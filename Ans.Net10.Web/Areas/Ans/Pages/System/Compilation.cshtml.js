@@ -1,4 +1,4 @@
-﻿// rev 2026-11-29
+﻿// rev 2026-12-29
 
 (() => {
     const root = document.getElementById('ansCompileRoot');
@@ -95,8 +95,12 @@
         resetBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>${origHtml}`;
         try {
             const resetRes = await postJson('reset');
-            if (resetRes)
+            if (resetRes) {
+                const deltaBadge = document.getElementById('ansCompileDeltaBadge');
+                if (deltaBadge && deltaBadge.dataset.zeroText)
+                    deltaBadge.textContent = deltaBadge.dataset.zeroText;
                 await runBatchCheck();
+            }
         } finally {
             resetBtn.disabled = false;
             resetBtn.innerHTML = origHtml;

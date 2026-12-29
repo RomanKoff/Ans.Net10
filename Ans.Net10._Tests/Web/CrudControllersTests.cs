@@ -127,10 +127,14 @@ namespace Ans.Net10._Tests.Web
 
             public void Remove(TestMasterEntity entity) { }
 
-            public Task<TestMasterEntity?> GetItemAsync(int id)
+            public Task<TestMasterEntity?> GetItemAsync(
+                int id,
+                CancellationToken cancellationToken = default)
                 => Task.FromResult(ExistingItem);
 
-            public Task<TestMasterEntity?> GetItemAsync(Expression<Func<TestMasterEntity, bool>> filter)
+            public Task<TestMasterEntity?> GetItemAsync(
+                Expression<Func<TestMasterEntity, bool>> filter,
+                CancellationToken cancellationToken = default)
                 => Task.FromResult(ExistingItem);
 
             public Task<int> GetItemsCountAsync(CancellationToken cancellationToken = default)
@@ -139,7 +143,9 @@ namespace Ans.Net10._Tests.Web
             public Task<int> GetItemsCountAsync(Expression<Func<TestMasterEntity, bool>>? filter, CancellationToken cancellationToken = default)
                 => Task.FromResult(0);
 
-            public Task RemoveAsync(int id)
+            public Task RemoveAsync(
+                int id,
+                CancellationToken cancellationToken = default)
             {
                 if (ThrowOnSave)
                     throw new InvalidOperationException("FK constraint violation");

@@ -73,9 +73,10 @@
             <param name="SucceededCount">Количество успешно скомпилированных представлений.</param>
             <param name="FailedCount">Количество представлений, в которых обнаружены ошибки компиляции.</param>
             <param name="ElapsedMilliseconds">Общее время выполнения пакетной компиляции в миллисекундах.</param>
+            <param name="DeltaCompiledCount">Актуальное количество точечных компиляций, накопленных с момента последней пакетной сборки.</param>
             <param name="Errors">Сводный список всех ошибок компиляции по всем проблемным файлам.</param>
         </member>
-        <member name="M:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.#ctor(System.Int32,System.Int32,System.Int32,System.Int64,System.Collections.Generic.IReadOnlyList{Ans.Net10.Web.Compilation.AnsCompilationError})">
+        <member name="M:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.#ctor(System.Int32,System.Int32,System.Int32,System.Int64,System.Int32,System.Collections.Generic.IReadOnlyList{Ans.Net10.Web.Compilation.AnsCompilationError})">
             <summary>
             Представляет сводный результат пакетной проверки и прогрева компиляции всех Razor-представлений сайта.
             </summary>
@@ -83,6 +84,7 @@
             <param name="SucceededCount">Количество успешно скомпилированных представлений.</param>
             <param name="FailedCount">Количество представлений, в которых обнаружены ошибки компиляции.</param>
             <param name="ElapsedMilliseconds">Общее время выполнения пакетной компиляции в миллисекундах.</param>
+            <param name="DeltaCompiledCount">Актуальное количество точечных компиляций, накопленных с момента последней пакетной сборки.</param>
             <param name="Errors">Сводный список всех ошибок компиляции по всем проблемным файлам.</param>
         </member>
         <member name="P:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.TotalViewsCount">
@@ -96,6 +98,9 @@
         </member>
         <member name="P:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.ElapsedMilliseconds">
             <summary>Общее время выполнения пакетной компиляции в миллисекундах.</summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.DeltaCompiledCount">
+            <summary>Актуальное количество точечных компиляций, накопленных с момента последней пакетной сборки.</summary>
         </member>
         <member name="P:Ans.Net10.Web.Api.AnsBatchViewsCompileResult.Errors">
             <summary>Сводный список всех ошибок компиляции по всем проблемным файлам.</summary>
@@ -372,6 +377,11 @@
             <param name="services">Провайдер служб приложения.</param>
             <param name="logger">Экземпляр логгера.</param>
         </member>
+        <member name="P:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.DeltaCompiledCount">
+            <summary>
+            Возвращает количество точечных компиляций представлений, накопленных с момента последней пакетной сборки или сброса кэша.
+            </summary>
+        </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.CompileAsync(System.String)">
             <summary>
             Асинхронно компилирует или извлекает из кэша дескриптор Razor-представления по его виртуальному пути.
@@ -409,6 +419,14 @@
             <param name="idleThreshold">Минимальная длительность простоя с момента последней точечной компиляции.</param>
             <param name="cancellationToken">Токен отмены операции.</param>
             <returns>Кортеж с признаком запуска дефрагментации, числом успешных/ошибочных представлений и списком ошибок.</returns>
+        </member>
+        <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.RebuildBatchAsync(System.Threading.CancellationToken)">
+            <summary>
+            Выполняет горячую пакетную пересборку всех Razor-представлений приложения в новый контекст сборок
+            с атомарной подменой кэша и выгрузкой устаревшего контекста.
+            </summary>
+            <param name="cancellationToken">Токен отмены операции.</param>
+            <returns>Кортеж с количеством успешно скомпилированных файлов, количеством ошибок и списком диагностик.</returns>
         </member>
         <member name="M:Ans.Net10.Web.Compilation.AnsRazorViewCompiler.IsActiveAssembly(System.Reflection.Assembly)">
             <summary>
@@ -2558,7 +2576,27 @@
         </member>
         <member name="T:Ans.Net10.Web.LibWebInfo">
             <summary>
-            Предоставляет информацию о текущей вызывающей сборке библиотеки.
+            Предоставляет метаданные текущей сборки библиотеки <c>Ans.Net10.Web</c>.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.LibWebInfo.Name">
+            <summary>
+            Возвращает имя сборки библиотеки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.LibWebInfo.Version">
+            <summary>
+            Возвращает версию сборки без метаданных коммита.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.LibWebInfo.FullVersion">
+            <summary>
+            Возвращает полную информационную версию сборки.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.LibWebInfo.Description">
+            <summary>
+            Возвращает описание сборки из атрибута <see cref="T:System.Reflection.AssemblyDescriptionAttribute"/>.
             </summary>
         </member>
         <member name="T:Ans.Net10.Web.LibWebOptions">
@@ -3817,6 +3855,21 @@
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesSectionTitle">
             <summary>
               Looks up a localized string similar to Загруженные сборки (AppDomain).
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_BatchViewsFormat">
+            <summary>
+              Looks up a localized string similar to Пакет представлений: {0}.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaFormat">
+            <summary>
+              Looks up a localized string similar to Дельта: {0} / {1}.
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaNoThresholdFormat">
+            <summary>
+              Looks up a localized string similar to Дельта: {0}.
             </summary>
         </member>
         <member name="P:Ans.Net10.Web.Resources.SystemHelpers.Info_EmbeddedFormat">

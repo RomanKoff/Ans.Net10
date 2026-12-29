@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-12-24
+    rev 2026-12-29
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -46,6 +46,8 @@
         var isEnabled1 = viewCompiler1 is not null;
         var xsrfToken1 = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
 
+        var threshold1 = Options.DynamicCompilation?.AutoResetThreshold ?? 100;
+
         var i18n1 = new
         {
             code = Ans.Net10.Web.Resources.SystemHelpers.Col_Code,
@@ -57,7 +59,10 @@
             buildTime = Ans.Net10.Web.Resources.SystemHelpers.Compile_BuildTimeFormat,
             total = Ans.Net10.Web.Resources.SystemHelpers.Compile_TotalFormat,
             succeeded = Ans.Net10.Web.Resources.SystemHelpers.Compile_SucceededFormat,
-            failed = Ans.Net10.Web.Resources.SystemHelpers.Compile_FailedFormat
+            failed = Ans.Net10.Web.Resources.SystemHelpers.Compile_FailedFormat,
+            deltaFormat = Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaFormat,
+            deltaNoThresholdFormat = Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaNoThresholdFormat,
+            autoResetThreshold = threshold1
         };
     }
 
@@ -73,7 +78,14 @@
         }
         else
         {
-            <div class="d-flex justify-content-end mb-4">
+            var deltaBadgeText1 = threshold1 > 0
+                ? string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaFormat, viewCompiler1!.DeltaCompiledCount, threshold1)
+                : string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaNoThresholdFormat, viewCompiler1!.DeltaCompiledCount);
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <span id="ansCompileDeltaBadge" class="badge text-bg-info">
+                    @deltaBadgeText1
+                </span>
                 <button type="button" id="ansCompileResetBtn" class="btn btn-primary">
                     @Ans.Net10.Web.Resources.SystemHelpers.Compile_ResetCacheBtn
                 </button>

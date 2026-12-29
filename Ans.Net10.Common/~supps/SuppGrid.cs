@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -11,6 +11,7 @@ namespace Ans.Net10.Common
     /// </summary>
     public static class SuppGrid
     {
+
 
         /* functions */
 
@@ -38,7 +39,7 @@ namespace Ans.Net10.Common
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var parser1 = _getRowParser(line1, provider);
-                if (parser1 == null)
+                if (parser1 is null)
                     continue;
                 yield return selector(parser1);
             }
@@ -49,15 +50,16 @@ namespace Ans.Net10.Common
         /// Выполняет ленивое чтение GRID-данных из текстовой строки.
         /// </summary>
         /// <typeparam name="T">Тип результирующего объекта маппинга.</typeparam>
-        /// <param name="source">Исходная строка, содержащая документ в формате GRID.</param>
+        /// <param name="source">Исходная строка, содержащая документ в формате GRID. Допускает значение <see langword="null"/>.</param>
         /// <param name="selector">Функция-предикат для маппинга полей строки в объект типа T.</param>
         /// <param name="provider">Опциональный провайдер культуры для парсинга полей внутри строки. Если равен <see langword="null"/>, используется инвариантная культура.</param>
         /// <returns>Ленивый поток материализованных объектов типа T.</returns>
         public static IEnumerable<T> GetItemsFromString<T>(
-            string source,
+            string? source,
             Func<GridRowParser, T> selector,
             IFormatProvider? provider = null)
         {
+            ArgumentNullException.ThrowIfNull(selector);
             if (string.IsNullOrEmpty(source))
                 yield break;
             using var reader1 = new StringReader(source);
@@ -85,6 +87,7 @@ namespace Ans.Net10.Common
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(selector);
             using var reader1 = new StreamReader(stream, encoding ?? new UTF8Encoding(false));
             await foreach (T item1 in GetItemsAsync(reader1, selector, provider, cancellationToken).ConfigureAwait(false))
                 yield return item1;
@@ -137,31 +140,13 @@ namespace Ans.Net10.Common
         /// <returns>Асинхронный ленивый поток материализованных объектов типа T.</returns>
         /// <exception cref="ArgumentException">Выбрасывается, если путь к файлу <paramref name="path"/> пуст или равен <see langword="null"/>.</exception>
         /// <exception cref="ArgumentNullException">Выбрасывается, если параметр <paramref name="selector"/> равен <see langword="null"/>.</exception>
-        public static async IAsyncEnumerable<T> GetItemsFromFileAsync<T>(
+        public static IAsyncEnumerable<T> GetItemsFromFileAsync<T>(
             string path,
             Func<GridRowParser, T> selector,
             IFormatProvider? provider = null,
             Encoding? encoding = null)
         {
-            ArgumentException.ThrowIfNullOrEmpty(path);
-            ArgumentNullException.ThrowIfNull(selector);
-            var options1 = new FileStreamOptions
-            {
-                Mode = FileMode.Open,
-                Access = FileAccess.Read,
-                Share = FileShare.Read,
-                Options = FileOptions.Asynchronous
-            };
-            using var fileStream1 = new FileStream(path, options1);
-            using var reader1 = new StreamReader(fileStream1, encoding ?? new UTF8Encoding(false));
-            string? line1;
-            while ((line1 = await reader1.ReadLineAsync().ConfigureAwait(false)) != null)
-            {
-                var parser1 = _getRowParser(line1, provider);
-                if (parser1 == null)
-                    continue;
-                yield return selector(parser1);
-            }
+            return GetItemsFromFileAsync(path, selector, provider, encoding, CancellationToken.None);
         }
 
 
@@ -174,10 +159,10 @@ namespace Ans.Net10.Common
             IFormatProvider? provider)
         {
             string? line1;
-            while ((line1 = reader.ReadLine()) != null)
+            while ((line1 = reader.ReadLine()) is not null)
             {
                 var parser1 = _getRowParser(line1, provider);
-                if (parser1 == null)
+                if (parser1 is null)
                     continue;
                 yield return selector(parser1);
             }

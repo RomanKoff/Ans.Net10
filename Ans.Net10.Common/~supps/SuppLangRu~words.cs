@@ -119,11 +119,12 @@ namespace Ans.Net10.Common
             var rublesText1 = GetNumberToText(rubles1);
             if (string.IsNullOrEmpty(rublesText1))
                 return $"Ноль руб. {kopecks1:D2} коп.";
-            return string.Create(rublesText1.Length, rublesText1, (span, state) =>
+            var capitalized1 = string.Create(rublesText1.Length, rublesText1, static (span1, state1) =>
             {
-                state.AsSpan().CopyTo(span);
-                span[0] = char.ToUpperInvariant(span[0]);
-            }) + $" руб. {kopecks1:D2} коп.";
+                state1.AsSpan().CopyTo(span1);
+                span1[0] = char.ToUpperInvariant(span1[0]);
+            });
+            return $"{capitalized1} руб. {kopecks1:D2} коп.";
         }
 
 

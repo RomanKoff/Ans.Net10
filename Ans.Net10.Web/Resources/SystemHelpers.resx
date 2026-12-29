@@ -330,4 +330,13 @@
   <data name="Info_ExternalFormat" xml:space="preserve">
     <value>Внешние: {0}</value>
   </data>
+  <data name="Info_DeltaFormat" xml:space="preserve">
+    <value>Дельта: {0} / {1}</value>
+  </data>
+  <data name="Info_DeltaNoThresholdFormat" xml:space="preserve">
+    <value>Дельта: {0}</value>
+  </data>
+  <data name="Info_BatchViewsFormat" xml:space="preserve">
+    <value>Пакет представлений: {0}</value>
+  </data>
 </root>

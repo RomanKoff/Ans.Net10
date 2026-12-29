@@ -106,6 +106,15 @@ namespace Ans.Net10.Common.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Сообщение электронной почты должно содержать хотя бы одного получателя (To, Cc или Bcc)..
+        /// </summary>
+        public static string Mailer_RecipientRequired {
+            get {
+                return ResourceManager.GetString("Mailer_RecipientRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Сетевая ошибка REST-клиента: {0}.
         /// </summary>
         public static string WebApi_NetworkError {

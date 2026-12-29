@@ -1,11 +1,9 @@
-﻿// rev 2026-12-27
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class SecurityTests
+    public class SuppCrypto_Tests
     {
 
         [Fact]
@@ -49,32 +47,17 @@ namespace Ans.Net10._Tests.Common
 
 
         [Fact]
-        public void ExtsClaims_AddAndReadClaims_HandlesNullAndDuplicates()
+        public void SuppCrypto_SpanOverloadsAndSpecialChars_WorkWithoutAllocations()
         {
-            var identity1 = new System.Security.Claims.ClaimsIdentity();
-            identity1.AddClaim(System.Security.Claims.ClaimTypes.Email, "user@example.org");
-            identity1.AddClaim(System.Security.Claims.ClaimTypes.Email, "user@example.org");
+            Assert.Equal(SuppCrypto.SPECIAL_CHARS.Length, SuppCrypto.SPECIAL_CHARS.Distinct().Count());
 
-            var principal1 = new System.Security.Claims.ClaimsPrincipal(identity1);
-            principal1.AddRolesClaims(["Admin", "Editor", ""]);
+            ReadOnlySpan<byte> key1 = "secret-key"u8;
+            var hmac1 = SuppCrypto.ComputeHmacSha256("payload", key1);
+            var hmac2 = SuppCrypto.ComputeHmacSha256("payload", key1.ToArray());
+            Assert.Equal(hmac2, hmac1);
 
-            Assert.Single(principal1.Claims, c => c.Type == System.Security.Claims.ClaimTypes.Email);
-            Assert.Equal("user@example.org", principal1.GetEmailFromClaim());
-            Assert.Equal(["Admin", "Editor"], principal1.GetRolesFromClaim());
-        }
-
-
-        [Fact]
-        public void ExtsException_IterativeTraversal_FindsRootMessageAndSubstrings()
-        {
-            var root1 = new InvalidOperationException("SQL deadlock detected");
-            var mid1 = new ApplicationException("Repository error", root1);
-            var top1 = new Exception("Request failed", mid1);
-
-            Assert.Equal("SQL deadlock detected", top1.GetExceptionMessage());
-            Assert.True(top1.TestContains("DEADLOCK"));
-            Assert.True(top1.TestStartsWith("sql "));
-            Assert.False(top1.TestContains("timeout"));
+            ReadOnlySpan<byte> utf8Bytes1 = "Привет, .NET 10!"u8;
+            Assert.Equal("Привет, .NET 10!", SuppCrypto.ToSecureString(utf8Bytes1));
         }
 
     }

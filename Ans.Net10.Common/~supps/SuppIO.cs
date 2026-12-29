@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Collections.Frozen;
 using System.Security.Cryptography;
@@ -122,16 +122,16 @@ namespace Ans.Net10.Common
         /// </value>
         public static readonly FrozenDictionary<string, ContentInfo> CONTENTINFOS = new ContentInfo[]
         {
-			// Archive
-			new(".apk", "application/vnd.android.package-archive", ContentGroupEnum.Archive),
+            // Archive
+            new(".apk", "application/vnd.android.package-archive", ContentGroupEnum.Archive),
             new(".gtar", "application/x-gtar", ContentGroupEnum.Archive),
             new(".gz", "application/x-gzip", ContentGroupEnum.Archive),
             new(".tar", "application/x-tar", ContentGroupEnum.Archive),
             new(".tgz", "application/x-compressed", ContentGroupEnum.Archive),
             new(".z", "application/x-compress", ContentGroupEnum.Archive),
             new(".zip", "application/zip", ContentGroupEnum.Archive),
-			// Document
-			new(".accdb", "application/msaccess", ContentGroupEnum.Document),
+            // Document
+            new(".accdb", "application/msaccess", ContentGroupEnum.Document),
             new(".ai", "application/postscript", ContentGroupEnum.Document),
             new(".doc", "application/msword", ContentGroupEnum.Document),
             new(".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ContentGroupEnum.Document),
@@ -167,8 +167,8 @@ namespace Ans.Net10.Common
             new(".xlt", "application/vnd.ms-excel", ContentGroupEnum.Document),
             new(".xltx", "application/vnd.openxmlformats-officedocument.spreadsheetml.template", ContentGroupEnum.Document),
             new(".xlw", "application/vnd.ms-excel", ContentGroupEnum.Document),
-			// Image                        	   
-			new(".bmp", "image/bmp", ContentGroupEnum.Image, isWebImage: true),
+            // Image                        	   
+            new(".bmp", "image/bmp", ContentGroupEnum.Image, isWebImage: true),
             new(".cmx", "image/x-cmx", ContentGroupEnum.Image),
             new(".cod", "image/cis-cod", ContentGroupEnum.Image),
             new(".gif", "image/gif", ContentGroupEnum.Image, isWebImage: true),
@@ -194,8 +194,8 @@ namespace Ans.Net10.Common
             new(".xbm", "image/x-xbitmap", ContentGroupEnum.Image),
             new(".xpm", "image/x-xpixmap", ContentGroupEnum.Image),
             new(".xwd", "image/x-xwindowdump", ContentGroupEnum.Image),
-			// Text                         	   
-			new(".323", "text/h323", ContentGroupEnum.Text),
+            // Text                         	   
+            new(".323", "text/h323", ContentGroupEnum.Text),
             new(".bas", "text/plain", ContentGroupEnum.Text),
             new(".c", "text/plain", ContentGroupEnum.Text),
             new(".cs", "text/plain", ContentGroupEnum.Text),
@@ -224,8 +224,8 @@ namespace Ans.Net10.Common
             new(".vb", "text/plain", ContentGroupEnum.Text),
             new(".vcf", "text/x-vcard", ContentGroupEnum.Text),
             new(".xml", "application/xml", ContentGroupEnum.Text),
-			// Audio                        	   
-			new(".aif", "audio/x-aiff", ContentGroupEnum.Audio),
+            // Audio                        	   
+            new(".aif", "audio/x-aiff", ContentGroupEnum.Audio),
             new(".aifc", "audio/x-aiff", ContentGroupEnum.Audio),
             new(".aiff", "audio/x-aiff", ContentGroupEnum.Audio),
             new(".au", "audio/basic", ContentGroupEnum.Audio),
@@ -240,8 +240,8 @@ namespace Ans.Net10.Common
             new(".rmi", "audio/mid", ContentGroupEnum.Audio),
             new(".snd", "audio/basic", ContentGroupEnum.Audio),
             new(".wav", "audio/x-wav", ContentGroupEnum.Audio),
-			// Video                        	   
-			new(".asf", "video/x-ms-asf", ContentGroupEnum.Video),
+            // Video                        	   
+            new(".asf", "video/x-ms-asf", ContentGroupEnum.Video),
             new(".asr", "video/x-ms-asf", ContentGroupEnum.Video),
             new(".asx", "video/x-ms-asf", ContentGroupEnum.Video),
             new(".avi", "video/x-msvideo", ContentGroupEnum.Video),
@@ -262,8 +262,8 @@ namespace Ans.Net10.Common
             new(".ogv", "video/ogg", ContentGroupEnum.Video),
             new(".qt", "video/quicktime", ContentGroupEnum.Video),
             new(".webm", "video/webm", ContentGroupEnum.Video),
-			// Fonts                        	   
-			new(".eot", "application/vnd.ms-fontobject", ContentGroupEnum.Font),
+            // Fonts                        	   
+            new(".eot", "application/vnd.ms-fontobject", ContentGroupEnum.Font),
             new(".otf", "font/otf", ContentGroupEnum.Font),
             new(".ttf", "font/ttf", ContentGroupEnum.Font),
             new(".woff", "font/woff", ContentGroupEnum.Font),
@@ -403,7 +403,7 @@ namespace Ans.Net10.Common
                 path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             using var sr1 = new StreamReader(
                 fs1, GetEncoding(encoding));
-            return await sr1.ReadToEndAsync(cancellationToken);
+            return await sr1.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
         }
 
 
@@ -424,8 +424,9 @@ namespace Ans.Net10.Common
             if (size <= 0)
                 return string.Empty;
             byte[] buffer1 = new byte[size];
-            int i1 = await stream.ReadAsync(
-                buffer1.AsMemory(0, size), cancellationToken);
+            int i1 = await stream
+                .ReadAsync(buffer1.AsMemory(0, size), cancellationToken)
+                .ConfigureAwait(false);
             if (i1 <= 0)
                 return string.Empty;
             return Convert.ToBase64String(buffer1, 0, i1);
@@ -448,7 +449,8 @@ namespace Ans.Net10.Common
             ArgumentException.ThrowIfNullOrEmpty(path);
             using var stream1 = new FileStream(
                 path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            return await GetFileBeginAsync(stream1, size, cancellationToken);
+            return await GetFileBeginAsync(stream1, size, cancellationToken)
+                .ConfigureAwait(false);
         }
 
 
@@ -466,8 +468,10 @@ namespace Ans.Net10.Common
         {
             ArgumentNullException.ThrowIfNull(stream);
             ArgumentNullException.ThrowIfNull(salt);
-            byte[] hash1 = await HMACSHA1.HashDataAsync(salt, stream, cancellationToken);
-            return Convert.ToHexString(hash1).ToLowerInvariant();
+            byte[] hash1 = await HMACSHA1
+                .HashDataAsync(salt, stream, cancellationToken)
+                .ConfigureAwait(false);
+            return Convert.ToHexStringLower(hash1);
         }
 
 
@@ -504,7 +508,8 @@ namespace Ans.Net10.Common
             ArgumentException.ThrowIfNullOrEmpty(path);
             using var stream1 = new FileStream(
                 path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            return await GetFileSHA1Async(stream1, salt, cancellationToken);
+            return await GetFileSHA1Async(stream1, salt, cancellationToken)
+                .ConfigureAwait(false);
         }
 
 
@@ -540,8 +545,10 @@ namespace Ans.Net10.Common
         {
             ArgumentNullException.ThrowIfNull(stream);
             ArgumentNullException.ThrowIfNull(salt);
-            byte[] hash1 = await HMACSHA256.HashDataAsync(salt, stream, cancellationToken);
-            return Convert.ToHexString(hash1).ToLowerInvariant();
+            byte[] hash1 = await HMACSHA256
+                .HashDataAsync(salt, stream, cancellationToken)
+                .ConfigureAwait(false);
+            return Convert.ToHexStringLower(hash1);
         }
 
 
@@ -578,7 +585,8 @@ namespace Ans.Net10.Common
             ArgumentException.ThrowIfNullOrEmpty(path);
             using var stream1 = new FileStream(
                 path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            return await GetFileSHA256Async(stream1, salt, cancellationToken);
+            return await GetFileSHA256Async(stream1, salt, cancellationToken)
+                .ConfigureAwait(false);
         }
 
 
@@ -608,6 +616,7 @@ namespace Ans.Net10.Common
         public static DateTimeOffset GetFileLastModified(
             string filename)
         {
+            ArgumentException.ThrowIfNullOrEmpty(filename);
             return new DateTimeOffset(
                 File.GetLastWriteTimeUtc(filename));
         }
@@ -738,6 +747,7 @@ namespace Ans.Net10.Common
         public static bool HasInvalidPathChars(
             string path)
         {
+            ArgumentNullException.ThrowIfNull(path);
             return path.IndexOfAny(Path.GetInvalidPathChars()) >= 0;
         }
 
@@ -750,6 +760,7 @@ namespace Ans.Net10.Common
         public static bool HasInvalidFileNameChars(
             string filename)
         {
+            ArgumentNullException.ThrowIfNull(filename);
             return filename.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0;
         }
 
@@ -897,10 +908,12 @@ namespace Ans.Net10.Common
             CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrEmpty(path);
+            ArgumentNullException.ThrowIfNull(content);
             using var fs1 = new FileStream(
                 path, mode, FileAccess.Write, FileShare.None, 4096, useAsync: true);
             using var sw1 = new StreamWriter(fs1, GetEncoding(encoding));
-            await sw1.WriteAsync(content.AsMemory(), cancellationToken);
+            await sw1.WriteAsync(content.AsMemory(), cancellationToken).ConfigureAwait(false);
+            await sw1.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
 
 
@@ -918,9 +931,10 @@ namespace Ans.Net10.Common
             CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrEmpty(path);
+            ArgumentNullException.ThrowIfNull(content);
             using var fs1 = new FileStream(
                 path, mode, FileAccess.Write, FileShare.None, 4096, useAsync: true);
-            await fs1.WriteAsync(content.AsMemory(), cancellationToken);
+            await fs1.WriteAsync(content.AsMemory(), cancellationToken).ConfigureAwait(false);
         }
 
     }

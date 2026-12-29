@@ -330,4 +330,13 @@
   <data name="Info_ExternalFormat" xml:space="preserve">
     <value>External: {0}</value>
   </data>
+  <data name="Info_DeltaFormat" xml:space="preserve">
+    <value>Delta: {0} / {1}</value>
+  </data>
+  <data name="Info_DeltaNoThresholdFormat" xml:space="preserve">
+    <value>Delta: {0}</value>
+  </data>
+  <data name="Info_BatchViewsFormat" xml:space="preserve">
+    <value>Views batch: {0}</value>
+  </data>
 </root>

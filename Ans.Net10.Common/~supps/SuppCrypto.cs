@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Buffers.Text;
 using System.Security.Cryptography;
@@ -21,10 +21,12 @@ namespace Ans.Net10.Common
         /// </summary>
         public const int SALT_SIZE = 16; // 128 бит соль
 
+
         /// <summary>
         /// Размер генерируемого криптографического хэш-ключа в байтах (256 бит под результирующий хэш).
         /// </summary>
         public const int KEY_SIZE = 32;  // 256 бит под хэш
+
 
         /// <summary>
         /// Количество итераций алгоритма PBKDF2, соответствующее стандартам и рекомендациям OWASP и NIST для SHA-256.
@@ -38,11 +40,13 @@ namespace Ans.Net10.Common
         /// <value>Массив символов нижнего регистра.</value>
         public static readonly char[] LOWERCASE_CHARS = "abcdefghjkmnpqrstuvwxyz".ToCharArray();
 
+
         /// <summary>
         /// Набор безопасных заглавных символов латинского алфавита, исключающий неоднозначные знаки (например, 'I', 'O').
         /// </summary>
         /// <value>Массив символов верхнего регистра.</value>
         public static readonly char[] UPPERCASE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ".ToCharArray();
+
 
         /// <summary>
         /// Набор безопасных числовых знаков, исключающий неоднозначные символы '0' и '1'.
@@ -50,11 +54,13 @@ namespace Ans.Net10.Common
         /// <value>Массив символов цифр.</value>
         public static readonly char[] DIGITS_CHARS = "23456789".ToCharArray();
 
+
         /// <summary>
         /// Набор стандартных специальных символов и знаков пунктуации, рекомендованных для формирования сложных паролей.
         /// </summary>
         /// <value>Массив специальных знаков.</value>
-        public static readonly char[] SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}?<>-".ToCharArray();
+        public static readonly char[] SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}?<>".ToCharArray();
+
 
         /// <summary>
         /// Объединенный алфавитный реестр, содержащий все разрешенные символы для криптографических операций генерации.
@@ -175,12 +181,7 @@ namespace Ans.Net10.Common
         /// <returns>Строка SHA-256 хэша в нижнем регистре или <see cref="string.Empty"/>, если аргумент <paramref name="data"/> равен <see langword="null"/>.</returns>
         public static string ComputeSha256(
             string? data)
-        {
-            if (data == null)
-                return string.Empty;
-            return Convert.ToHexStringLower(
-                SHA256.HashData(Encoding.UTF8.GetBytes(data)));
-        }
+            => _computeHexHash(data, [], static (src, _, dst) => SHA256.HashData(src, dst));
 
 
         /// <summary>
@@ -203,7 +204,7 @@ namespace Ans.Net10.Common
         public static byte[] ComputeSha256(
             Stream? stream)
         {
-            if (stream == null)
+            if (stream is null)
                 return [];
             return SHA256.HashData(stream);
         }
@@ -219,12 +220,22 @@ namespace Ans.Net10.Common
             string? data,
             byte[]? key)
         {
-            if (data == null || key == null)
+            if (data is null || key is null)
                 return string.Empty;
-            var data1 = Encoding.UTF8.GetBytes(data);
-            var hash1 = HMACSHA256.HashData(key, data1);
-            return Convert.ToHexStringLower(hash1);
+            return ComputeHmacSha256(data, key.AsSpan());
         }
+
+
+        /// <summary>
+        /// Вычисляет код аутентификации сообщения HMAC-SHA256 для строки данных с использованием среза секретного ключа.
+        /// </summary>
+        /// <param name="data">Исходная строка данных. Допускает значение <see langword="null"/>.</param>
+        /// <param name="key">Байтовый срез секретного криптографического ключа <see cref="ReadOnlySpan{Byte}"/>.</param>
+        /// <returns>Строка кода аутентификации в нижнем регистре или <see cref="string.Empty"/>, если данные не заданы.</returns>
+        public static string ComputeHmacSha256(
+            string? data,
+            ReadOnlySpan<byte> key)
+            => _computeHexHash(data, key, static (src, k, dst) => HMACSHA256.HashData(k, src, dst));
 
 
         /// <summary>
@@ -251,7 +262,7 @@ namespace Ans.Net10.Common
             Stream? stream,
             byte[]? key)
         {
-            if (stream == null || key == null)
+            if (stream is null || key is null)
                 return [];
             return HMACSHA256.HashData(key, stream);
         }
@@ -265,7 +276,7 @@ namespace Ans.Net10.Common
         public static byte[] ToSecureBytes(
             string? source)
         {
-            if (source == null)
+            if (source is null)
                 return [];
             return Encoding.UTF8.GetBytes(source);
         }
@@ -279,9 +290,55 @@ namespace Ans.Net10.Common
         public static string ToSecureString(
             byte[]? source)
         {
-            if (source == null)
+            if (source is null)
                 return string.Empty;
             return Encoding.UTF8.GetString(source);
+        }
+
+
+        /// <summary>
+        /// Восстанавливает исходную строку из байтового среза в кодировке UTF-8.
+        /// </summary>
+        /// <param name="source">Исходный байтовый срез <see cref="ReadOnlySpan{Byte}"/>.</param>
+        /// <returns>Декодированная строка.</returns>
+        public static string ToSecureString(
+            ReadOnlySpan<byte> source)
+        {
+            if (source.IsEmpty)
+                return string.Empty;
+            return Encoding.UTF8.GetString(source);
+        }
+
+
+        /* privates */
+
+
+        private delegate void SpanHashAction(
+            ReadOnlySpan<byte> source,
+            ReadOnlySpan<byte> key,
+            Span<byte> destination);
+
+
+        private static string _computeHexHash(
+            string? data,
+            ReadOnlySpan<byte> key,
+            SpanHashAction hashAction)
+        {
+            if (data is null)
+                return string.Empty;
+            Span<byte> hash1 = stackalloc byte[KEY_SIZE];
+            int maxBytes1 = Encoding.UTF8.GetMaxByteCount(data.Length);
+            if (maxBytes1 <= 512)
+            {
+                Span<byte> utf8Buf1 = stackalloc byte[maxBytes1];
+                int written1 = Encoding.UTF8.GetBytes(data, utf8Buf1);
+                hashAction(utf8Buf1[..written1], key, hash1);
+            }
+            else
+            {
+                hashAction(Encoding.UTF8.GetBytes(data), key, hash1);
+            }
+            return Convert.ToHexStringLower(hash1);
         }
 
     }

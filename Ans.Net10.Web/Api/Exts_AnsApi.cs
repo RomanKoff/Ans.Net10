@@ -1,4 +1,4 @@
-﻿// rev 2026-12-24
+﻿// rev 2026-12-29
 
 using Ans.Net10.Common;
 using Ans.Net10.Web.Compilation;
@@ -164,7 +164,12 @@ namespace Ans.Net10.Web.Api
 
                 sw1.Stop();
                 return Results.Ok(new AnsBatchViewsCompileResult(
-                    paths1.Count, succeeded1, failed1, sw1.ElapsedMilliseconds, errors1));
+                    paths1.Count,
+                    succeeded1,
+                    failed1,
+                    sw1.ElapsedMilliseconds,
+                    viewCompiler.DeltaCompiledCount,
+                    errors1));
             });
 
             return group1;
@@ -343,12 +348,14 @@ namespace Ans.Net10.Web.Api
     /// <param name="SucceededCount">Количество успешно скомпилированных представлений.</param>
     /// <param name="FailedCount">Количество представлений, в которых обнаружены ошибки компиляции.</param>
     /// <param name="ElapsedMilliseconds">Общее время выполнения пакетной компиляции в миллисекундах.</param>
+    /// <param name="DeltaCompiledCount">Актуальное количество точечных компиляций, накопленных с момента последней пакетной сборки.</param>
     /// <param name="Errors">Сводный список всех ошибок компиляции по всем проблемным файлам.</param>
     public sealed record AnsBatchViewsCompileResult(
         int TotalViewsCount,
         int SucceededCount,
         int FailedCount,
         long ElapsedMilliseconds,
+        int DeltaCompiledCount,
         IReadOnlyList<AnsCompilationError> Errors);
 
 

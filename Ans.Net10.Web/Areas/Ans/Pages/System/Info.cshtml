@@ -1,5 +1,5 @@
 ﻿@*
-    rev 2026-12-24
+    rev 2026-12-29
     
     Компонент библиотеки Ans.Net10.Web.
     Код не предназначен для редактирования и компиляции во время выполнения!
@@ -125,6 +125,16 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex flex-wrap align-items-center gap-2">
                 <span class="fw-semibold me-auto">@Ans.Net10.Web.Resources.SystemHelpers.Info_AssembliesSectionTitle</span>
+                @if (info1.DeltaCompiledCount is { } deltaCount1)
+                {
+                    var threshold1 = Options.DynamicCompilation?.AutoResetThreshold ?? 100;
+                    var deltaBadgeText1 = threshold1 > 0
+                        ? string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaFormat, deltaCount1, threshold1)
+                        : string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_DeltaNoThresholdFormat, deltaCount1);
+                    <span class="badge text-bg-info">
+                        @deltaBadgeText1
+                    </span>
+                }
                 <span class="badge text-bg-primary" title="@WebHostEnvironment.ApplicationName">
                     @string.Format(Ans.Net10.Web.Resources.SystemHelpers.Info_EmbeddedFormat, info1.ActiveAppAssembliesCount)
                 </span>
@@ -253,6 +263,7 @@
             using var proc1 = Process.GetCurrentProcess();
             ProcessStartTime = proc1.StartTime;
             WorkingSetMb = Math.Round(proc1.WorkingSet64 / 1024d / 1024d, 1);
+            DeltaCompiledCount = viewCompiler?.DeltaCompiledCount;
 
             var allAssemblies1 = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !a.IsDynamic)
@@ -292,6 +303,7 @@
 
         public DateTime ProcessStartTime { get; }
         public double WorkingSetMb { get; }
+        public int? DeltaCompiledCount { get; }
         public int TotalAssembliesCount { get; }
         public IReadOnlyList<AssemblyItemInfo> AppAssemblies { get; }
         public IReadOnlyList<AssemblyItemInfo> ExternalAssemblies { get; }
@@ -343,6 +355,20 @@
                 {
                     ViewIdentifier = compiledAttr1.Identifier;
                     ViewTitle = $"{compiledAttr1.Identifier} ({compiledAttr1.Type.FullName})";
+                }
+            }
+            else if (Name.StartsWith("AnsViewsBatch_", StringComparison.Ordinal))
+            {
+                var compiledAttrs1 = asm
+                    .GetCustomAttributes<Microsoft.AspNetCore.Razor.Hosting.RazorCompiledItemAttribute>()
+                    .OrderBy(a => a.Identifier, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                if (compiledAttrs1.Length > 0)
+                {
+                    ViewIdentifier = string.Format(
+                        Ans.Net10.Web.Resources.SystemHelpers.Info_BatchViewsFormat,
+                        compiledAttrs1.Length);
+                    ViewTitle = string.Join("\n", compiledAttrs1.Select(a => a.Identifier));
                 }
             }
             else if (Name.StartsWith("AnsViewCode_", StringComparison.Ordinal))

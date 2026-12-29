@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Buffers;
 using System.Numerics;
@@ -38,20 +38,20 @@ namespace Ans.Net10.Common
     public static class SuppValues
     {
 
-        private static readonly SearchValues<char> _digitsValues = SearchValues.Create("0123456789");
+        private static readonly SearchValues<char> _DIGITS_VALUES = SearchValues.Create("0123456789");
 
 
         /* functions */
 
 
         /// <summary>
-        /// Возвращает исходную строку, если она не пустая; в противном случае возвращает первое непустом значение из списка альтернатив.
+        /// Возвращает исходную строку, если она не пустая; в противном случае возвращает первое непустое значение из списка альтернатив.
         /// </summary>
         /// <param name="current">Проверяемая строковая переменная.</param>
         /// <param name="defaultValues">Набор альтернативных значений по умолчанию, передаваемый без аллокаций в куче через <see cref="ReadOnlySpan{T}"/>.</param>
         /// <returns>Первая непустая строка из набора или <see langword="null"/>, если все значения оказались пустыми.</returns>
-        public static string Default(
-            string current,
+        public static string? Default(
+            string? current,
             params ReadOnlySpan<string?> defaultValues)
         {
             if (!string.IsNullOrEmpty(current))
@@ -59,7 +59,7 @@ namespace Ans.Net10.Common
             foreach (var value1 in defaultValues)
                 if (!string.IsNullOrEmpty(value1))
                     return value1;
-            return null!;
+            return null;
         }
 
 
@@ -112,7 +112,9 @@ namespace Ans.Net10.Common
         /// Кортеж, содержащий массив разрешенных элементов (<c>allow</c>) и массив запрещенных элементов (<c>deny</c>).
         /// Любой из массивов может быть равен <see langword="null"/>.
         /// </returns>
-        public static (string[]? allow, string[]? deny) ParseRule(
+        public static
+            (string[]? allow, string[]? deny)
+            ParseRule(
             string? rules)
         {
             if (string.IsNullOrWhiteSpace(rules))
@@ -132,7 +134,7 @@ namespace Ans.Net10.Common
         {
             foreach (var value1 in values)
             {
-                if (value1 == null)
+                if (value1 is null)
                     continue;
                 if (value1 is string str1)
                 {
@@ -155,11 +157,11 @@ namespace Ans.Net10.Common
         /// <param name="values">Высокопроизводительный фиксированный набор проверяемых объектов произвольного типа.</param>
         /// <returns><see langword="true"/>, если все объекты в наборе гарантированно заполнены; в противном случае — <see langword="false"/>.</returns>
         public static bool HasAll(
-            params ReadOnlySpan<object> values)
+            params ReadOnlySpan<object?> values)
         {
             foreach (var value1 in values)
             {
-                if (value1 == null)
+                if (value1 is null)
                     return false;
                 if (value1 is string str1)
                 {
@@ -260,7 +262,7 @@ namespace Ans.Net10.Common
         public static string GetStringForWeb(
             object? value)
         {
-            if (value == null)
+            if (value is null)
                 return string.Empty;
             return value switch
             {
@@ -284,17 +286,17 @@ namespace Ans.Net10.Common
             if (string.IsNullOrEmpty(number))
                 return string.Empty;
             var span1 = number.AsSpan();
-            int firstMatch1 = span1.IndexOfAny(_digitsValues);
+            int firstMatch1 = span1.IndexOfAny(_DIGITS_VALUES);
             if (firstMatch1 < 0)
                 return string.Empty;
-            int lastMatch1 = span1.LastIndexOfAny(_digitsValues);
+            int lastMatch1 = span1.LastIndexOfAny(_DIGITS_VALUES);
             if (firstMatch1 == 0
                 && lastMatch1 == span1.Length - 1
                 && _digitsCount(span1) == span1.Length)
                 return number;
             var sb1 = new StringBuilder(span1.Length);
             for (int i1 = 0; i1 < span1.Length; i1++)
-                if (_digitsValues.Contains(span1[i1]))
+                if (_DIGITS_VALUES.Contains(span1[i1]))
                     sb1.Append(span1[i1]);
             return sb1.ToString();
         }
@@ -379,7 +381,7 @@ namespace Ans.Net10.Common
                     "[Ans.Net10.Common] Phone number for formatting must consist of strictly 11 digits.",
                     nameof(digits11));
             }
-            return string.Create(16, digits11, (span1, state1) =>
+            return string.Create(16, digits11, static (span1, state1) =>
             {
                 var src1 = state1.AsSpan();
                 span1[0] = '+';
@@ -430,7 +432,7 @@ namespace Ans.Net10.Common
         {
             int count1 = 0;
             foreach (char ch1 in span)
-                if (_digitsValues.Contains(ch1))
+                if (_DIGITS_VALUES.Contains(ch1))
                     count1++;
             return count1;
         }

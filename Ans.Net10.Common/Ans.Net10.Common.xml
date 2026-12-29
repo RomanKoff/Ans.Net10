@@ -153,18 +153,20 @@
             <param name="filter">Предикатное выражение для фильтрации сущностей. Если равен <see langword="null"/>, фильтрация не применяется.</param>
             <returns>Запрос <see cref="T:System.Linq.IQueryable`1"/> для извлечения сущностей.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.GetItemAsync(System.Int32)">
+        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.GetItemAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Асинхронно возвращает сущность по её уникальному целочисленному идентификатору.
             </summary>
             <param name="id">Идентификатор искомой сущности.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Задача, результатом которой является найденная сущность типа <typeparamref name="T"/> или <see langword="null"/>, если запись не найдена.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.GetItemAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}})">
+        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.GetItemAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
             <summary>
             Асинхронно возвращает первую сущность, удовлетворяющую условию фильтра, без отслеживания изменений.
             </summary>
             <param name="filter">Выражение-фильтр для поиска сущности.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Задача, результатом которой является первая найденная сущность типа <typeparamref name="T"/> или <see langword="null"/>, если совпадений не найдено.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.GetItemsCountAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
@@ -200,11 +202,12 @@
             </summary>
             <param name="entity">Удаляемая сущность.</param>
         </member>
-        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.RemoveAsync(System.Int32)">
+        <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.RemoveAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Асинхронно находит сущность по идентификатору в БД и помечает её для удаления.
             </summary>
             <param name="id">Идентификатор удаляемой сущности.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Задача, представляющая асинхронную операцию поиска перед удалением.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Crud.ICrudRepository`1.AddManyrefsAsync(System.Int32,System.Collections.Generic.IEnumerable{System.Int32},System.Threading.CancellationToken)">
@@ -256,10 +259,10 @@
         <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemsAsQueryable(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}})">
             <inheritdoc />
         </member>
-        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemAsync(System.Int32)">
+        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemAsync(System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
-        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}})">
+        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.GetItemsCountAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
@@ -277,7 +280,7 @@
         <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.Remove(`0)">
             <inheritdoc />
         </member>
-        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.RemoveAsync(System.Int32)">
+        <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.RemoveAsync(System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:Ans.Net10.Common.Crud.__CrudRepository_Base`1.AddManyrefsAsync(System.Int32,System.Collections.Generic.IEnumerable{System.Int32},System.Threading.CancellationToken)">
@@ -778,6 +781,11 @@
         <member name="P:Ans.Net10.Common.Resources.Exceptions.Linq_PropertyOrMethodNotSupported">
             <summary>
               Looks up a localized string similar to Свойство &apos;{0}&apos; не найдено в типе &apos;{1}&apos; или метод &apos;{2}&apos; не поддерживается..
+            </summary>
+        </member>
+        <member name="P:Ans.Net10.Common.Resources.Exceptions.Mailer_RecipientRequired">
+            <summary>
+              Looks up a localized string similar to Сообщение электронной почты должно содержать хотя бы одного получателя (To, Cc или Bcc)..
             </summary>
         </member>
         <member name="P:Ans.Net10.Common.Resources.Exceptions.WebApi_NetworkError">
@@ -1332,16 +1340,58 @@
               Looks up a localized string similar to редактировать.
             </summary>
         </member>
+        <member name="T:Ans.Net10.Common.Services.Ans_MailerService">
+            <summary>
+            Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
+            </summary>
+            <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
+            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.#ctor(Ans.Net10.Common.Services.IMailerServiceOptions,Microsoft.Extensions.Logging.ILogger{Ans.Net10.Common.Services.Ans_MailerService})">
+            <summary>
+            Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
+            </summary>
+            <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
+            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
+        </member>
+        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.GetMailboxAddress(System.String,System.String)">
+            <summary>
+            Создает объект адреса <see cref="T:MimeKit.MailboxAddress"/> с поддержкой UTF-8.
+            </summary>
+            <param name="title">Отображаемое имя адресата.</param>
+            <param name="address">Электронный почтовый адрес.</param>
+            <returns>Готовый объект адреса <see cref="T:MimeKit.MailboxAddress"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.GetMailboxAddress(System.String)">
+            <summary>
+            Создает объект адреса <see cref="T:MimeKit.MailboxAddress"/>, где имя совпадает с электронным адресом.
+            </summary>
+            <param name="address">Электронный почтовый адрес.</param>
+            <returns>Готовый объект адреса <see cref="T:MimeKit.MailboxAddress"/>.</returns>
+        </member>
+        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.SendAsync(Ans.Net10.Common.MailMessageModel,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Ans.Net10.Common.Services.Fake_MailerService">
+            <summary>
+            Заглушка службы отправки писем для использования в средах разработки или тестирования.
+            Не выполняет реальную сетевую отправку.
+            </summary>
+        </member>
+        <member name="M:Ans.Net10.Common.Services.Fake_MailerService.SendAsync(Ans.Net10.Common.MailMessageModel,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="T:Ans.Net10.Common.Services.IMailerService">
             <summary>
             Интерфейс службы отправки электронных писем.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Common.Services.IMailerService.SendAsync(Ans.Net10.Common.MailMessageModel)">
+        <member name="M:Ans.Net10.Common.Services.IMailerService.SendAsync(Ans.Net10.Common.MailMessageModel,System.Threading.CancellationToken)">
             <summary>
             Асинхронно отправляет электронное письмо на основе переданной модели.
             </summary>
             <param name="message">Модель данных отправляемого сообщения.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Поток-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющая асинхронную операцию отправки.</returns>
         </member>
         <member name="T:Ans.Net10.Common.Services.IMailerServiceOptions">
@@ -1378,49 +1428,8 @@
             <value>Строка с именем отправителя.</value>
         </member>
         <member name="P:Ans.Net10.Common.Services.IMailerServiceOptions.DebugCc">
-            <summary>Почтовый адрес для принудительной отправки отладочных скрытых копий писем (CC).</summary>
+            <summary>Почтовый адрес для принудительной отправки отладочных скрытых копий писем (BCC).</summary>
             <value>Строка с email-адресом отладки.</value>
-        </member>
-        <member name="T:Ans.Net10.Common.Services.Fake_MailerService">
-            <summary>
-            Заглушка службы отправки писем для использования в средах разработки или тестирования.
-            Не выполняет реальную сетевую отправку.
-            </summary>
-        </member>
-        <member name="M:Ans.Net10.Common.Services.Fake_MailerService.SendAsync(Ans.Net10.Common.MailMessageModel)">
-            <inheritdoc />
-        </member>
-        <member name="T:Ans.Net10.Common.Services.Ans_MailerService">
-            <summary>
-            Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
-            </summary>
-            <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
-            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.#ctor(Ans.Net10.Common.Services.IMailerServiceOptions,Microsoft.Extensions.Logging.ILogger{Ans.Net10.Common.Services.Ans_MailerService})">
-            <summary>
-            Реализация службы отправки писем через SMTP-протокол с использованием библиотеки MailKit.
-            </summary>
-            <param name="options">Параметры конфигурации подключения к SMTP-серверу.</param>
-            <param name="logger">Опциональный экземпляр логгера для фиксации отклоненных получателей.</param>
-        </member>
-        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.GetMailboxAddress(System.String,System.String)">
-            <summary>
-            Создает объект адреса <see cref="T:MimeKit.MailboxAddress"/> с поддержкой UTF-8.
-            </summary>
-            <param name="title">Отображаемое имя адресата.</param>
-            <param name="address">Электронный почтовый адрес.</param>
-            <returns>Готовый объект адреса <see cref="T:MimeKit.MailboxAddress"/>.</returns>
-        </member>
-        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.GetMailboxAddress(System.String)">
-            <summary>
-            Создает объект адреса <see cref="T:MimeKit.MailboxAddress"/>, где имя совпадает с электронным адресом.
-            </summary>
-            <param name="address">Электронный почтовый адрес.</param>
-            <returns>Готовый объект адреса <see cref="T:MimeKit.MailboxAddress"/>.</returns>
-        </member>
-        <member name="M:Ans.Net10.Common.Services.Ans_MailerService.SendAsync(Ans.Net10.Common.MailMessageModel)">
-            <inheritdoc />
         </member>
         <member name="T:Ans.Net10.Common.ClassIdWrapper`1">
             <summary>
@@ -5873,11 +5882,11 @@
         </member>
         <member name="M:Ans.Net10.Common.Exts_String.ReplaceByChars(System.String,System.String,System.String)">
             <summary>
-            Заменяет любые символы, содержащиеся в строке-паттерне, заданной строкой-маской.
+            Заменяет символы, соответствующие заданному символьному паттерну (с поддержкой диапазонов <c>a-z</c>, <c>0-9</c> и отрицания <c>^...</c>), заданной строкой-маской.
             </summary>
             <param name="instance">Исходная строка для сканирования символов.</param>
             <param name="mask">Строка-маска, вставляемая вместо каждого обнаруженного целевого символа.</param>
-            <param name="charsPattern">Строка, содержащая сплошной набор заменяемых индивидуальных символов.</param>
+            <param name="charsPattern">Символьный паттерн (например, <c>"123"</c>, <c>"0-9"</c> или <c>"^0-9a-z"</c>).</param>
             <returns>Строка, в которой все целевые символы заменены на маску.</returns>
         </member>
         <member name="M:Ans.Net10.Common.Exts_String.ReplaceByChars(System.String,System.String,System.ReadOnlySpan{System.Char})">
@@ -7801,6 +7810,14 @@
             <param name="key">Массив байт секретного криптографического ключа. Допускает значение <see langword="null"/>.</param>
             <returns>Строка кода аутентификации в нижнем регистре или <see cref="F:System.String.Empty"/>, если данные или ключ не заданы.</returns>
         </member>
+        <member name="M:Ans.Net10.Common.SuppCrypto.ComputeHmacSha256(System.String,System.ReadOnlySpan{System.Byte})">
+            <summary>
+            Вычисляет код аутентификации сообщения HMAC-SHA256 для строки данных с использованием среза секретного ключа.
+            </summary>
+            <param name="data">Исходная строка данных. Допускает значение <see langword="null"/>.</param>
+            <param name="key">Байтовый срез секретного криптографического ключа <see cref="T:System.ReadOnlySpan`1"/>.</param>
+            <returns>Строка кода аутентификации в нижнем регистре или <see cref="F:System.String.Empty"/>, если данные не заданы.</returns>
+        </member>
         <member name="M:Ans.Net10.Common.SuppCrypto.ComputeHmacSha256(System.ReadOnlySpan{System.Byte},System.ReadOnlySpan{System.Byte})">
             <summary>
             Вычисляет код аутентификации сообщения HMAC-SHA256 для байтового среза без создания объектов алгоритма в управляемой куче.
@@ -7831,12 +7848,19 @@
             <param name="source">Исходный кодированный массив байт. Допускает значение <see langword="null"/>.</param>
             <returns>Декодированная строка, либо <see cref="F:System.String.Empty"/>, если массив равен <see langword="null"/>.</returns>
         </member>
+        <member name="M:Ans.Net10.Common.SuppCrypto.ToSecureString(System.ReadOnlySpan{System.Byte})">
+            <summary>
+            Восстанавливает исходную строку из байтового среза в кодировке UTF-8.
+            </summary>
+            <param name="source">Исходный байтовый срез <see cref="T:System.ReadOnlySpan`1"/>.</param>
+            <returns>Декодированная строка.</returns>
+        </member>
         <member name="T:Ans.Net10.Common.SuppCsv">
             <summary>
             Вспомогательный класс для высокопроизводительной работы с данными в формате CSV.
             </summary>
         </member>
-        <member name="M:Ans.Net10.Common.SuppCsv.WriteCsvToStreamAsync``1(System.IO.Stream,System.Collections.Generic.IEnumerable{``0},System.Threading.CancellationToken)">
+        <member name="M:Ans.Net10.Common.SuppCsv.WriteCsvToStreamAsync``1(System.IO.Stream,System.Collections.Generic.IEnumerable{``0},System.IFormatProvider,System.Threading.CancellationToken)">
             <summary>
             Асинхронно и в неблокирующем режиме сериализует коллекцию объектов и записывает её напрямую в целевой поток 
             в кодировке UTF-8 без BOM, предотвращая избыточные аллокации памяти.
@@ -7848,6 +7872,7 @@
             <typeparam name="T">Тип сериализуемых доменных объектов или моделей данных.</typeparam>
             <param name="targetStream">Целевой выходной поток (например, поток файла или поток HTTP-ответа), в который ведется запись.</param>
             <param name="items">Коллекция элементов для выгрузки в CSV-документ.</param>
+            <param name="formatProvider">Поставщик региональных настроек. Если равен <see langword="null"/>, используется <see cref="P:System.Globalization.CultureInfo.CurrentCulture"/>.</param>
             <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Задача, представляющая асинхронную операцию потоковой записи CSV.</returns>
             <exception cref="T:System.ArgumentNullException">Вызывается, если параметр <paramref name="targetStream"/> или <paramref name="items"/> равен <see langword="null"/>.</exception>
@@ -7969,7 +7994,7 @@
             Преобразует nullable Unix-таймстамп (в секундах) в локальное системное время.
             </summary>
             <param name="value">Значение таймстампа в секундах или <see langword="null"/>.</param>
-            <returns>Объект <see cref="T:System.DateTime"/> в локальном часовом поясе или <see langword="null"/>, если входное значение отсутствовало.</returns>
+            <returns>Объект <see cref="T:System.DateTime"/> в локальном часовом поясе или <see langword="null"/>, если входное значение отсутствовало или выходит за допустимые границы.</returns>
         </member>
         <member name="M:Ans.Net10.Common.SuppDateTime.GetDateTimeFromJavaTimeStamp(System.Double)">
             <summary>
@@ -7983,20 +8008,20 @@
             Преобразует nullable Java/JavaScript-таймстамп (в миллисекундах) в локальное системное время.
             </summary>
             <param name="value">Значение таймстампа в миллисекундах или <see langword="null"/>.</param>
-            <returns>Объект <see cref="T:System.DateTime"/> в локальном часовом поясе или <see langword="null"/>, если входное значение отсутствовало.</returns>
+            <returns>Объект <see cref="T:System.DateTime"/> в локальном часовом поясе или <see langword="null"/>, если входное значение отсутствовало или выходит за допустимые границы.</returns>
         </member>
         <member name="M:Ans.Net10.Common.SuppDateTime.GetDateFromUniDate(System.String)">
             <summary>
             Возвращает дату из короткой строки в стандартном универсальном формате "yyyy-MM-dd".
             </summary>
-            <param name="value">Строка с датой универсального формата.</param>
+            <param name="value">Строка с датой универсального формата. Допускает значение <see langword="null"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/> или <see langword="null"/>, если строка пуста, имеет некорректную длину или не соответствует формату.</returns>
         </member>
         <member name="M:Ans.Net10.Common.SuppDateTime.GetDateFromAnsDate(System.String)">
             <summary>
             Возвращает дату из короткой строки в специализированном внутреннем формате "yyyy-'0'MM-dd".
             </summary>
-            <param name="value">Строка с датой формата AnsDate.</param>
+            <param name="value">Строка с датой формата AnsDate. Допускает значение <see langword="null"/>.</param>
             <returns>Объект <see cref="T:System.DateTime"/> или <see langword="null"/>, если строка пуста, имеет некорректную длину или не соответствует формату <see cref="F:Ans.Net10.Common.SuppDateTime.ANS_DATE_FORMAT"/>.</returns>
         </member>
         <member name="M:Ans.Net10.Common.SuppDateTime.GetDays(System.DateTime,System.DateTime,System.Boolean)">
@@ -8093,7 +8118,7 @@
             <summary>
             Разбирает строку диапазона дат вида "дата1|дата2", "дата1_дата2" или "дата1:дата2" и возвращает форматированный интервал для блога.
             </summary>
-            <param name="span">Исходная строка, содержащая одну или две даты с разделителем.</param>
+            <param name="span">Исходная строка, содержащая одну или две даты с разделителем. Допускает значение <see langword="null"/>.</param>
             <param name="showCurrentYear">Признак принудительного вывода года в строке ответа.</param>
             <param name="provider">Поставщик региональных настроек для парсинга строковых представлений дат. Если равен <see langword="null"/>, используется инвариантная культура.</param>
             <returns>Форматированная строка диапазона или <see cref="F:System.String.Empty"/>, если не удалось распарсить даже начальную дату.</returns>
@@ -8114,7 +8139,7 @@
             Метод корректно обрабатывает как объекты, реализующие <see cref="T:System.Collections.Generic.IDictionary`2"/> 
             (например, <see cref="T:System.Dynamic.ExpandoObject"/>), так и стандартные анонимные или строго типизированные объекты через механизмы рефлексии.
             </remarks>
-            <param name="item">Динамический объект для проверки. Не должен быть равен <see langword="null"/>.</param>
+            <param name="item">Динамический объект для проверки. Допускает значение <see langword="null"/>.</param>
             <param name="propertyName">Имя искомого свойства.</param>
             <returns>
             <see langword="true"/>, если свойство с именем <paramref name="propertyName"/> найдено у объекта; 
@@ -8144,7 +8169,7 @@
             Выполняет ленивое чтение GRID-данных из текстовой строки.
             </summary>
             <typeparam name="T">Тип результирующего объекта маппинга.</typeparam>
-            <param name="source">Исходная строка, содержащая документ в формате GRID.</param>
+            <param name="source">Исходная строка, содержащая документ в формате GRID. Допускает значение <see langword="null"/>.</param>
             <param name="selector">Функция-предикат для маппинга полей строки в объект типа T.</param>
             <param name="provider">Опциональный провайдер культуры для парсинга полей внутри строки. Если равен <see langword="null"/>, используется инвариантная культура.</param>
             <returns>Ленивый поток материализованных объектов типа T.</returns>
@@ -8737,7 +8762,7 @@
             <param name="serializerOptions">Параметры сериализации. Если не заданы, применяются настройки по умолчанию.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя (экранирование, отступы).</param>
         </member>
-        <member name="M:Ans.Net10.Common.SuppJson.WriteObjectToJsonStreamAsync(System.Object,System.IO.Stream,System.Text.Json.JsonSerializerOptions,System.Text.Json.JsonWriterOptions)">
+        <member name="M:Ans.Net10.Common.SuppJson.WriteObjectToJsonStreamAsync(System.Object,System.IO.Stream,System.Text.Json.JsonSerializerOptions,System.Text.Json.JsonWriterOptions,System.Threading.CancellationToken)">
             <summary>
             Асинхронно записывает сериализованный объект напрямую в поток данных <see cref="T:System.IO.Stream"/> с помощью писателя <see cref="T:System.Text.Json.Utf8JsonWriter"/>.
             </summary>
@@ -8745,6 +8770,7 @@
             <param name="stream">Целевой асинхронный поток для записи.</param>
             <param name="serializerOptions">Параметры сериализации. Если не заданы, применяются настройки по умолчанию.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи и сброса буферов.</returns>
         </member>
         <member name="M:Ans.Net10.Common.SuppJson.SaveObjectToJsonFile(System.Object,System.String,System.Text.Json.JsonSerializerOptions,System.Text.Json.JsonWriterOptions)">
@@ -8756,7 +8782,7 @@
             <param name="options">Параметры сериализации. Если не заданы, применяются настройки по умолчанию.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя.</param>
         </member>
-        <member name="M:Ans.Net10.Common.SuppJson.SaveObjectToJsonFileAsync(System.Object,System.String,System.Text.Json.JsonSerializerOptions,System.Text.Json.JsonWriterOptions)">
+        <member name="M:Ans.Net10.Common.SuppJson.SaveObjectToJsonFileAsync(System.Object,System.String,System.Text.Json.JsonSerializerOptions,System.Text.Json.JsonWriterOptions,System.Threading.CancellationToken)">
             <summary>
             Асинхронно сериализует и сохраняет объект в файл формата JSON на диск в неблокирующем потоки режиме.
             </summary>
@@ -8764,9 +8790,10 @@
             <param name="filename">Полный или относительный путь к создаваемому файлу на диске.</param>
             <param name="options">Параметры сериализации. Если не заданы, применяются настройки по умолчанию.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи на устройство ввода-вывода.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.SuppJson.WriteObjectToJsonStreamGenAsync``1(``0,System.IO.Stream,System.Text.Json.Serialization.Metadata.JsonTypeInfo{``0},System.Text.Json.JsonWriterOptions)">
+        <member name="M:Ans.Net10.Common.SuppJson.WriteObjectToJsonStreamGenAsync``1(``0,System.IO.Stream,System.Text.Json.Serialization.Metadata.JsonTypeInfo{``0},System.Text.Json.JsonWriterOptions,System.Threading.CancellationToken)">
             <summary>
             (Source Gen) Асинхронно записывает строго типизированный объект в поток данных JSON без использования рантайм-рефлексии.
             </summary>
@@ -8775,9 +8802,10 @@
             <param name="stream">Целевой асинхронный поток для записи.</param>
             <param name="jsonTypeInfo">Метаданные типа со сценарием Source Generation, сгенерированные компилятором.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.SuppJson.SaveObjectToJsonFileGenAsync``1(``0,System.String,System.Text.Json.Serialization.Metadata.JsonTypeInfo{``0},System.Text.Json.JsonWriterOptions)">
+        <member name="M:Ans.Net10.Common.SuppJson.SaveObjectToJsonFileGenAsync``1(``0,System.String,System.Text.Json.Serialization.Metadata.JsonTypeInfo{``0},System.Text.Json.JsonWriterOptions,System.Threading.CancellationToken)">
             <summary>
             (Source Gen) Асинхронно сохраняет строго типизированный объект в файл JSON на диск без использования рантайм-рефлексии.
             </summary>
@@ -8786,6 +8814,7 @@
             <param name="filename">Полный или относительный путь к создаваемому файлу на диске.</param>
             <param name="jsonTypeInfo">Метаданные типа со сценарием Source Generation, сгенерированные компилятором.</param>
             <param name="writerOptions">Параметры низкоуровневой конфигурации писателя.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию сохранения.</returns>
         </member>
         <member name="T:Ans.Net10.Common.SuppLangEn">
@@ -8814,7 +8843,7 @@
         </member>
         <member name="M:Ans.Net10.Common.SuppLangEn.ToPlural(System.String)">
             <summary>
-            Переводит английское английское слово из единственного числа во множественное на основе комплексного анализа суффиксов, окончаний, исключений и заимствований
+            Переводит английское слово из единственного числа во множественное на основе комплексного анализа суффиксов, окончаний, исключений и заимствований
             (https://engblog.ru/app/uploads/2009/12/Plurals-in-English-table.pdf).
             </summary>
             <remarks>
@@ -9735,7 +9764,7 @@
         <member name="M:Ans.Net10.Common.SuppRegex.G_REGEX_LINKS">
             <remarks>
             Pattern:<br/>
-            <code>^(https?://)[-_./:\\\\?=&amp;%#a-zA-Z0-9]+</code><br/>
+            <code>^(https?://)[-_./:\\?=&amp;%#a-zA-Z0-9]+</code><br/>
             Options:<br/>
             <code>RegexOptions.IgnoreCase</code><br/>
             Explanation:<br/>
@@ -9747,7 +9776,7 @@
                 ○ Match a character in the set [Pp].<br/>
                 ○ Match a character in the set [Ss] atomically, optionally.<br/>
                 ○ Match the string "://".<br/>
-            ○ Match a character in the set [#%&amp;\--:=?A-Z\\_a-z\u212A] atomically at least once.<br/>
+            ○ Match a character in the set [#%&amp;\--:=?A-Z_a-z\u212A] atomically at least once.<br/>
             </code>
             </remarks>
         </member>
@@ -10066,7 +10095,7 @@
         </member>
         <member name="M:Ans.Net10.Common.SuppValues.Default(System.String,System.ReadOnlySpan{System.String})">
             <summary>
-            Возвращает исходную строку, если она не пустая; в противном случае возвращает первое непустом значение из списка альтернатив.
+            Возвращает исходную строку, если она не пустая; в противном случае возвращает первое непустое значение из списка альтернатив.
             </summary>
             <param name="current">Проверяемая строковая переменная.</param>
             <param name="defaultValues">Набор альтернативных значений по умолчанию, передаваемый без аллокаций в куче через <see cref="T:System.ReadOnlySpan`1"/>.</param>
@@ -10259,7 +10288,7 @@
             <param name="defaultNamespace">Пространство имен XML по умолчанию.</param>
             <returns>Десериализованный объект типа <typeparamref name="T"/> или системное значение по умолчанию, если поток равен <see langword="null"/>.</returns>
         </member>
-        <member name="M:Ans.Net10.Common.SuppXml.GetSoftObjectFromXmlFileAsync``1(System.String,System.Text.Encoding,System.String)">
+        <member name="M:Ans.Net10.Common.SuppXml.GetSoftObjectFromXmlFileAsync``1(System.String,System.Text.Encoding,System.String,System.Threading.CancellationToken)">
             <summary>
             Асинхронно десериализует XML-файл небольшого или среднего размера в объект.
             </summary>
@@ -10271,11 +10300,12 @@
             <param name="filename">Полный или относительный путь к XML-файлу на диске.</param>
             <param name="encoding">Кодировка текстового файла. Если передано значение <see langword="null"/>, кодировка определяется парсером автоматически.</param>
             <param name="defaultNamespace">Пространство имен XML по умолчанию.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Поток-задача, содержащая десериализованный объект типа <typeparamref name="T"/>.</returns>
-            <exception cref="T:System.ArgumentNullException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
+            <exception cref="T:System.ArgumentException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
             <exception cref="T:System.IO.FileNotFoundException">Вызывается, если файл отсутствует по указанному пути на диске.</exception>
         </member>
-        <member name="M:Ans.Net10.Common.SuppXml.GetHardObjectFromXmlFileAsync``1(System.String,System.Text.Encoding,System.String)">
+        <member name="M:Ans.Net10.Common.SuppXml.GetHardObjectFromXmlFileAsync``1(System.String,System.Text.Encoding,System.String,System.Threading.CancellationToken)">
             <summary>
             Асинхронно десериализует большой XML-файл в объект, используя потоковую неблокирующую обработку файлового дескриптора.
             </summary>
@@ -10287,11 +10317,12 @@
             <param name="filename">Полный или относительный путь к крупному XML-файлу на диске.</param>
             <param name="encoding">Кодировка текстового файла. Если передано значение <see langword="null"/>, кодировка определяется автоматически.</param>
             <param name="defaultNamespace">Пространство имен XML по умолчанию.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Поток-задача, содержащая десериализованный объект типа <typeparamref name="T"/>.</returns>
             <exception cref="T:System.ArgumentException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
             <exception cref="T:System.IO.FileNotFoundException">Вызывается, если файл отсутствует по указанному пути на диске.</exception>
         </member>
-        <member name="M:Ans.Net10.Common.SuppXml.SaveSoftObjectToXmlFileAsync``1(``0,System.String,System.Text.Encoding,System.Xml.Serialization.XmlSerializerNamespaces,System.Boolean)">
+        <member name="M:Ans.Net10.Common.SuppXml.SaveSoftObjectToXmlFileAsync``1(``0,System.String,System.Text.Encoding,System.Xml.Serialization.XmlSerializerNamespaces,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Асинхронно сериализует объект небольшого или среднего размера в файл.
             </summary>
@@ -10305,9 +10336,11 @@
             <param name="encoding">Кодировка текстового файла. Если передано значение <see langword="null"/>, используется кодировка UTF-8.</param>
             <param name="namespaces">Пользовательские пространства имен XML. Если не заданы, пространства имен опускаются.</param>
             <param name="useFormatted">Признак применения структурного форматирования XML-текста (отступы и переносы строк).</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи.</returns>
+            <exception cref="T:System.ArgumentException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
         </member>
-        <member name="M:Ans.Net10.Common.SuppXml.SaveHardObjectToXmlFileAsync``1(``0,System.String,System.Text.Encoding,System.Xml.Serialization.XmlSerializerNamespaces,System.Boolean)">
+        <member name="M:Ans.Net10.Common.SuppXml.SaveHardObjectToXmlFileAsync``1(``0,System.String,System.Text.Encoding,System.Xml.Serialization.XmlSerializerNamespaces,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Асинхронно сериализует объект в большой XML-файл, используя прямую потоковую запись на устройство ввода-вывода.
             </summary>
@@ -10321,6 +10354,7 @@
             <param name="encoding">Кодировка текстового файла. Если передано значение <see langword="null"/>, используется кодировка UTF-8.</param>
             <param name="namespaces">Пользовательские пространства имен XML. Если не заданы, пространства имен опускаются.</param>
             <param name="useFormatted">Признак применения структурного форматирования XML-текста.</param>
+            <param name="cancellationToken">Токен отмены асинхронной операции.</param>
             <returns>Объект-задача <see cref="T:System.Threading.Tasks.Task"/>, представляющий асинхронную операцию записи.</returns>
             <exception cref="T:System.ArgumentException">Выбрасывается, если путь к файлу пуст или равен <see langword="null"/>.</exception>
         </member>
@@ -11030,9 +11064,6 @@
         </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_5449F0D8527285E30A9DD0CE8CB5F8B44FFB721875380EE3F3E18D4CFDBE65FA">
             <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzK".</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_696E8EA8548D8D133B5E4422526903C96962AB378DA3181E4D0E6D76401F07A3">
-            <summary>Supports searching for characters in or not in "#%&amp;-./0123456789:=?ABCDEFGHIJKLMNOPQRSTUVWXYZ\\_abcdefghijklmnopqrstuvwxyzK".</summary>
         </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_nonAscii_89DCBF0F683E25FE49329098A3892508D3CD960B61AB45DFF5C2F59F4156BC16">
             <summary>Supports searching for characters in or not in "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя".</summary>

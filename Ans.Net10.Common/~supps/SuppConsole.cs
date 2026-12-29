@@ -1,4 +1,4 @@
-﻿// rev 2026-12-22
+﻿// rev 2026-12-28
 
 using System.Reflection;
 using System.Text;
@@ -13,8 +13,8 @@ namespace Ans.Net10.Common
     public static class SuppConsole
     {
 
-        private static readonly string _lineV = "-".MakeRepeats(80);
-        private static readonly string _lineW = "=".MakeRepeats(80);
+        private static readonly string _LINE_V = "-".MakeRepeats(80);
+        private static readonly string _LINE_W = "=".MakeRepeats(80);
 
         private static int _cursorLeft;
         private static int _cursorTop;
@@ -34,11 +34,11 @@ namespace Ans.Net10.Common
             Console.OutputEncoding = Encoding.UTF8;
 
             Console.WriteLine();
-            WriteColor(ConsoleColor.Green, _lineW);
+            WriteColor(ConsoleColor.Green, _LINE_W);
             Console.WriteLine();
             WriteColor(ConsoleColor.Green, title);
             Console.WriteLine();
-            WriteColor(ConsoleColor.Green, _lineW);
+            WriteColor(ConsoleColor.Green, _LINE_W);
             Console.WriteLine();
             Console.WriteLine();
         }
@@ -60,7 +60,7 @@ namespace Ans.Net10.Common
         public static void AppEnd()
         {
             Console.WriteLine();
-            WriteColor(ConsoleColor.Green, _lineW);
+            WriteColor(ConsoleColor.Green, _LINE_W);
             Console.WriteLine();
             Console.WriteLine(Resources.Common.Text_PressAnyKeyToExit);
             _ = Console.ReadKey(true);
@@ -76,11 +76,11 @@ namespace Ans.Net10.Common
             string title)
         {
             Console.WriteLine();
-            WriteColor(ConsoleColor.Yellow, _lineV);
+            WriteColor(ConsoleColor.Yellow, _LINE_V);
             Console.WriteLine();
             WriteColor(ConsoleColor.Yellow, title);
             Console.WriteLine();
-            WriteColor(ConsoleColor.Yellow, _lineV);
+            WriteColor(ConsoleColor.Yellow, _LINE_V);
             Console.WriteLine();
             Console.WriteLine();
         }
@@ -203,7 +203,7 @@ namespace Ans.Net10.Common
         public static string ArrToText<T>(
             IEnumerable<T>? items)
         {
-            if (items == null)
+            if (items is null)
                 return string.Empty;
             var f1 = typeof(T) == typeof(string) ? "\"{0}\"" : null;
             return items.MakeFromCollection(x => x?.ToString(), "[{0}]", f1, ", ");
@@ -217,8 +217,10 @@ namespace Ans.Net10.Common
         {
             if (Console.IsOutputRedirected)
                 return;
-            CursorToBeginLine();
             int width = Console.BufferWidth;
+            if (width <= 0)
+                return;
+            CursorToBeginLine();
             if (width <= 256)
             {
                 Span<char> buffer = stackalloc char[width];
@@ -239,7 +241,7 @@ namespace Ans.Net10.Common
         /// </summary>
         public static void BreakLine()
         {
-            Console.WriteLine(_lineV);
+            Console.WriteLine(_LINE_V);
         }
 
 
@@ -248,7 +250,7 @@ namespace Ans.Net10.Common
         /// </summary>
         public static void BreakLineW()
         {
-            Console.WriteLine(_lineW);
+            Console.WriteLine(_LINE_W);
         }
 
 
@@ -300,7 +302,7 @@ namespace Ans.Net10.Common
             var save1 = Console.ForegroundColor;
             Console.Write($"{title}: ");
             Console.ForegroundColor = fgColor ?? ConsoleColor.Green;
-            if (value != null)
+            if (value is not null)
                 Console.Write(SuppReflection.GetCSharpValue(value, true));
             Console.ForegroundColor = save1;
             Console.WriteLine();
@@ -340,7 +342,7 @@ namespace Ans.Net10.Common
             string title,
             IEnumerable<T> items,
             Func<T, string> itemLog,
-            Action<T> itemAction)
+            Action<T>? itemAction = null)
             where T : class
         {
             int count1 = items switch

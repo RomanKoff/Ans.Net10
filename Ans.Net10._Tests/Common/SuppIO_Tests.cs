@@ -1,12 +1,11 @@
-﻿// rev 2026-12-27
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class IOTests
+    public class SuppIO_Tests
     {
+
         [Fact]
         public void SuppIO_Windows1251Encoding_WorksOutOfTheBox()
         {
@@ -16,6 +15,7 @@ namespace Ans.Net10._Tests.Common
             Assert.Equal(6, bytes1.Length);
             Assert.Equal("Привет", enc1.GetString(bytes1));
         }
+
 
         [Fact]
         public void SuppIO_SafeFilename_ProtectsReservedNamesAndLongNames()
@@ -28,6 +28,15 @@ namespace Ans.Net10._Tests.Common
             Assert.EndsWith(".jpg", safe1);
             Assert.Equal(84, safe1.Length); // 16 префикс + 64 SHA256 + 4 ".jpg"
         }
+
+
+        [Fact]
+        public async Task SuppIO_SafeNames()
+        {
+            Assert.Equal("_con_.txt", SuppIO.GetSafeFilename("CON.txt"));
+            Assert.Equal("photo.jpg", SuppIO.GetSafeFilename("photo.JPEG"));
+        }
+
     }
 
 }

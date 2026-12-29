@@ -1,4 +1,4 @@
-﻿// rev 2026-12-27
+﻿// rev 2026-12-28
 
 using System.Collections.Frozen;
 using System.Text;
@@ -114,11 +114,11 @@ namespace Ans.Net10.Common
 
 
         /// <summary>
-        /// Заменяет любые символы, содержащиеся в строке-паттерне, заданной строкой-маской.
+        /// Заменяет символы, соответствующие заданному символьному паттерну (с поддержкой диапазонов <c>a-z</c>, <c>0-9</c> и отрицания <c>^...</c>), заданной строкой-маской.
         /// </summary>
         /// <param name="instance">Исходная строка для сканирования символов.</param>
         /// <param name="mask">Строка-маска, вставляемая вместо каждого обнаруженного целевого символа.</param>
-        /// <param name="charsPattern">Строка, содержащая сплошной набор заменяемых индивидуальных символов.</param>
+        /// <param name="charsPattern">Символьный паттерн (например, <c>"123"</c>, <c>"0-9"</c> или <c>"^0-9a-z"</c>).</param>
         /// <returns>Строка, в которой все целевые символы заменены на маску.</returns>
         public static string ReplaceByChars(
             this string instance,
@@ -127,7 +127,22 @@ namespace Ans.Net10.Common
         {
             if (string.IsNullOrEmpty(instance) || string.IsNullOrEmpty(charsPattern))
                 return instance;
-            return _replaceByChars(instance, mask, charsPattern.AsSpan());
+            var patternSpan1 = charsPattern.AsSpan();
+            bool negate1 = patternSpan1[0] == '^';
+            if (negate1)
+                patternSpan1 = patternSpan1[1..];
+            if (patternSpan1.IsEmpty)
+                return instance;
+            var sb1 = new StringBuilder(instance.Length);
+            foreach (var c1 in instance)
+            {
+                bool matched1 = _matchesCharPattern(c1, patternSpan1);
+                if (negate1 ? !matched1 : matched1)
+                    sb1.Append(mask);
+                else
+                    sb1.Append(c1);
+            }
+            return sb1.ToString();
         }
 
 
@@ -270,6 +285,32 @@ namespace Ans.Net10.Common
                 else
                     sb1.Append(c1);
             return sb1.ToString();
+        }
+
+
+        private static bool _matchesCharPattern(
+            char ch,
+            ReadOnlySpan<char> pattern)
+        {
+            int i1 = 0;
+            while (i1 < pattern.Length)
+            {
+                if (i1 + 2 < pattern.Length && pattern[i1 + 1] == '-')
+                {
+                    char start1 = pattern[i1];
+                    char end1 = pattern[i1 + 2];
+                    if (start1 <= end1 ? (ch >= start1 && ch <= end1) : (ch >= end1 && ch <= start1))
+                        return true;
+                    i1 += 3;
+                }
+                else
+                {
+                    if (ch == pattern[i1])
+                        return true;
+                    i1++;
+                }
+            }
+            return false;
         }
 
     }

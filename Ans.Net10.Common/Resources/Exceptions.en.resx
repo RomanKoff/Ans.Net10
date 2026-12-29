@@ -141,4 +141,7 @@
   <data name="Linq_PropertyOrMethodNotSupported" xml:space="preserve">
     <value>The property '{0}' was not found in the type '{1}' or method '{2}' is not supported.</value>
   </data>
+  <data name="Mailer_RecipientRequired" xml:space="preserve">
+    <value>Email message must have at least one recipient (To, Cc, or Bcc).</value>
+  </data>
 </root>

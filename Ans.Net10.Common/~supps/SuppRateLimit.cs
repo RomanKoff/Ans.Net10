@@ -1,4 +1,4 @@
-﻿// rev 2026-12-24
+﻿// rev 2026-12-28
 
 using Microsoft.Extensions.Caching.Memory;
 
@@ -174,7 +174,7 @@ namespace Ans.Net10.Common
         }
 
 
-        /* privates */
+        /* private classes */
 
 
         private sealed class CounterBox

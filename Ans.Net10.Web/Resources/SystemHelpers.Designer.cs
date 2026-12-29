@@ -484,6 +484,33 @@ namespace Ans.Net10.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Пакет представлений: {0}.
+        /// </summary>
+        public static string Info_BatchViewsFormat {
+            get {
+                return ResourceManager.GetString("Info_BatchViewsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дельта: {0} / {1}.
+        /// </summary>
+        public static string Info_DeltaFormat {
+            get {
+                return ResourceManager.GetString("Info_DeltaFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дельта: {0}.
+        /// </summary>
+        public static string Info_DeltaNoThresholdFormat {
+            get {
+                return ResourceManager.GetString("Info_DeltaNoThresholdFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Встроенные: {0}.
         /// </summary>
         public static string Info_EmbeddedFormat {

@@ -1,12 +1,11 @@
-﻿// rev 2026-12-27
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class PaginationTests
+    public class PaginationHelper_Tests
     {
+
         [Fact]
         public void PaginationHelper_CalculatesBoundsAndClampsOutOfRangePages()
         {
@@ -22,6 +21,7 @@ namespace Ans.Net10._Tests.Common
             Assert.True(pager1.ActiveLastPage);
             Assert.Equal(90, pager1.SkipItems);
         }
+
 
         [Fact]
         public void PaginationHelper_EmptyAndOutOfRange_ShouldSetFlagsProperly()
@@ -41,6 +41,7 @@ namespace Ans.Net10._Tests.Common
             Assert.False(pager1.NotValidIndex);
             Assert.Equal(10, pager1.SkipItems);
         }
+
     }
 
 }

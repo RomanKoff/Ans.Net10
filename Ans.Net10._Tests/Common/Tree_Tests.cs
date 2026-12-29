@@ -1,11 +1,9 @@
-﻿// rev 2026-12-27
-
-using Ans.Net10.Common;
+﻿using Ans.Net10.Common;
 
 namespace Ans.Net10._Tests.Common
 {
 
-    public class TreeTests
+    public class Tree_Tests
     {
 
         [Fact]

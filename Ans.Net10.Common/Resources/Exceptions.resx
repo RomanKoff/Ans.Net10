@@ -141,4 +141,7 @@
   <data name="Linq_PropertyOrMethodNotSupported" xml:space="preserve">
     <value>Свойство '{0}' не найдено в типе '{1}' или метод '{2}' не поддерживается.</value>
   </data>
+  <data name="Mailer_RecipientRequired" xml:space="preserve">
+    <value>Сообщение электронной почты должно содержать хотя бы одного получателя (To, Cc или Bcc).</value>
+  </data>
 </root>
